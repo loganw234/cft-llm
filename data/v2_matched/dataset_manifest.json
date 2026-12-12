@@ -1,0 +1,88 @@
+{
+  "arms": {
+    "cfta-only": {
+      "grpo_approx_tokens": 1754368,
+      "grpo_count": 300,
+      "grpo_sha256": "e8010410a2db6914ea5edf0a50b7be3b2c829dccccda4175f5711b9dd04793df",
+      "sft_approx_tokens": 5897618,
+      "sft_by_family": {
+        "explore": 576,
+        "goal": 329,
+        "micro": 309,
+        "spec": 586
+      },
+      "sft_by_lang": {
+        "cfta": 1800,
+        "cftl": 0
+      },
+      "sft_by_source": {
+        "deepseek-goal:deepseek-reasoner": 275,
+        "deepseek-micro:deepseek-reasoner": 309,
+        "deepseek-spec:deepseek-reasoner": 640,
+        "deepseek:deepseek-reasoner": 576
+      },
+      "sft_count": 1800,
+      "sft_sha256": "abf58b888416669b8e9ff4ccf28a28914c55d0c4dd1668d11b456ab494e5b0fc"
+    },
+    "cftl-only": {
+      "grpo_approx_tokens": 1604056,
+      "grpo_count": 300,
+      "grpo_sha256": "6fec86ecb041989e2c960ca7a2bfcb7054492ade06c8a5415d959e2175b9ff5b",
+      "sft_approx_tokens": 4150691,
+      "sft_by_family": {
+        "explore": 580,
+        "goal": 167,
+        "micro": 313,
+        "spec": 740
+      },
+      "sft_by_lang": {
+        "cfta": 0,
+        "cftl": 1800
+      },
+      "sft_by_source": {
+        "deepseek-goal:deepseek-reasoner": 140,
+        "deepseek-micro:deepseek-reasoner": 313,
+        "deepseek-spec:deepseek-reasoner": 740,
+        "deepseek:deepseek-reasoner": 607
+      },
+      "sft_count": 1800,
+      "sft_sha256": "be27f779354453a8f993bdc555006d64bfad8bad5c516077e6219ded10f434a3"
+    },
+    "combined": {
+      "grpo_approx_tokens": 1733336,
+      "grpo_count": 300,
+      "grpo_sha256": "86ca3eb4b26325a2c199cdd0ee808213e4b2d058965f29003807324a5feaea2c",
+      "sft_approx_tokens": 4973021,
+      "sft_by_family": {
+        "explore": 574,
+        "goal": 240,
+        "micro": 311,
+        "spec": 675
+      },
+      "sft_by_lang": {
+        "cfta": 900,
+        "cftl": 900
+      },
+      "sft_by_source": {
+        "deepseek-goal:deepseek-reasoner": 197,
+        "deepseek-micro:deepseek-reasoner": 311,
+        "deepseek-spec:deepseek-reasoner": 703,
+        "deepseek:deepseek-reasoner": 589
+      },
+      "sft_count": 1800,
+      "sft_sha256": "e79ca16a7311c0d0fcf89816659b4a5e3286f697ea61c7c51740788be4069860"
+    }
+  },
+  "benchmark_manifest_sha256": "a9e055b379a50eb20c06b3334cdd9de55e76db169084043cd1dc241518b68fd3",
+  "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+  "heldout_hash_count": 209,
+  "max_sft_assistant_chars": 24000,
+  "n_grpo": 300,
+  "n_sft": 1800,
+  "pool_counts_clean": {
+    "cfta": 2306,
+    "cftl": 2383
+  },
+  "schema_version": 2,
+  "seed": 2026
+}

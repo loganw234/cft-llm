@@ -1,0 +1,19 @@
+{
+  "benchmark_manifest_sha256": "a9e055b379a50eb20c06b3334cdd9de55e76db169084043cd1dc241518b68fd3",
+  "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+  "files": {
+    "cfta.jsonl.gz": {
+      "count": 2306,
+      "gzip_bytes": 9336445,
+      "uncompressed_sha256": "c6cf4f39acc0a452f928f57f7942cff3003bb4451b8726a47a6b1b82eabfc180"
+    },
+    "cftl.jsonl.gz": {
+      "count": 2383,
+      "gzip_bytes": 7192145,
+      "uncompressed_sha256": "65cbded666f7c5e85e758a2ef4978333c82307baf8aa3fde24fe8374473cc62f"
+    }
+  },
+  "heldout_hash_count": 209,
+  "schema_version": 1,
+  "v2_matched_repro_verified": true
+}
