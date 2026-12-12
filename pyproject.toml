@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cft-llm"
+version = "0.1.0"
+description = "Controlled specialization experiment for small language models on cft-fp256's .cftl and .cfta languages."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+    "mpmath>=1.3",
+    "sympy>=1.13",
+    "pytest>=8.0",
+]
+
+[project.optional-dependencies]
+data = [
+    "openai>=1.50",
+    "httpx>=0.27",
+]
+
+[tool.setuptools.packages.find]
+include = ["cft_llm*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

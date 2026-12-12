@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Secrets & local overrides
+.env
+.env.local
+
+# Run logs & transient verification outputs
+verify/runs/
+runs/
+*.log
+unsloth_compiled_cache/
+
+# Heavy artifacts (stored under WSL /root/cft-llm-work, never committed)
+checkpoints/
+weights/
+*.safetensors
+*.bin
+*.pt
+*.gguf
