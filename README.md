@@ -2,53 +2,104 @@
 
 Controlled specialization experiment asking whether hyper-specializing small
 language models (**1.7B** and **4B**) on mathematics and a custom, zero-contamination
-programming language from [cft-fp256](../cft-fp256) yields models that can write
-valid, verified, and genuinely interesting programs.
+programming language from [cft-fp256](https://github.com/loganw234/cft-fp256) yields
+models capable of generating valid, verified, and genuinely interesting programs.
 
-Built on the verification principles of [HonestFramework](../HonestFramework):
+Built on the verification principles of [HonestFramework](https://github.com/loganw234/HonestFramework):
 **no claim about a model or a generated program ever rests on LLM judgement.**
 Every syntax check, compilation, hardware resource check, semantic oracle,
-reward signal, and exploration metric is executed mechanically against pinned
-`cft-fp256` (`cft_golden` + `cftc`) and independent mathematical oracles.
+GRPO reward signal, anti-leakage gate, and exploration metric is executed
+mechanically against pinned `cft-fp256` (`cft_golden` + `cftc` at commit
+`6196267e59ca32a8128d7285ab7ff6b220fb3726`, language v1.4) and independent
+`mpmath` mathematical oracles.
 
-## Experimental matrix
+## Experimental Matrix
 
 - **Base checkpoints (Apache-2.0, post-trained, thinking-capable):**
   - `Qwen/Qwen3-1.7B`
   - `Qwen/Qwen3-4B`
-- **Four arms per scale (compute/token-matched across trained arms):**
-  1. `base` — unmodified checkpoint with language spec + few-shot prompt (control)
+- **Four arms per scale (compute/example-matched across trained arms):**
+  1. `base` — unmodified checkpoint with language spec system prompt (control)
   2. `cftl-only` — high-level dynamical systems language (`.cftl`, v1.4)
-  3. `cfta-only` — low-level tile sequencer assembly (`.cfta`)
-  4. `combined` — 50/50 `.cftl` + `.cfta` (including exact `cftc` compiled pairs)
-- **Post-training progression:** `base` → **SFT** → **GRPO (Verifiable RL)** using
-  Unsloth + TRL with the exact mechanical verifier as the reward function.
-- **Three benchmark families × three abstraction slices (`shared`, `cftl-native`, `cfta-native`):**
-  1. **Spec → Program:** math/LaTeX/text spec verified against independent textbook/SymPy/`mpmath` oracles.
-  2. **Goal / Optimization → Program:** execution-scored numerical/precision/rounding/instruction-budget goals.
-  3. **Open-ended Exploration:** purely mechanical validity, non-degeneracy, dynamical/algorithmic richness, and canonical-graph novelty.
+  3. `cfta-only` — low-level tile sequencer assembly (`.cfta`, idiomatic hand-structured kernels — zero `cftc`-compiled boilerplate)
+  4. `combined` — exact 50/50 split of `.cftl` + `.cfta` from the same verified pools
+- **Post-training progression:** `base` → **SFT** (Unsloth rotated-int8 LoRA, response-only loss) → **Verifiable GRPO** (Unsloth + TRL with exact `cft-fp256` mechanical rewards).
+- **Frozen 30-task benchmark (`15 .cftl` + `15 .cfta`, `max_new_tokens=8192`)** across three families and three abstraction slices (`shared`, `cftl-native`, `cfta-native`):
+  1. **Spec → Program (16 tasks):** math/text specifications verified against independent `mpmath` / exact-rational oracles.
+  2. **Goal / Optimization → Program (8 tasks):** execution-scored numerical goals (precision divergence `fp64` vs `fp256`, rounding divergence `rne` vs `rdn`, positive FTLE chaos, overflow/underflow safety, compensated cancellation, strict instruction budgets).
+  3. **Open-ended Exploration (6 tasks):** purely mechanical validity, non-degeneracy, dynamical/algorithmic richness, and canonical-hash novelty.
 
-## Quickstart & front-door verification
+All 30 benchmark reference solutions and all programs in `cft-fp256/programs/` (`209` canonical/structural hashes total) are locked in [cft_llm/benchmark/heldout_hashes.json](cft_llm/benchmark/heldout_hashes.json) and mechanically refused (`DataLeakageError`) from every training pool.
 
-Set up the isolated WSL `cft-gpu` environment (stores venv, caches, and checkpoints
-on WSL ext4 under `/root/cft-llm-work`, keeping `C:\` clean):
+## Packaged Verified Dataset ([`data/`](data/README.md))
 
-```bash
-wsl -d cft-gpu -- bash /mnt/c/Users/logan/source/repos/cft-llm/scripts/setup_wsl_env.sh
+The repo ships the complete, deduplicated, mechanically verified `deepseek-reasoner`
+training corpus (**4,689 unique programs** with verified `<think>` traces across
+`spec`, `goal`, `explore`, and atomic `micro` idioms):
+
+- [`data/deepseek_verified/cftl.jsonl.gz`](data/deepseek_verified/cftl.jsonl.gz) — **2,383** verified `.cftl` programs (`7.19 MB`)
+- [`data/deepseek_verified/cfta.jsonl.gz`](data/deepseek_verified/cfta.jsonl.gz) — **2,306** verified idiomatic `.cfta` programs (`9.34 MB`)
+- [`data/v2_matched/dataset_manifest.json`](data/v2_matched/dataset_manifest.json) — SHA-256 manifest reproducing the exact **1,800 SFT + 300 GRPO** per-arm splits byte-for-byte.
+
+See [data/README.md](data/README.md) for schema, loading snippets, and reproduction commands.
+
+## Benchmark Results (Frozen 30-Task Suite, `max_new_tokens=8192`)
+
+| Model | Arm / Stage | Overall | `.cftl` (15) | `.cfta` (15) | `spec` (16) | `goal` (8) | `explore` (6) | Mean Reward |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `Qwen/Qwen3-1.7B` | `base` (control) | **7/30 (23.3%)** | 6/15 (40.0%) | 1/15 (6.7%) | 5/16 (31.3%) | 0/8 (0.0%) | 2/6 (33.3%) | `0.265` |
+| `Qwen/Qwen3-4B` | `base` (control) | **14/30 (46.7%)** | 9/15 (60.0%) | 5/15 (33.3%) | 8/16 (50.0%) | 2/8 (25.0%) | 4/6 (66.7%) | `0.474` |
+| `Qwen/Qwen3-1.7B` | `cftl-only` / `cfta-only` / `combined` (SFT → GRPO) | *in progress* | — | — | — | — | — | — |
+| `Qwen/Qwen3-4B` | `cftl-only` / `cfta-only` / `combined` (SFT → GRPO) | *in progress* | — | — | — | — | — | — |
+
+Full per-run logs, preliminary 3,072-token diagnostics, and hardware catches are tracked append-only in [docs/LEDGER.md](docs/LEDGER.md).
+
+## Repository Layout
+
+```text
+cft_llm/
+  authority.py          # Pinned cft-fp256 loader (refuses commit/version drift by code)
+  prompts.py            # Single-sourced CFTL/CFTA system prompts + bundle SHA-256
+  verify/               # Tier 0/1/2 .cftl & .cfta verifiers, extractors, and scorers
+  benchmark/            # Frozen 30-task suite, reference solutions, heldout_hashes.json
+  data/                 # Procedural + DeepSeek verified generators, matched split builder
+  eval/                 # Reproducible VRAM-capped benchmark evaluator
+  train/                # Unsloth SFT trainer, Verifiable GRPO trainer, mechanical rewards
+data/                   # Packaged 4,689-example verified corpus + v2_matched manifest
+scripts/                # Reproducible shell entrypoints (env setup, data gen, eval, SFT, GRPO)
+tests/                  # Unit tests + planted-fault negative controls
+verify/run.sh           # Single-command verification runner (with MUST_FAIL controls)
+docs/LEDGER.md          # Append-only dated experimental record
 ```
 
-Run the verification gate:
+## Quickstart & Front-Door Verification
+
+Requires a sibling checkout of [cft-fp256](https://github.com/loganw234/cft-fp256) at
+commit `6196267e59ca32a8128d7285ab7ff6b220fb3726` (defaults to `../cft-fp256`, or set
+`CFT_FP256_ROOT=/path/to/cft-fp256`), Python 3.12, and CUDA GPUs for ML stages.
 
 ```bash
-wsl -d cft-gpu -- bash /mnt/c/Users/logan/source/repos/cft-llm/verify/run.sh --budget quick
-wsl -d cft-gpu -- bash /mnt/c/Users/logan/source/repos/cft-llm/verify/run.sh --require-all
-wsl -d cft-gpu -- bash /mnt/c/Users/logan/source/repos/cft-llm/verify/run.sh --list
+# 1. Set up the isolated ML venv & caches (keeps heavy weights/caches out of the repo)
+bash scripts/setup_wsl_env.sh
+
+# 2. Run the verification gate (authority, unit tests, planted negative controls, benchmark, GPU probe)
+bash verify/run.sh --budget quick
+bash verify/run.sh --require-all
+bash verify/run.sh --list
+
+# 3. Rebuild the exact frozen v2_matched SFT/GRPO arm splits from packaged data/
+python -m cft_llm.data.build_datasets \
+  --cftl-pools data/deepseek_verified/cftl.jsonl.gz \
+  --cfta-pools data/deepseek_verified/cfta.jsonl.gz \
+  --n-sft 1800 --n-grpo 300 --max-sft-assistant-chars 24000 --seed 2026 \
+  --out-dir /root/cft-llm-work/datasets/v2_matched
 ```
 
 ## Records
 
-- [AGENTS.md](AGENTS.md) — front door, machine layout, and environment bite-list.
+- [AGENTS.md](AGENTS.md) — front door, local machine layout, and environment bite-list.
 - [docs/LEDGER.md](docs/LEDGER.md) — append-only, dated record of environment checks, verifier runs, dataset builds, and training/eval results.
+- [data/README.md](data/README.md) — packaged verified corpus documentation and reproduction guide.
 
 ## License
 
