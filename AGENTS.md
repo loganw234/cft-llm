@@ -62,8 +62,11 @@ weights, venvs, or HF caches on `/mnt/c`.
    `Triton is not supported on current platform, roll back to CPU`, exiting 0.
    Fix: `python3.12-dev` must be installed in `cft-gpu`, and `env_check --require-ml`
    now compiles and executes a real Triton CUDA kernel so this fails loudly.
-5. **Keep commits local and signed.**
-   Do not push unless explicitly asked. Include the co-author trailer in commits.
+5. **Windows WDDM Shared GPU Memory silently spills KV cache over PCIe instead of raising OOM.**
+   Symptom: `nvidia-smi` shows VRAM pinned at ~94–97% (`11.6/12.3 GiB` on 4070, `15.8/16.3 GiB` on 5060 Ti) and `100%` GPU util, while `power.draw` collapses from 120–160 W down to 35–65 W and generation slows 10×+. (GPU 0 also serves Windows DWM, consuming ~0.8 GiB before CUDA starts.)
+   Fix: Enforce `torch.cuda.set_per_process_memory_fraction(0.78, 0)` (PyTorch's fraction excludes ~1.5 GiB of CUDA context/Triton workspace) in eval/train scripts so exceeding physical VRAM fails loudly instead of paging over PCIe, and keep `max_seq_length=10240`, `batch_size=2` for 1.7B / `batch_size=1` for 4B on 8,192-token eval.
+6. **Keep commits local and signed.**
+   Include the co-author trailer (`Co-Authored-By: Gemini 4 Neon <noreply@google.com>`) in commits.
 
 ## The discipline that matters most here
 

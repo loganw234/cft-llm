@@ -33,7 +33,7 @@ export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 ONLY=""; SKIP=""; REQUIRE_ALL=0; LIST=0; RESUME=""; FRESH=0; BUDGET=""
 
 # Named cuts (validated against derived STAGELIST below).
-BUDGET_QUICK=authority,unit,controls,controls-spec
+BUDGET_QUICK=authority,unit,controls,controls-spec,controls-leak
 BUDGET_FULL=""
 
 die () { echo "FATAL: $*" >&2; exit 2; }
@@ -235,6 +235,26 @@ try:
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
     sys.exit(0)"
+
+MUST_FAIL=1
+stage controls-leak "planted held-out hash in training pool MUST be refused by code" -- \
+  "$PYTHON" -c "import sys, tempfile; from pathlib import Path; from cft_llm.benchmark import load_heldout_hashes; from cft_llm.data.build_datasets import DataLeakageError, build_arm_datasets
+try:
+    h = next(iter(load_heldout_hashes()))
+    poison = [{'id': 'p1', 'language': 'cftl', 'canonical_hash': h, 'messages': []}]
+    with tempfile.TemporaryDirectory() as td:
+        build_arm_datasets(poison, [], Path(td), n_sft=2, n_grpo=2)
+    print('BUG: leaked held-out hash was accepted')
+    sys.exit(0)
+except DataLeakageError as e:
+    print('Refused as expected:', e.code, e)
+    sys.exit(1 if e.code == 'data-leakage-detected' else 0)
+except Exception as e:
+    print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
+    sys.exit(0)"
+
+stage benchmark "all 30 benchmark reference solutions pass and heldout_hashes.json matches" -- \
+  "$PYTHON" -m cft_llm.benchmark.freeze --check
 
 need_py_mod torch "torch not installed in $PYTHON"
 need_py_mod unsloth "unsloth not installed in $PYTHON"

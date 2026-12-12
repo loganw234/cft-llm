@@ -447,12 +447,14 @@ def score_cfta_spec(
     for i in range(n):
         if task.raw_inputs:
             a_val, b_val, c_val = int(task.a_inputs[i]), int(b_in[i]), int(c_in[i])
+            with mpmath.workdps(task.dps):
+                ref_lane = task.oracle_fn(a_val, b_val, c_val)
         else:
             with mpmath.workdps(task.dps):
                 a_val = _exact_to_mpf(task.a_inputs[i])
                 b_val = _exact_to_mpf(b_in[i])
                 c_val = _exact_to_mpf(c_in[i])
-        ref_lane = task.oracle_fn(a_val, b_val, c_val)
+                ref_lane = task.oracle_fn(a_val, b_val, c_val)
         if task.raw_outputs:
             got_lane_bits = list(run.deposits_bits[i])
             ok_lane = got_lane_bits == [int(v) for v in ref_lane]
@@ -507,10 +509,10 @@ def score_cfta_spec(
 
 
 def _default_probe_states(n_state: int, n_lanes: int = 3) -> list[list[Fraction]]:
-    """Deterministic, non-zero, asymmetric rational probe states (avoids zero-fixed-point traps)."""
+    """Deterministic, non-zero, asymmetric rational probe states in (0, 1) (avoids zero/boundary traps)."""
     lanes: list[list[Fraction]] = []
     for k in range(n_lanes):
-        row = [Fraction(3 + ((i * 5 + k * 7) % 11), 8) for i in range(n_state)]
+        row = [Fraction(3 + ((i * 5 + k * 7) % 11), 16) for i in range(n_state)]
         lanes.append(row)
     return lanes
 
@@ -534,6 +536,7 @@ def score_cftl_goal_precision_divergence(
     min_divergence: float = 1e-3,
     max_bound: float = 1e6,
     initial_states: list[list[int | Fraction | str]] | None = None,
+    allowed_integrators: tuple[str, ...] | None = None,
     require_compile: bool = True,
 ) -> VerificationVerdict:
     """Goal: produce a bounded .cftl system whose fp64 and fp256 trajectories diverge by >= min_divergence."""
@@ -546,6 +549,12 @@ def score_cftl_goal_precision_divergence(
         return VerificationVerdict("goal", "cftl", False, 0.0, chk64.refusal_code, chk64.refusal_message)
     if require_compile and not chk64.compile_ok:
         return VerificationVerdict("goal", "cftl", False, 0.15, chk64.refusal_code, chk64.refusal_message, chk64.graph_sha256)
+    if allowed_integrators is not None and chk64.integrator not in allowed_integrators:
+        return VerificationVerdict(
+            "goal", "cftl", False, 0.20, "contract-mismatch",
+            f"integrator {chk64.integrator!r} not in allowed {allowed_integrators}",
+            chk64.graph_sha256,
+        )
 
     chk256, g256 = verify_cftl(auth, ext.source, compile_steps=min(steps, 10), do_compile=False, fmt_override="fp256")
     if not chk256.parse_ok or g256 is None:

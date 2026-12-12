@@ -82,3 +82,67 @@ append a new entry below.**
   - `controls-spec`: ok — sign-flipped Lorenz-63 compiled (58 insns), ran finitely (`reward=0.5`), and failed textbook oracle with `failure_code='oracle-mismatch'` (`max_err=7.164e-06`)
   - `ml-gpu`: ok (19s) — both GPUs (`sm_89`, `sm_120`) + Triton `3.8.0` CUDA kernel verified
   - Verdict: `passed 5, failed 0, skipped 0, cached 0` (`== PASSED`).
+
+## 2026-12-12 — M2 (preliminary): Frozen 30-task benchmark + base controls at max_new_tokens=3072
+
+- **Frozen benchmark (`cft_llm/benchmark/heldout_hashes.json`):**
+  - 30 tasks (`15 cftl`, `15 cfta`; `16 spec`, `8 goal`, `6 explore`; `6 shared`, `12 cftl-native`, `12 cfta-native`).
+  - All 30 reference solutions verified passing (`freeze --check` SHA-256 `a9e055b379a50eb2`, 35s).
+  - Held-out hash registry locks 49 unique `.cftl` + 65 `.cfta` hashes from `cft-fp256/programs/` plus all 30 benchmark reference hashes.
+  - Catches during benchmark freeze:
+    1. `_default_probe_states` generated `10/8 = 1.25` outside `(0, 1)`, causing logistic map reference to diverge; tightened denominator to `16` so probes stay strictly in `(0, 1)`.
+    2. `scoring.py` invoked `CftaSpecTask.oracle_fn` outside `mpmath.workdps(task.dps)`, causing catastrophic cancellation inside the oracle at 15 digits on `(1e20, 5, -1e20)` while the `augadd`/`augerr` CFTA reference returned the exact answer `5.0`; fixed to evaluate oracle inside `workdps`.
+    3. Added `allowed_integrators` guard on `precision_divergence` so a discrete `map` cannot satisfy an ODE `flow` goal.
+  - Full gate (`verify/run.sh --require-all`, run `20261212-141306-354afaf`): `passed 6, failed 0, skipped 0` (`authority`, `unit` 21/21, `controls`, `controls-spec`, `benchmark`, `ml-gpu`).
+- **Base control run 1 (`max_new_tokens=3072`, `batch_size=1`, `bf16`, `temp=0.6`, `seed=42`, `enable_thinking=True`):**
+  - Command: `wsl -d cft-gpu -- bash /mnt/c/Users/logan/source/repos/cft-llm/scripts/run_base_controls.sh`
+  - `Qwen/Qwen3-1.7B` (GPU 0, RTX 4070, `wall=1198.35s`, `67.2 tok/s`, `20261212-141452-qwen3-1.7b-base-base`):
+    - Overall: **4/30 (13.3%)**, `mean_reward=0.147`
+    - By language: `.cftl` **4/15 (26.7%)**, `.cfta` **0/15 (0.0%)**
+    - By family: `spec` 4/16 (25.0%), `goal` 0/8 (0.0%), `explore` 0/6 (0.0%)
+    - Failures: `{'unclosed-think': 23, 'power': 1, 'reserved-name': 1, 'insufficient-divergence': 1}` (**88.5% of failures were `unclosed-think`**).
+  - `Qwen/Qwen3-4B` (GPU 1, RTX 5060 Ti, `wall=2008.97s`, `37.15 tok/s`, `20261212-141452-qwen3-4b-base-base`):
+    - Overall: **7/30 (23.3%)**, `mean_reward=0.248`
+    - By language: `.cftl` **6/15 (40.0%)**, `.cfta` **1/15 (6.7%)**
+    - By family: `spec` 7/16 (43.8%), `goal` 0/8 (0.0%), `explore` 0/6 (0.0%)
+    - Failures: `{'unclosed-think': 19, 'arity': 1, 'character': 1, 'reserved-name': 1, 'collapsed-trivial': 1}` (**82.6% of failures were `unclosed-think`**).
+  - **Diagnosis & decision:** Raw trace inspection confirmed models were doing productive math/register reasoning and getting cut off at 3,072 tokens (not looping). Because both models exceeded the >80% `unclosed-think` threshold (88.5% and 82.6%), upgrading `runner.py` with an explicit all-VRAM assertion + left-padded batching and re-running the official M2 baseline at `max_new_tokens=8192`.
+
+## 2026-12-12 — M2 (official): Base controls at max_new_tokens=8192 + WDDM VRAM trap
+
+- **Hardware catches during 8,192-token re-launch (kept per HonestFramework §6):**
+  1. Initial `_assert_all_cuda()` refused Unsloth's intentional CPU RoPE buffer `model.layers.0.self_attn.rotary_emb.inv_freq` (`all_params_on_cuda=True`); updated guard to require 100% of `named_parameters()` and non-RoPE buffers on CUDA while recording `allowed_cpu_buffers`.
+  2. `batch=4` (1.7B, `max_seq=12288`) and `batch=3`/`batch=2` (4B, `max_seq=10240`) triggered silent **Windows WDDM Shared GPU Memory PCIe spillover** (`11.6/12.3 GiB @ 66 W` on 4070; `15.9/16.3 GiB @ 36 W` on 5060 Ti; 0 tasks completed in 10 min) due to 151k-vocab prefill logits + ~1.5 GiB CUDA/Triton context outside PyTorch's caching allocator. Fixed by adding `torch.cuda.set_per_process_memory_fraction(0.78, 0)` across `runner.py`/`sft.py`/`grpo.py`, trimming `max_seq_length=10240`, and sizing `batch_size=2` (1.7B) / `batch_size=1` (4B). Documented in `AGENTS.md` Trap #5.
+- **Official Base Control — `Qwen/Qwen3-1.7B` (`max_new_tokens=8192`, `batch_size=2`, `bf16`, `temp=0.6`, `seed=42`, `enable_thinking=True`):**
+  - Run dir: `/root/cft-llm-work/runs/eval/20261212-151541-qwen3-1.7b-base-base-tok8192`
+  - Hardware: GPU 0 (RTX 4070), `all_params_on_cuda=True`, `peak_vram=3805 MiB` (PyTorch), `wall=3513.79s`, `49.09 tok/s`
+  - Overall: **7/30 (23.3%)**, `mean_reward=0.265` (up from 4/30 = 13.3% at 3,072 tokens)
+  - By language: `.cftl` **6/15 (40.0%, mean_rew=0.423)**, `.cfta` **1/15 (6.7%, mean_rew=0.107)**
+  - By family: `spec` **5/16 (31.3%)**, `goal` **0/8 (0.0%, mean_rew=0.119)**, `explore` **2/6 (33.3%)**
+  - By slice: `shared` **2/6 (33.3%)**, `cftl-native` **4/12 (33.3%)**, `cfta-native` **1/12 (8.3%)**
+  - Failures (23 total): `{'unclosed-think': 12, 'asm-error': 4, 'syntax': 3, 'power': 2, 'unbounded': 1, 'oracle-mismatch': 1}` (`unclosed-think` dropped from **88.5%** → **52.2%** of failures).
+- **Official Base Control — `Qwen/Qwen3-4B` (`max_new_tokens=8192`, `batch_size=1`, `bf16`, `temp=0.6`, `seed=42`, `enable_thinking=True`):**
+  - Run dir: `/root/cft-llm-work/runs/eval/20261212-152706-qwen3-4b-base-base-tok8192`
+  - Hardware: GPU 1 (RTX 5060 Ti), `all_params_on_cuda=True`, `peak_vram=8080 MiB` (PyTorch), `wall=4299.39s`, `33.49 tok/s`
+  - Overall: **14/30 (46.7%)**, `mean_reward=0.474` (exact 2× jump from 7/30 = 23.3% at 3,072 tokens, and exact 2× over Qwen3-1.7B base!)
+  - By language: `.cftl` **9/15 (60.0%, mean_rew=0.627)**, `.cfta` **5/15 (33.3%, mean_rew=0.321)**
+  - By family: `spec` **8/16 (50.0%)**, `goal` **2/8 (25.0%, mean_rew=0.300)**, `explore` **4/6 (66.7%, mean_rew=0.637)**
+  - By slice: `shared` **4/6 (66.7%)**, `cftl-native` **6/12 (50.0%)**, `cfta-native` **4/12 (33.3%)**
+  - Failures (16 total): `{'unclosed-think': 8, 'power': 2, 'asm-error': 2, 'character': 2, 'insufficient-divergence': 1, 'reserved-name': 1}` (`unclosed-think` dropped from **82.6%** → **50.0%**, all 8 in `.cfta`, 0 in `.cftl`).
+  - Raw trace audit of remaining 8,192-token `unclosed-think` failures confirmed repetition collapse (`0000...`, `6666...`, verbatim comment loops) and 15–33 circular resets on `.cfta` idioms; **8,192 tokens locked as the official evaluation cap for all M4/M5 checkpoints**.
+
+## 2026-12-12 — M3: Verified DeepSeek + Procedural Corpus & Frozen `v2_matched` Datasets
+
+- **Data pipeline verification (`verify/run.sh --budget quick`, run `20261212-150724-354afaf` + subsequent unit tests):**
+  - `authority`, `unit` (25/25 including `test_data_pipeline.py` and `test_train_rewards.py`), `controls`, `controls-spec`, and new permanent `controls-leak` negative control (`Refused as expected: data-leakage-detected`) all passed.
+  - Caught & fixed `.cfta` pool dedup bug in `build_datasets.py` (within-pool dedup now uses `canonical_hash` while anti-leakage against `heldout_hashes.json` still refuses on BOTH `canonical_hash` and `structure_hash`).
+- **Mechanically verified DeepSeek-reasoner pools (`/root/cft-llm-work/datasets/`):**
+  - Every item verified through pinned `cft-fp256` (`cft_golden` + `cftc` + `seq` + `mpmath` oracles) with zero `cftc`-compiled `.cfta` pollution and zero held-out hash collisions (`209` held-out hashes checked):
+    - `.cftl` (`2,383` unique verified): `deepseek_pool` `748` (`explore`/`goal`), `deepseek_micro_pool` `369` (`micro`, 16 idioms), `deepseek_spec_pool` `899` (`300/300` + `599/600` exact-oracle `spec`, 9 families), `deepseek_goal_pool` `368` (`goal`, 6 templates).
+    - `.cfta` (`2,306` unique verified): `deepseek_pool` `767` (`explore`, 20 topics), `deepseek_micro_pool` `357` (`micro`, 16 idioms), `deepseek_spec_pool` `768` (`248/300` + `520/600` exact-oracle `spec`, 9 families), `deepseek_goal_pool` `416` (`416/500` exact-oracle + instruction-budget `goal`, 6 templates).
+- **Frozen `v2_matched` manifest (`/root/cft-llm-work/datasets/v2_matched/dataset_manifest.json`):**
+  - `n_sft=1800`, `n_grpo=300`, `max_sft_assistant_chars=24000` (0% truncation at `max_seq_length=8192`), `seed=2026`, `heldout_hash_count=209`, `benchmark_manifest_sha256=a9e055b379a50eb2`:
+    - `cftl-only`: 1,800 SFT (`740` spec, `580` explore, `313` micro, `167` goal; `sha256=be27f779...`) + 300 GRPO (`sha256=6fec86ec...`)
+    - `cfta-only`: 1,800 SFT (`586` spec, `576` explore, `329` goal, `309` micro; `sha256=abf58b88...`) + 300 GRPO (`sha256=e8010410...`)
+    - `combined`: 1,800 SFT (900 `.cftl` + 900 `.cfta`; `675` spec, `574` explore, `311` micro, `240` goal; `sha256=e79ca16a...`) + 300 GRPO (150 `.cftl` + 150 `.cfta`; `sha256=86ca3eb4...`)
+- **M4 launched:** Started Arm 1 (`qwen3-1.7b / cftl-only`, 2 epochs, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, `vram_cap=0.78`) on GPU 0 (RTX 4070).
