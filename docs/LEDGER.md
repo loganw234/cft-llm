@@ -56,3 +56,29 @@ append a new entry below.**
     `triton_gpu={'ok': True, 'triton_version': '3.8.0'}`.
   - Verdict: `passed 4, failed 0, skipped 0, cached 0` (`== PASSED`). Note: `vllm` is not yet
     installed (`None`); will be added/verified when we reach GRPO in M4.
+
+## 2026-12-12 — M1: Verifier & GRPO reward engine + planted-fault negative controls
+
+- **Remote setup (prior to M1):** Created private GitHub remote `https://github.com/loganw234/cft-llm`
+  (`isPrivate: true`), pushed `main` (`c1282561e2337864dc249e0361d093b8908f12f1`), verified via
+  `gh repo view` and `git ls-remote origin`.
+- **Implemented `cft_llm/verify/`:**
+  - `encoding.py`: exact IEEE 754 encoding/decoding backed directly by `cft_golden.lang.constants.round_once`,
+    `cft_golden.chars`, and `cft_golden.softfloat.unpack` (refuses bare Python `float`).
+  - `extract.py`: `<think>...</think>` stripping + code-fence extraction with named refusals (`unclosed-think`, `empty-output`).
+  - `cftl.py`: Tier 0 parse + byte-exact canonical round-trip + `graph_sha256`, Tier 1 `cftc` compilation & resource census, Tier 2 `lang.run`.
+  - `cfta.py`: Tier 0 `asm.assemble_image` + byte-exact disassemble round-trip + `image_sha256` / `structure_sha256`, Tier 1 `seq.Program.from_bytes`, Tier 2 `seq.run` with explicit `insn_budget`.
+  - `scoring.py`: mechanical scorers & graded `[0.0, 1.0]` GRPO rewards for all three benchmark families (`spec`, `goal`, `explore`) across `.cftl` and `.cfta`.
+- **Run 1 (`20261212-135528-c128256`, `--budget quick`, FAILED):**
+  - Caught 2 bugs in `unit`: swapped `(m, e)` args in hand-rolled `round_pack` (replaced with authority's `cft_golden.lang.constants.round_once`), and `comp.lowered.bank` AttributeError (replaced with `comp.image_obj.n_consts`).
+  - **Catch from reading `controls-spec.log`:** `controls-spec` had failed due to the `AttributeError` rather than `oracle-mismatch`, which `MUST_FAIL=1` reported as `ok`. Hardened both `controls` and `controls-spec` in `verify/run.sh` to wrap in `try/except` and exit `0` on any unexpected exception so crashes are caught as `NEGATIVE CONTROL DID NOT FAIL`.
+- **Run 2 (`20261212-135651-c128256`, `--budget quick`, FAILED):**
+  - Hardened `controls-spec` immediately proved its value, shouting `NEGATIVE CONTROL DID NOT FAIL` on `TypeError: cannot create mpf from Fraction(1, 1)` instead of masking it as a pass. Also caught `res.executed` vs `res.insns_executed` on `seq.Result` and Lorenz-63 transient horizon (`steps=250` from `(1,1,1)` gave FTLE `0.0209`; switched test to on-attractor `(1,1,20)` for `steps=600`).
+- **Run 3 (`20261212-135808-c128256`, `--require-all`, PASSED):**
+  `wsl -d cft-gpu -- bash /mnt/c/Users/logan/source/repos/cft-llm/verify/run.sh --require-all`
+  - `authority`: ok (2s)
+  - `unit`: ok (3s) — `19 passed in 2.18s` (authority + extraction + fp256 encoding + `.cftl`↔`.cfta` seam + 5 `.cftl` refusal codes + `.cftl`/`.cfta` spec/goal/explore positive and planted-fault controls)
+  - `controls`: ok — `Refused as expected: authority-commit-drift`
+  - `controls-spec`: ok — sign-flipped Lorenz-63 compiled (58 insns), ran finitely (`reward=0.5`), and failed textbook oracle with `failure_code='oracle-mismatch'` (`max_err=7.164e-06`)
+  - `ml-gpu`: ok (19s) — both GPUs (`sm_89`, `sm_120`) + Triton `3.8.0` CUDA kernel verified
+  - Verdict: `passed 5, failed 0, skipped 0, cached 0` (`== PASSED`).

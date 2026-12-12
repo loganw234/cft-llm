@@ -33,7 +33,7 @@ export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 ONLY=""; SKIP=""; REQUIRE_ALL=0; LIST=0; RESUME=""; FRESH=0; BUDGET=""
 
 # Named cuts (validated against derived STAGELIST below).
-BUDGET_QUICK=authority,unit,controls
+BUDGET_QUICK=authority,unit,controls,controls-spec
 BUDGET_FULL=""
 
 die () { echo "FATAL: $*" >&2; exit 2; }
@@ -204,10 +204,37 @@ stage authority "pinned cft-fp256 commit, lang version, and core imports" -- \
 stage unit "pytest suite including authority negative controls" -- \
   "$PYTHON" -m pytest -q "$ROOT/tests"
 
-# §3: permanent negative control against the real authority loader (not `false`).
+# §3: permanent negative controls against real detectors (never `false`).
+# Notice each control asserts the EXPECTED refusal/failure code explicitly so an
+# unrelated crash (e.g. ImportError/AttributeError) exits 0 and is CAUGHT as a
+# broken control rather than masquerading as a pass!
 MUST_FAIL=1
-stage controls "sabotaged authority commit pin MUST be refused" -- \
-  "$PYTHON" -c "from cft_llm.authority import load_authority; load_authority(expected_commit='0'*40)"
+stage controls "sabotaged authority commit pin MUST be refused by code" -- \
+  "$PYTHON" -c "import sys; from cft_llm.authority import AuthorityDriftError, load_authority
+try:
+    load_authority(expected_commit='0'*40)
+    print('BUG: drifted commit was accepted')
+    sys.exit(0)
+except AuthorityDriftError as e:
+    print('Refused as expected:', e.code, e)
+    sys.exit(1 if e.code == 'authority-commit-drift' else 0)
+except Exception as e:
+    print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
+    sys.exit(0)"
+
+MUST_FAIL=1
+stage controls-spec "compiling sign-flipped Lorenz-63 MUST fail textbook spec oracle" -- \
+  "$PYTHON" -c "import sys; from fractions import Fraction; import mpmath; from cft_llm.authority import load_authority; from cft_llm.verify import CftlSpecTask, score_cftl_spec
+try:
+    auth = load_authority()
+    src = 'system l63\nformat fp64\nround rne\nstate x, y, z\nparam sigma = 10, rho = 28, beta = 8/3\nd/dt x = sigma * (y - x)\nd/dt y = fma(x, rho - z, -y)\nd/dt z = fma(x, y, (beta * z))\nstep rk4, h = 1/100\n'
+    ref = lambda s, n: [mpmath.mpf('1.012565749731786'), mpmath.mpf('1.259920008819660'), mpmath.mpf('0.984891042159918')]
+    v = score_cftl_spec(auth, src, CftlSpecTask('plant', 1, [[Fraction(1), Fraction(1), Fraction(1)]], ref, rel_tol=1e-9))
+    print(v)
+    sys.exit(1 if (not v.passed and v.failure_code == 'oracle-mismatch') else 0)
+except Exception as e:
+    print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
+    sys.exit(0)"
 
 need_py_mod torch "torch not installed in $PYTHON"
 need_py_mod unsloth "unsloth not installed in $PYTHON"
