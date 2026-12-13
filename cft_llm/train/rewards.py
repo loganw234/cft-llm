@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+import re
 from typing import Any, Callable
 
 import mpmath
@@ -31,6 +32,9 @@ from ..verify import (
     run_cftl,
     score_cfta_explore,
     score_cftl_explore,
+    score_cftl_goal_positive_lyapunov,
+    score_cftl_goal_precision_divergence,
+    score_cftl_goal_rounding_divergence,
     verify_cfta,
     verify_cftl,
 )
@@ -82,6 +86,45 @@ class _CftaRefCache:
     forbidden_flags: tuple[str, ...]
 
 
+_STEPS_RE = re.compile(r"\b(?:within|over|in)\s+(\d+)\s+steps\b", re.IGNORECASE)
+
+
+def _extract_prompt_steps(rec: dict[str, Any], default: int) -> int:
+    prompt = str(rec.get("prompt") or "")
+    if not prompt:
+        for m in rec.get("messages", []):
+            if m.get("role") == "user":
+                prompt = str(m.get("content") or "")
+                break
+    m = _STEPS_RE.search(prompt)
+    if m:
+        val = int(m.group(1))
+        if 10 <= val <= 2000:
+            return val
+    return default
+
+
+def _apply_concise_bonus(
+    base_reward: float,
+    completion: str,
+    *,
+    concise_bonus: float,
+    target_chars: int = 3500,
+    max_chars: int = 16000,
+) -> float:
+    """Apply an optional conciseness tie-breaker strictly to exact passes (base_reward >= 1.0)."""
+    if concise_bonus <= 0.0 or base_reward < 0.999:
+        return float(base_reward)
+    n = len(completion)
+    if n <= target_chars:
+        frac = 1.0
+    elif n >= max_chars:
+        frac = 0.0
+    else:
+        frac = (max_chars - n) / float(max_chars - target_chars)
+    return float(base_reward + concise_bonus * frac)
+
+
 class GrpoRewardScorer:
     """Stateful verifier-backed GRPO reward scorer with reference-execution caching."""
 
@@ -91,10 +134,12 @@ class GrpoRewardScorer:
         heldout_hashes: frozenset[str] | None = None,
         *,
         cftl_steps: int = 16,
+        concise_bonus: float = 0.0,
     ) -> None:
         self.auth = auth
         self.heldout = heldout_hashes if heldout_hashes is not None else load_heldout_hashes()
         self.cftl_steps = cftl_steps
+        self.concise_bonus = float(concise_bonus)
         self._cftl_cache: dict[str, _CftlRefCache] = {}
         self._cfta_cache: dict[str, _CftaRefCache] = {}
 
@@ -183,10 +228,72 @@ class GrpoRewardScorer:
         self._cfta_cache[key] = entry
         return entry
 
+    def _score_cftl_goal(self, completion: str, rec: dict[str, Any]) -> tuple[float, str] | None:
+        tpl = str(rec.get("template") or "")
+        if tpl in ("goal_prec", "goal_prec_map"):
+            steps = _extract_prompt_steps(rec, 80)
+            v = score_cftl_goal_precision_divergence(
+                self.auth,
+                completion,
+                steps=steps,
+                min_divergence=1e-2,
+                max_bound=10.0,
+                allowed_integrators=("map",),
+            )
+        elif tpl == "goal_prec_flow":
+            steps = _extract_prompt_steps(rec, 600)
+            v = score_cftl_goal_precision_divergence(
+                self.auth,
+                completion,
+                steps=steps,
+                min_divergence=1e-6,
+                max_bound=200.0,
+                allowed_integrators=("rk4", "stormer-verlet"),
+            )
+        elif tpl in ("goal_rnd", "goal_rnd_map"):
+            steps = _extract_prompt_steps(rec, 100)
+            bound = 20.0 if tpl == "goal_rnd_map" else 100.0
+            v = score_cftl_goal_rounding_divergence(
+                self.auth,
+                completion,
+                steps=steps,
+                min_divergence=1e-4,
+                max_bound=bound,
+            )
+        elif tpl == "goal_rnd_flow":
+            steps = _extract_prompt_steps(rec, 400)
+            v = score_cftl_goal_rounding_divergence(
+                self.auth,
+                completion,
+                steps=steps,
+                min_divergence=1e-4,
+                max_bound=200.0,
+            )
+        elif tpl in ("goal_lyap", "goal_lyap_3d", "goal_lyap_4d"):
+            steps = _extract_prompt_steps(rec, 450 if tpl != "goal_lyap" else 500)
+            min_lyap = 0.15 if tpl == "goal_lyap" else (0.12 if tpl == "goal_lyap_3d" else 0.10)
+            v = score_cftl_goal_positive_lyapunov(
+                self.auth,
+                completion,
+                steps=steps,
+                min_lyapunov=min_lyap,
+                max_bound=200.0,
+            )
+        else:
+            return None
+
+        if v.canonical_hash and v.canonical_hash in self.heldout:
+            return 0.0, "heldout-collision"
+        return float(v.reward), (v.failure_code or "ok")
+
     def score_cftl(self, completion: str, rec: dict[str, Any]) -> tuple[float, str]:
         if rec.get("family") == "explore":
             v = score_cftl_explore(self.auth, completion, known_hashes=self.heldout, steps=self.cftl_steps)
             return float(v.reward), (v.failure_code or "ok")
+        if rec.get("family") == "goal":
+            goal_res = self._score_cftl_goal(completion, rec)
+            if goal_res is not None:
+                return goal_res
 
         ext = extract_program(completion, expected_lang="cftl")
         if not ext.ok:
@@ -277,10 +384,12 @@ class GrpoRewardScorer:
     def score(self, completion: str, rec: dict[str, Any]) -> tuple[float, str]:
         lang = rec.get("language")
         if lang == "cftl":
-            return self.score_cftl(completion, rec)
-        if lang == "cfta":
-            return self.score_cfta(completion, rec)
-        raise ValueError(f"unsupported language for GRPO reward: {lang!r}")
+            base_r, code = self.score_cftl(completion, rec)
+        elif lang == "cfta":
+            base_r, code = self.score_cfta(completion, rec)
+        else:
+            raise ValueError(f"unsupported language for GRPO reward: {lang!r}")
+        return _apply_concise_bonus(base_r, completion, concise_bonus=self.concise_bonus), code
 
 
 def score_grpo_completion(
@@ -288,9 +397,11 @@ def score_grpo_completion(
     completion: str,
     rec: dict[str, Any],
     heldout_hashes: frozenset[str] | None = None,
+    *,
+    concise_bonus: float = 0.0,
 ) -> tuple[float, str]:
     """One-shot helper for unit tests and inspection."""
-    return GrpoRewardScorer(auth, heldout_hashes=heldout_hashes).score(completion, rec)
+    return GrpoRewardScorer(auth, heldout_hashes=heldout_hashes, concise_bonus=concise_bonus).score(completion, rec)
 
 
 def _extract_completion_text(comp: Any) -> str:
@@ -309,9 +420,11 @@ def make_trl_reward_fn(
     auth: Authority,
     records_by_id: dict[str, dict[str, Any]],
     heldout_hashes: frozenset[str] | None = None,
+    *,
+    concise_bonus: float = 0.0,
 ) -> Callable[..., list[float]]:
     """Build a TRL `GRPOTrainer`-compatible reward function."""
-    scorer = GrpoRewardScorer(auth, heldout_hashes=heldout_hashes)
+    scorer = GrpoRewardScorer(auth, heldout_hashes=heldout_hashes, concise_bonus=concise_bonus)
 
     def cft_verifier_reward(prompts: list[Any], completions: list[Any], **kwargs: Any) -> list[float]:
         task_ids = kwargs.get("task_id")

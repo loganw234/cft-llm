@@ -32,7 +32,7 @@ EXCLUDED_RUN_NAMES = {
     "20261212-235034-qwen3-4b-cfta-only-grpo-tok8192",
 }
 
-STAGE_ORDER = ("base", "sft", "grpo")
+STAGE_ORDER = ("base", "sft", "grpo", "grpo-v2", "star")
 ARM_ORDER = ("base", "cftl-only", "cfta-only", "combined")
 MODEL_ORDER = ("qwen3-1.7b", "qwen3-4b")
 
@@ -67,18 +67,25 @@ SYNTAX_CODES = {
 }
 
 
+STAGE_DISPLAY = {
+    "base": "base",
+    "sft": "SFT",
+    "grpo": "GRPO",
+    "grpo-v2": "GRPO-v2",
+    "star": "STaR",
+}
+
+
 def _arm_stage_label(arm: str, stage: str) -> str:
     if stage == "base":
         return "base"
-    if stage == "sft":
-        return f"{arm}\n(SFT)"
-    return f"{arm}\n(GRPO)"
+    return f"{arm}\n({STAGE_DISPLAY.get(stage, stage.upper())})"
 
 
 def _arm_stage_short(arm: str, stage: str) -> str:
     if stage == "base":
         return "base"
-    return f"{arm} ({stage.upper()})"
+    return f"{arm} ({STAGE_DISPLAY.get(stage, stage.upper())})"
 
 
 def _sort_key(row: dict[str, Any]) -> tuple[int, int, int]:
@@ -288,7 +295,7 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
                 continue
             rx = r["scores"]["by_language"]["cftl"]["mean_reward"]
             ry = r["scores"]["by_language"]["cfta"]["mean_reward"]
-            if r["stage"] == "grpo" and (mkey, r["arm"], "sft") in by_key:
+            if r["stage"] in ("grpo", "grpo-v2", "star") and (mkey, r["arm"], "sft") in by_key:
                 src = by_key[(mkey, r["arm"], "sft")]
                 sx = src["scores"]["by_language"]["cftl"]["mean_reward"]
                 sy = src["scores"]["by_language"]["cfta"]["mean_reward"]
@@ -301,7 +308,7 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
                         color=scale_colors[mkey],
                         alpha=0.75,
                         lw=1.4,
-                        ls="--",
+                        ls=":" if r["stage"] == "star" else "--",
                         shrinkA=7,
                         shrinkB=8,
                     ),
@@ -341,15 +348,17 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         mkey = r["model_key"]
         arm = r["arm"]
         stage = r["stage"]
-        is_grpo = stage == "grpo"
+        is_grpo = stage in ("grpo", "grpo-v2")
+        is_star = stage == "star"
+        marker = "*" if is_grpo else ("H" if is_star else markers.get(arm, "o"))
         ax2.scatter(
             rx,
             ry,
-            s=115 if arm == "combined" else 85,
-            marker="*" if is_grpo else markers.get(arm, "o"),
+            s=130 if is_grpo else (115 if (arm == "combined" or is_star) else 85),
+            marker=marker,
             color=scale_colors[mkey],
-            edgecolor="#0F172A" if (arm == "combined" or is_grpo) else "white",
-            linewidth=1.3 if (arm == "combined" or is_grpo) else 0.9,
+            edgecolor="#0F172A" if (arm == "combined" or is_grpo or is_star) else "white",
+            linewidth=1.3 if (arm == "combined" or is_grpo or is_star) else 0.9,
             zorder=4,
         )
         dx, dy = offsets.get((mkey, arm, stage), (7, 7))
@@ -365,16 +374,20 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
             zorder=5,
         )
 
-    # Compact legend for model scale + diamond highlight
+    # Compact legend for model scale + stage highlights
     from matplotlib.lines import Line2D
     legend_handles = [
         Line2D([0], [0], marker="o", color="w", markerfacecolor=PALETTE["1.7b"], markersize=7.5, label="Qwen3-1.7B"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor=PALETTE["4b"], markersize=7.5, label="Qwen3-4B"),
         Line2D([0], [0], marker="D", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=7.5, label="combined (SFT)"),
     ]
-    if any(r["stage"] == "grpo" for r in rows):
+    if any(r["stage"] in ("grpo", "grpo-v2") for r in rows):
         legend_handles.append(
             Line2D([0], [0], marker="*", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=10.5, label="GRPO (RL)")
+        )
+    if any(r["stage"] == "star" for r in rows):
+        legend_handles.append(
+            Line2D([0], [0], marker="H", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=8.5, label="STaR / RFT")
         )
     ax2.legend(handles=legend_handles, frameon=False, loc="upper left", fontsize=8.3)
 
