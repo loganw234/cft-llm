@@ -65,7 +65,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", required=True, help="Path to arm grpo.jsonl.")
     parser.add_argument("--out-dir", default=None, help="Output directory (defaults under /root/cft-llm-work/runs/grpo/).")
     parser.add_argument("--max-seq-length", type=int, default=6144)
-    parser.add_argument("--max-completion-length", type=int, default=3584)
+    parser.add_argument("--max-completion-length", type=int, default=4096)
+    parser.add_argument(
+        "--max-ref-assistant-chars",
+        type=int,
+        default=14000,
+        help="Skip ultra-long GRPO prompts whose reference trace exceeds this char budget (prevents 100%-clipped zero-std steps).",
+    )
     parser.add_argument("--load-in-4bit", action="store_true")
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
@@ -74,8 +80,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-steps", type=int, default=-1)
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--grad-accum", type=int, default=4)
-    parser.add_argument("--lr", type=float, default=5e-6)
-    parser.add_argument("--beta", type=float, default=0.04, help="KL penalty coefficient.")
+    parser.add_argument("--lr", type=float, default=1e-5)
+    parser.add_argument(
+        "--beta",
+        type=float,
+        default=0.0,
+        help="KL penalty coefficient. Keep 0.0 when resuming a PEFT SFT adapter (TRL's disable_adapter() ref is the base model, not SFT!).",
+    )
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--vram-fraction", type=float, default=0.78)
@@ -85,6 +96,14 @@ def main(argv: list[str] | None = None) -> int:
     heldout = load_heldout_hashes()
     dataset_path = Path(args.dataset)
     rows, data_sha = _load_and_verify_grpo_jsonl(dataset_path, heldout)
+    if args.max_ref_assistant_chars > 0:
+        before = len(rows)
+        rows = [
+            r for r in rows
+            if len(next((m.get("content", "") for m in reversed(r.get("messages", [])) if m.get("role") == "assistant"), ""))
+            <= args.max_ref_assistant_chars
+        ]
+        print(f"   filtered GRPO prompts by ref_chars <= {args.max_ref_assistant_chars}: {len(rows)}/{before} kept")
     if not rows:
         raise RuntimeError(f"grpo-empty-dataset: {dataset_path}")
 

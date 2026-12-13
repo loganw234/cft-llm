@@ -213,3 +213,12 @@ append a new entry below.**
   - By family: `spec` **9/16 (`56.3%`, `mean_rew=0.738` — `+0.238` over `4B` base!)**, `goal` **0/8 (`rew=0.073`)**, `explore` **3/6 (`50.0%`)**
   - By slice: `shared` **4/6 (`66.7%`, `mean_rew=0.750` — #1!)**, `cftl-native` **7/12 (`58.3%`)**, `cfta-native` **1/12 (`mean_rew=0.323`)**
   - Failures (18 total): `{'unclosed-think': 10, 'oracle-mismatch': 6, 'asm-error': 1, 'syntax': 1}` (virtually eliminated syntax/assembly errors across all 30 tasks; remaining non-timeout misses are 6 clean `oracle-mismatch`es, ideal for Verifiable GRPO!).
+
+## 2026-12-13 — M4 (Verifiable GRPO): KL-to-Base Trap Catch & Fixed RL Sweep
+
+- **Diagnostic catch on initial GRPO run (`Qwen3-1.7B / combined`, `beta=0.04`, unfiltered `grpo.jsonl`) — kept per HonestFramework §6:**
+  - Run: `/root/cft-llm-work/runs/grpo/20261213-010714-qwen3-1.7b-combined` (`60` steps, `wall=3194.7s`) + eval (`7/30 = 23.3%`, `mean_reward=0.317`, regressed from SFT `8/30 = 26.7%`, `mean_reward=0.420`, `unclosed-think` `10 → 16`).
+  - **Root cause (read directly from `train.log`):**
+    1. **Step 1 showed `kl = 1.997` BEFORE any RL step:** when `GRPOTrainer` loads a PEFT SFT adapter, its reference policy (`disable_adapter()`) is the *unmodified base model*, NOT the SFT checkpoint. With `beta=0.04` and `34/60` zero-std steps, the KL term actively pulled LoRA weights back toward the base model (`kl` fell `1.997 → 0.69`), partially erasing SFT (`0.420 → 0.317`, halfway back to base `0.265`)!
+    2. **61.3% clipped rollouts:** `v2_matched/*/grpo.jsonl` contained `40–47%` overflow prompts whose DeepSeek-R1 reference trace was `> 24,000` chars (`> 6,000` tokens), causing all 4 rollouts at `max_completion_length=3584` to truncate with `reward=0, std=0` (zero RL signal).
+  - **Fix applied to `cft_llm/train/grpo.py`:** set `--beta 0.0` (standard Dr.GRPO / DeepSeek-R1-Zero, zero pull-back toward base), added `--max-ref-assistant-chars 14000` prompt filter (~120–155 crisp solvable GRPO prompts/arm), raised `--max-completion-length 4096`, and set `--lr 1e-5`. Relaunching fixed GRPO on `Qwen3-1.7B / combined` (`80` steps) on GPU 0.
