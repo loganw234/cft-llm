@@ -486,6 +486,123 @@
       }
     },
     {
+      "run_name": "20261213-043152-qwen3-1.7b-cftl-only-grpo-tok8192",
+      "timestamp": "20261213-055230",
+      "model_key": "qwen3-1.7b",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "max_new_tokens": 8192,
+      "wall_seconds": 3295.84,
+      "tokens_per_sec": 50.78,
+      "peak_vram_mib": 3904,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 8,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.2667
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 8,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          },
+          "goal": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore": {
+            "n": 6,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 8,
+            "pass_rate": 0.5333,
+            "mean_reward": 0.5333
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 3,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 5,
+            "pass_rate": 0.4167,
+            "mean_reward": 0.4167
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 8,
+            "pass_rate": 1.0,
+            "mean_reward": 1.0
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 18,
+          "asm-error": 3,
+          "unused": 1
+        }
+      }
+    },
+    {
       "run_name": "20261213-025059-qwen3-1.7b-combined-grpo-tok8192",
       "timestamp": "20261213-035012",
       "model_key": "qwen3-1.7b",

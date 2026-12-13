@@ -242,3 +242,10 @@ append a new entry below.**
   - By family: `spec` **11/16 (68.8%, `mean_rew=0.719` — #1 `spec` pass rate!)**, `goal` **2/8 (25.0%, `mean_rew=0.391` — jumped from `0/8, 0.073` in SFT!)**, `explore` **2/6 (33.3%, `mean_rew=0.333`)**.
   - By slice: `shared` **3/6 (`rew=0.583`)**, `cftl-native` **8/12 (`rew=0.712`)**, `cfta-native` **4/12 (`rew=0.382`)**.
   - Failures (15): `{'unclosed-think': 11, 'oracle-mismatch': 2, 'syntax': 1, 'insufficient-divergence': 1}` — Verifiable GRPO cut `oracle-mismatch` from **`6 → 2`** and eliminated `asm-error` (`1 → 0`), converting SFT's near-miss compiling programs into exact mechanical passes!
+- **Fixed GRPO Arm 3 — `Qwen/Qwen3-1.7B / cftl-only` (low-variance `grad_accum=16`, `lr=3e-6`, `beta=0.0`, `max_ref_chars=14000`, `35` steps):**
+  - GRPO run: `/root/cft-llm-work/runs/grpo/20261213-043152-qwen3-1.7b-cftl-only` (`GPU 0 RTX 4070`, `35` steps × 16 rollouts = `560` rollouts, `157` filtered prompts, `wall=4799.2s`, `peak_vram=4411 MiB`, `loss=0.0107`, `kl=0.0`).
+  - Eval run (`max_new_tokens=8192`, `batch_size=2`): `/root/cft-llm-work/runs/eval/20261213-043152-qwen3-1.7b-cftl-only-grpo-tok8192` (`wall=3295.8s`, `50.78 tok/s`, `peak_vram=3904 MiB`)
+  - Overall: **8/30 (26.7%)**, `mean_reward=0.267` (vs SFT `9/30 = 30.0%`, `rew=0.362`).
+  - By language: `.cftl` **8/15 (53.3%, `mean_rew=0.533`)**, `.cfta` **0/15 (`0.000`)**.
+  - By family: `spec` **8/16 (`8/8 = 100.0%` on `.cftl spec` preserved cleanly in `283–1,094` tokens!)**, `goal` **0/8 (`0.000`)**, `explore` **0/6 (`0.000`)**.
+  - Failures (22): `{'unclosed-think': 18, 'asm-error': 3, 'unused': 1}` — zero `.cftl` `syntax` or `oracle-mismatch` errors (`8/9` closed `.cftl` tasks passed!), but `unclosed-think` expanded from `11 → 18` across `.cftl goal` (4/4), `.cftl explore` (2/3), and `.cfta` (12/15). Reinforces an emerging **1.7B vs 4B RL scale threshold**: both 1.7B GRPO arms drifted slightly below SFT, whereas `4B combined` GRPO jumped `+10 pp` to `#1` overall (`15/30`, `0.554`).
