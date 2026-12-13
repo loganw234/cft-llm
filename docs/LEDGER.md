@@ -180,3 +180,16 @@ append a new entry below.**
   - By family: `spec` **6/16 (37.5%, `mean_rew=0.613` — nearly 2× base!)**, `goal` **0/8 (`mean_rew=0.100`)**, `explore` **2/6 (33.3%)**
   - By slice: `shared` **1/6 (`mean_rew=0.500`)**, `cftl-native` **7/12 (58.3%)**, `cfta-native` **0/12 (`mean_rew=0.217`)**
   - Failures (22 total): `{'unclosed-think': 10, 'oracle-mismatch': 7, 'asm-error': 2, 'nonzero-status': 1, 'syntax': 1, 'integrator-mismatch': 1}`.
+
+## 2026-12-12 — M4 (SFT): `Qwen3-4B` Specialized Arms
+
+- **Arm 1 — `Qwen/Qwen3-4B / cftl-only` (SFT, `v2_matched`, 1,800 `.cftl` examples, 2 epochs = 450 steps, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, rotated-int8 base):**
+  - SFT run: `/root/cft-llm-work/runs/sft/20261212-202437-qwen3-4b-cftl-only` (`GPU 0 RTX 4070`, `wall=4674.45s`, `loss=1.0619`, `peak_vram=8013 MiB`, `adapter=.../adapter`) — ran 100% VRAM-resident on the 12 GiB 4070 at `196 W` TDP, zero WDDM spillover.
+  - Eval run (`max_new_tokens=8192`, `batch_size=1`): `/root/cft-llm-work/runs/eval/20261212-202437-qwen3-4b-cftl-only-sft-tok8192` (`wall=3699.0s`, `38.69 tok/s`, `peak_vram=8231 MiB`)
+  - Overall: **12/30 (40.0%)**, `mean_reward=0.440` (vs `4B` base `14/30 = 46.7%`, `rew=0.474` — overall dip driven purely by forgetting `.cfta`!)
+  - By language:
+    - `.cftl`: **12/15 (80.0%, `mean_rew=0.833`)** — massive `+20.0 pp` jump over `4B` base (`9/15 = 60.0%`, `rew=0.627`)! Swept **`3/3` (`100%`) `.cftl` `explore`**, **`2/4` (`50%`) `.cftl` `goal`** (`rounding_div` + `positive_lyapunov`), **`7/8` (`87.5%`) `.cftl` `spec`** (all 7 passing in `222–631` tokens!), and **`10/12` (`83.3%`) `cftl-native`**.
+    - `.cfta`: **0/15 (0.0%, `mean_rew=0.047`)** — severe cross-language forgetting from `4B` base's `5/15 (33.3%, rew=0.321)` down to `0/15`.
+  - By family: `spec` **7/16 (`rew=0.513`)**, `goal` **2/8 (`rew=0.250`)**, `explore` **3/6 (`rew=0.500`)**
+  - By slice: `shared` **2/6 (`rew=0.417`)**, `cftl-native` **10/12 (`83.3%`, `rew=0.833`)**, `cfta-native` **0/12 (`rew=0.058`)**
+  - Failures (18 total): `{'unclosed-think': 11, 'asm-error': 4, 'oracle-mismatch': 2, 'syntax': 1}` (only 3 `.cftl` misses: `horner4_cftl` `oracle-mismatch`, `precision_div_map` `unclosed-think`, `precision_div_flow` `syntax` at token 8192).
