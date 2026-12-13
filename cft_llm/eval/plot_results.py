@@ -332,8 +332,8 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         ("qwen3-4b", "cftl-only", "grpo"): (-52, -16),
         ("qwen3-4b", "cfta-only", "sft"): (-46, 10),
         ("qwen3-4b", "cfta-only", "grpo"): (-46, -15),
-        ("qwen3-4b", "combined", "sft"): (9, 7),
-        ("qwen3-4b", "combined", "grpo"): (9, -12),
+        ("qwen3-4b", "combined", "sft"): (10, -4),
+        ("qwen3-4b", "combined", "grpo"): (8, 8),
     }
     for r in rows:
         rx = r["scores"]["by_language"]["cftl"]["mean_reward"]

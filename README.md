@@ -57,16 +57,18 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 | `Qwen/Qwen3-4B` | `base` (control) | **14/30 (46.7%)** | 9/15 (60.0%) | 5/15 (33.3%) | 8/16 (50.0%) | 2/8 (25.0%) | 4/6 (66.7%) | `0.474` |
 | `Qwen/Qwen3-4B` | `cftl-only` (SFT) | **12/30 (40.0%)** | **12/15 (80.0%)** | 0/15 (0.0%) | 7/16 (`rew=0.513`) | 2/8 (25.0%) | 3/6 (50.0%) | `0.440` |
 | `Qwen/Qwen3-4B` | `cfta-only` (SFT) | **10/30 (33.3%)** | 6/15 (40.0%) | 4/15 (`rew=0.293`) | 8/16 (`rew=0.525`) | 0/8 (0.0%) | 2/6 (33.3%) | `0.362` |
-| `Qwen/Qwen3-4B` | `combined` (SFT) | **12/30 (40.0%)** | 10/15 (66.7%) | 2/15 (**`rew=0.359`**) | **9/16 (`rew=0.738`)** | 0/8 (0.0%) | 3/6 (50.0%) | **`0.513`** |
-| `Qwen/Qwen3-1.7B` / `4B` | Verifiable GRPO arms | *in progress* | — | — | — | — | — | — |
+| `Qwen/Qwen3-4B` | `combined` (SFT) | **12/30 (40.0%)** | 10/15 (66.7%) | 2/15 (`rew=0.359`) | 9/16 (**`rew=0.738`**) | 0/8 (0.0%) | 3/6 (50.0%) | `0.513` |
+| `Qwen/Qwen3-4B` | `combined` (GRPO) | **15/30 (50.0%)** | 10/15 (`rew=0.703`) | **5/15 (`rew=0.405`)** | **11/16 (68.8%)** | 2/8 (**`rew=0.391`**) | 2/6 (33.3%) | **`0.554`** |
+| `Qwen/Qwen3-1.7B` / `4B` | Remaining GRPO arms | *in progress* | — | — | — | — | — | — |
 
-### Key Findings (SFT Phase)
+### Key Findings (SFT → Verifiable GRPO)
 
 ![Abstraction-Level Transfer](docs/assets/abstraction_transfer.png)
 
-1. **Cross-scale `combined` synergy:** At *both* `1.7B` and `4B`, `combined` (50/50 `.cftl` + `.cfta`) achieved the **highest overall mean reward** (`0.420` / `0.513`), **highest `spec` reward** (`0.613` / `0.738`), and **beat `cfta-only` on `.cfta` reward using half the `.cfta` data** (`0.273` vs `0.167` on 1.7B; `0.359` vs `0.293` on 4B).
-2. **Specialist peak vs. cross-language forgetting:** `cftl-only` SFT boosted `.cftl` pass rate by an exact **`+20 pp`** at both scales (`40% → 60%` on 1.7B, `60% → 80%` on 4B with `10/12` `cftl-native` and `3/3` `.cftl` `explore`), while completely wiping `.cfta` to `0/15`.
-3. **Syntax solved; over-thinking & numeric precision exposed for GRPO:** As shown below, SFT slashed syntax/assembly errors down to `2/30` on `4B combined` (`1` syntax + `1` asm-error), leaving `unclosed-think` timeouts (inherited from long teacher deliberation traces) and clean `oracle-mismatch` near-misses as direct targets for Verifiable GRPO.
+1. **Verifiable GRPO pushes `4B combined` to #1 overall (`15/30 = 50.0%`, `rew=0.554`):** Continuing from `4B combined` SFT with `beta=0.0` (Dr.GRPO) and filtered prompts lifted overall pass rate **`+10.0 pp`** (`12/30 → 15/30`), raised `.cfta` passes `2/15 → 5/15` (`rew=0.405` #1 all-time) with **zero `asm-error`** across all 15 `.cfta` tasks, lifted `goal` from `0/8 (0.073)` to `2/8 (0.391)`, and cut `oracle-mismatch` near-misses from **`6 → 2`**.
+2. **Cross-scale `combined` synergy:** At *both* `1.7B` and `4B`, `combined` (50/50 `.cftl` + `.cfta`) achieved the **highest SFT overall mean reward** (`0.420` / `0.513`), **highest `spec` reward** (`0.613` / `0.738`), and **beat `cfta-only` on `.cfta` reward using half the `.cfta` data** (`0.273` vs `0.167` on 1.7B; `0.359` vs `0.293` on 4B).
+3. **Specialist peak vs. cross-language forgetting:** `cftl-only` SFT boosted `.cftl` pass rate by an exact **`+20 pp`** at both scales (`40% → 60%` on 1.7B, `60% → 80%` on 4B with `10/12` `cftl-native` and `3/3` `.cftl` `explore`), while completely wiping `.cfta` to `0/15`.
+4. **Syntax solved; remaining bottleneck is deliberation budget (`unclosed-think`):** On `4B combined` GRPO, **11 of the 15 misses are `unclosed-think` timeouts** — when the model closes `</think>`, it passes **15/19 (78.9%)** overall and **5/7 (71.4%)** on `.cfta`.
 
 ![Mechanical Failure Modes](docs/assets/failure_modes.png)
 
