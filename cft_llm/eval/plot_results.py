@@ -350,11 +350,11 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         stage = r["stage"]
         is_grpo = stage in ("grpo", "grpo-v2")
         is_star = stage == "star"
-        marker = "*" if is_grpo else ("H" if is_star else markers.get(arm, "o"))
+        marker = "*" if is_star else ("H" if is_grpo else markers.get(arm, "o"))
         ax2.scatter(
             rx,
             ry,
-            s=130 if is_grpo else (115 if (arm == "combined" or is_star) else 85),
+            s=165 if is_star else (115 if (arm == "combined" or is_grpo) else 85),
             marker=marker,
             color=scale_colors[mkey],
             edgecolor="#0F172A" if (arm == "combined" or is_grpo or is_star) else "white",
@@ -383,11 +383,11 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
     ]
     if any(r["stage"] in ("grpo", "grpo-v2") for r in rows):
         legend_handles.append(
-            Line2D([0], [0], marker="*", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=10.5, label="GRPO (RL)")
+            Line2D([0], [0], marker="H", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=8.5, label="GRPO (RL)")
         )
     if any(r["stage"] == "star" for r in rows):
         legend_handles.append(
-            Line2D([0], [0], marker="H", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=8.5, label="STaR / RFT")
+            Line2D([0], [0], marker="*", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=11.0, label="STaR / RFT")
         )
     ax2.legend(handles=legend_handles, frameon=False, loc="upper left", fontsize=8.3)
 
