@@ -279,37 +279,59 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
     markers = {"base": "o", "cftl-only": "^", "cfta-only": "s", "combined": "D"}
     scale_colors = {"qwen3-1.7b": PALETTE["1.7b"], "qwen3-4b": PALETTE["4b"]}
 
-    # Draw arrows from each scale's base -> trained arms
+    # Draw arrows: base -> SFT (solid), and SFT -> GRPO (dashed)
     by_key = {(r["model_key"], r["arm"], r["stage"]): r for r in rows}
     for mkey in MODEL_ORDER:
         base = by_key.get((mkey, "base", "base"))
-        if not base:
-            continue
-        bx = base["scores"]["by_language"]["cftl"]["mean_reward"]
-        by = base["scores"]["by_language"]["cfta"]["mean_reward"]
         for r in rows:
             if r["model_key"] != mkey or r["stage"] == "base":
                 continue
             rx = r["scores"]["by_language"]["cftl"]["mean_reward"]
             ry = r["scores"]["by_language"]["cfta"]["mean_reward"]
-            ax2.annotate(
-                "",
-                xy=(rx, ry),
-                xytext=(bx, by),
-                arrowprops=dict(arrowstyle="->", color=scale_colors[mkey], alpha=0.35, lw=1.3, shrinkA=6, shrinkB=7),
-                zorder=2,
-            )
+            if r["stage"] == "grpo" and (mkey, r["arm"], "sft") in by_key:
+                src = by_key[(mkey, r["arm"], "sft")]
+                sx = src["scores"]["by_language"]["cftl"]["mean_reward"]
+                sy = src["scores"]["by_language"]["cfta"]["mean_reward"]
+                ax2.annotate(
+                    "",
+                    xy=(rx, ry),
+                    xytext=(sx, sy),
+                    arrowprops=dict(
+                        arrowstyle="->",
+                        color=scale_colors[mkey],
+                        alpha=0.75,
+                        lw=1.4,
+                        ls="--",
+                        shrinkA=7,
+                        shrinkB=8,
+                    ),
+                    zorder=2,
+                )
+            elif base:
+                bx = base["scores"]["by_language"]["cftl"]["mean_reward"]
+                by = base["scores"]["by_language"]["cfta"]["mean_reward"]
+                ax2.annotate(
+                    "",
+                    xy=(rx, ry),
+                    xytext=(bx, by),
+                    arrowprops=dict(arrowstyle="->", color=scale_colors[mkey], alpha=0.35, lw=1.3, shrinkA=6, shrinkB=7),
+                    zorder=2,
+                )
 
     # Custom label offsets to prevent any collision
     offsets = {
         ("qwen3-1.7b", "base", "base"): (-18, -16),
         ("qwen3-1.7b", "cftl-only", "sft"): (-88, 9),
+        ("qwen3-1.7b", "cftl-only", "grpo"): (-95, -14),
         ("qwen3-1.7b", "cfta-only", "sft"): (8, -4),
-        ("qwen3-1.7b", "combined", "sft"): (-104, -14),
-        ("qwen3-1.7b", "combined", "grpo"): (8, -14),
+        ("qwen3-1.7b", "cfta-only", "grpo"): (8, 8),
+        ("qwen3-1.7b", "combined", "sft"): (10, -4),
+        ("qwen3-1.7b", "combined", "grpo"): (-126, -4),
         ("qwen3-4b", "base", "base"): (10, -5),
         ("qwen3-4b", "cftl-only", "sft"): (-52, 10),
+        ("qwen3-4b", "cftl-only", "grpo"): (-52, -16),
         ("qwen3-4b", "cfta-only", "sft"): (-46, 10),
+        ("qwen3-4b", "cfta-only", "grpo"): (-46, -15),
         ("qwen3-4b", "combined", "sft"): (9, 7),
         ("qwen3-4b", "combined", "grpo"): (9, -12),
     }
@@ -348,8 +370,12 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
     legend_handles = [
         Line2D([0], [0], marker="o", color="w", markerfacecolor=PALETTE["1.7b"], markersize=7.5, label="Qwen3-1.7B"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor=PALETTE["4b"], markersize=7.5, label="Qwen3-4B"),
-        Line2D([0], [0], marker="D", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=7.5, label="combined (50/50)"),
+        Line2D([0], [0], marker="D", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=7.5, label="combined (SFT)"),
     ]
+    if any(r["stage"] == "grpo" for r in rows):
+        legend_handles.append(
+            Line2D([0], [0], marker="*", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=10.5, label="GRPO (RL)")
+        )
     ax2.legend(handles=legend_handles, frameon=False, loc="upper left", fontsize=8.3)
 
     ax2.set_xlim(-0.02, 0.96)
