@@ -1,0 +1,964 @@
+{
+  "schema_version": 1,
+  "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+  "max_new_tokens": 8192,
+  "benchmark_tasks": 30,
+  "runs": [
+    {
+      "run_name": "20261212-151541-qwen3-1.7b-base-base-tok8192",
+      "timestamp": "20261212-151618",
+      "model_key": "qwen3-1.7b",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "arm": "base",
+      "stage": "base",
+      "max_new_tokens": 8192,
+      "wall_seconds": 3513.79,
+      "tokens_per_sec": 49.09,
+      "peak_vram_mib": 3805,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 7,
+          "pass_rate": 0.2333,
+          "mean_reward": 0.265
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 5,
+            "pass_rate": 0.3125,
+            "mean_reward": 0.3125
+          },
+          "goal": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.1187
+          },
+          "explore": {
+            "n": 6,
+            "passed": 2,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 6,
+            "pass_rate": 0.4,
+            "mean_reward": 0.4233
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 1,
+            "pass_rate": 0.0667,
+            "mean_reward": 0.1067
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 2,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 4,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3625
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 1,
+            "pass_rate": 0.0833,
+            "mean_reward": 0.1333
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 1,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 1,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.15
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0875
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 5,
+            "pass_rate": 0.625,
+            "mean_reward": 0.625
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 12,
+          "asm-error": 4,
+          "syntax": 3,
+          "power": 2,
+          "unbounded": 1,
+          "oracle-mismatch": 1
+        }
+      }
+    },
+    {
+      "run_name": "20261212-163452-qwen3-1.7b-cftl-only-sft-tok8192",
+      "timestamp": "20261212-171255",
+      "model_key": "qwen3-1.7b",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "max_new_tokens": 8192,
+      "wall_seconds": 2547.62,
+      "tokens_per_sec": 51.92,
+      "peak_vram_mib": 3904,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 9,
+          "pass_rate": 0.3,
+          "mean_reward": 0.3616
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 8,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          },
+          "goal": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.1747
+          },
+          "explore": {
+            "n": 6,
+            "passed": 1,
+            "pass_rate": 0.1667,
+            "mean_reward": 0.2417
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 9,
+            "pass_rate": 0.6,
+            "mean_reward": 0.7232
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 3,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 6,
+            "pass_rate": 0.5,
+            "mean_reward": 0.6539
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 1,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.4833
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.3493
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 8,
+            "pass_rate": 1.0,
+            "mean_reward": 1.0
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 11,
+          "asm-error": 5,
+          "insufficient-divergence": 2,
+          "integrator-mismatch": 1,
+          "non-positive-lyapunov": 1,
+          "collapsed-trivial": 1
+        }
+      }
+    },
+    {
+      "run_name": "20261212-164007-qwen3-1.7b-cfta-only-sft-tok8192",
+      "timestamp": "20261212-173606",
+      "model_key": "qwen3-1.7b",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "max_new_tokens": 8192,
+      "wall_seconds": 4018.12,
+      "tokens_per_sec": 44.47,
+      "peak_vram_mib": 3951,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 2,
+          "pass_rate": 0.0667,
+          "mean_reward": 0.1167
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 2,
+            "pass_rate": 0.125,
+            "mean_reward": 0.2188
+          },
+          "goal": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore": {
+            "n": 6,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 1,
+            "pass_rate": 0.0667,
+            "mean_reward": 0.0667
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 1,
+            "pass_rate": 0.0667,
+            "mean_reward": 0.1667
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 2,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.125
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 1,
+            "pass_rate": 0.125,
+            "mean_reward": 0.3125
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 1,
+            "pass_rate": 0.125,
+            "mean_reward": 0.125
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 17,
+          "asm-error": 4,
+          "oracle-mismatch": 3,
+          "syntax": 1,
+          "missing-equation": 1,
+          "integrator-mismatch": 1,
+          "power": 1
+        }
+      }
+    },
+    {
+      "run_name": "20261212-185250-qwen3-1.7b-combined-sft-tok8192",
+      "timestamp": "20261212-193629",
+      "model_key": "qwen3-1.7b",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "arm": "combined",
+      "stage": "sft",
+      "max_new_tokens": 8192,
+      "wall_seconds": 2823.85,
+      "tokens_per_sec": 44.45,
+      "peak_vram_mib": 3951,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 8,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.42
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 6,
+            "pass_rate": 0.375,
+            "mean_reward": 0.6125
+          },
+          "goal": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.1
+          },
+          "explore": {
+            "n": 6,
+            "passed": 2,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 8,
+            "pass_rate": 0.5333,
+            "mean_reward": 0.5667
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.2733
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 1,
+            "pass_rate": 0.1667,
+            "mean_reward": 0.5
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 7,
+            "pass_rate": 0.5833,
+            "mean_reward": 0.5833
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.2167
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 2,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.6667
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.2
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.4125
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 6,
+            "pass_rate": 0.75,
+            "mean_reward": 0.8125
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 10,
+          "oracle-mismatch": 7,
+          "asm-error": 2,
+          "nonzero-status": 1,
+          "syntax": 1,
+          "integrator-mismatch": 1
+        }
+      }
+    },
+    {
+      "run_name": "20261212-152706-qwen3-4b-base-base-tok8192",
+      "timestamp": "20261212-152727",
+      "model_key": "qwen3-4b",
+      "model_id": "Qwen/Qwen3-4B",
+      "arm": "base",
+      "stage": "base",
+      "max_new_tokens": 8192,
+      "wall_seconds": 4299.39,
+      "tokens_per_sec": 33.49,
+      "peak_vram_mib": 8080,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 14,
+          "pass_rate": 0.4667,
+          "mean_reward": 0.474
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 8,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          },
+          "goal": {
+            "n": 8,
+            "passed": 2,
+            "pass_rate": 0.25,
+            "mean_reward": 0.3
+          },
+          "explore": {
+            "n": 6,
+            "passed": 4,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.6367
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 9,
+            "pass_rate": 0.6,
+            "mean_reward": 0.6267
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 5,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3213
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 4,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.6667
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 6,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5333
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 4,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3183
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 2,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.6067
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 2,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.6667
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 1,
+            "pass_rate": 0.25,
+            "mean_reward": 0.25
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 1,
+            "pass_rate": 0.25,
+            "mean_reward": 0.35
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 2,
+            "pass_rate": 0.25,
+            "mean_reward": 0.25
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 6,
+            "pass_rate": 0.75,
+            "mean_reward": 0.75
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 8,
+          "power": 2,
+          "asm-error": 2,
+          "character": 2,
+          "insufficient-divergence": 1,
+          "reserved-name": 1
+        }
+      }
+    },
+    {
+      "run_name": "20261212-202437-qwen3-4b-cftl-only-sft-tok8192",
+      "timestamp": "20261212-214319",
+      "model_key": "qwen3-4b",
+      "model_id": "Qwen/Qwen3-4B",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "max_new_tokens": 8192,
+      "wall_seconds": 3699.0,
+      "tokens_per_sec": 38.69,
+      "peak_vram_mib": 8231,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 12,
+          "pass_rate": 0.4,
+          "mean_reward": 0.44
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 7,
+            "pass_rate": 0.4375,
+            "mean_reward": 0.5125
+          },
+          "goal": {
+            "n": 8,
+            "passed": 2,
+            "pass_rate": 0.25,
+            "mean_reward": 0.25
+          },
+          "explore": {
+            "n": 6,
+            "passed": 3,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 12,
+            "pass_rate": 0.8,
+            "mean_reward": 0.8333
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0467
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 2,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.4167
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 10,
+            "pass_rate": 0.8333,
+            "mean_reward": 0.8333
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0583
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 3,
+            "pass_rate": 1.0,
+            "mean_reward": 1.0
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 2,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0875
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 7,
+            "pass_rate": 0.875,
+            "mean_reward": 0.9375
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 11,
+          "asm-error": 4,
+          "oracle-mismatch": 2,
+          "syntax": 1
+        }
+      }
+    },
+    {
+      "run_name": "20261212-202445-qwen3-4b-cfta-only-sft-tok8192",
+      "timestamp": "20261212-223550",
+      "model_key": "qwen3-4b",
+      "model_id": "Qwen/Qwen3-4B",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "max_new_tokens": 8192,
+      "wall_seconds": 4431.04,
+      "tokens_per_sec": 35.25,
+      "peak_vram_mib": 8280,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 10,
+          "pass_rate": 0.3333,
+          "mean_reward": 0.3617
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 8,
+            "pass_rate": 0.5,
+            "mean_reward": 0.525
+          },
+          "goal": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "explore": {
+            "n": 6,
+            "passed": 2,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.4083
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 6,
+            "pass_rate": 0.4,
+            "mean_reward": 0.43
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 4,
+            "pass_rate": 0.2667,
+            "mean_reward": 0.2933
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 4,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.7333
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 3,
+            "pass_rate": 0.25,
+            "mean_reward": 0.2875
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 3,
+            "pass_rate": 0.25,
+            "mean_reward": 0.25
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 1,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 1,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.4833
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 3,
+            "pass_rate": 0.375,
+            "mean_reward": 0.425
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 5,
+            "pass_rate": 0.625,
+            "mean_reward": 0.625
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 14,
+          "non-finite": 2,
+          "not-state": 2,
+          "syntax": 1,
+          "asm-error": 1
+        }
+      }
+    },
+    {
+      "run_name": "20261212-224551-qwen3-4b-combined-sft-tok8192",
+      "timestamp": "20261213-001920",
+      "model_key": "qwen3-4b",
+      "model_id": "Qwen/Qwen3-4B",
+      "arm": "combined",
+      "stage": "sft",
+      "max_new_tokens": 8192,
+      "wall_seconds": 2836.97,
+      "tokens_per_sec": 39.59,
+      "peak_vram_mib": 8231,
+      "scores": {
+        "overall": {
+          "n": 30,
+          "passed": 12,
+          "pass_rate": 0.4,
+          "mean_reward": 0.5127
+        },
+        "by_family": {
+          "spec": {
+            "n": 16,
+            "passed": 9,
+            "pass_rate": 0.5625,
+            "mean_reward": 0.7375
+          },
+          "goal": {
+            "n": 8,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0725
+          },
+          "explore": {
+            "n": 6,
+            "passed": 3,
+            "pass_rate": 0.5,
+            "mean_reward": 0.5
+          }
+        },
+        "by_language": {
+          "cftl": {
+            "n": 15,
+            "passed": 10,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.6667
+          },
+          "cfta": {
+            "n": 15,
+            "passed": 2,
+            "pass_rate": 0.1333,
+            "mean_reward": 0.3587
+          }
+        },
+        "by_slice": {
+          "shared": {
+            "n": 6,
+            "passed": 4,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.75
+          },
+          "cftl-native": {
+            "n": 12,
+            "passed": 7,
+            "pass_rate": 0.5833,
+            "mean_reward": 0.5833
+          },
+          "cfta-native": {
+            "n": 12,
+            "passed": 1,
+            "pass_rate": 0.0833,
+            "mean_reward": 0.3233
+          }
+        },
+        "by_cell": {
+          "explore:cfta": {
+            "n": 3,
+            "passed": 1,
+            "pass_rate": 0.3333,
+            "mean_reward": 0.3333
+          },
+          "explore:cftl": {
+            "n": 3,
+            "passed": 2,
+            "pass_rate": 0.6667,
+            "mean_reward": 0.6667
+          },
+          "goal:cfta": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.145
+          },
+          "goal:cftl": {
+            "n": 4,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "mean_reward": 0.0
+          },
+          "spec:cfta": {
+            "n": 8,
+            "passed": 1,
+            "pass_rate": 0.125,
+            "mean_reward": 0.475
+          },
+          "spec:cftl": {
+            "n": 8,
+            "passed": 8,
+            "pass_rate": 1.0,
+            "mean_reward": 1.0
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 10,
+          "oracle-mismatch": 6,
+          "asm-error": 1,
+          "syntax": 1
+        }
+      }
+    }
+  ]
+}

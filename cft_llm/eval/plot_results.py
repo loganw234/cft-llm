@@ -1,0 +1,489 @@
+"""Generate publication-quality, reproducible benchmark charts for cft-llm.
+
+Single source of truth:
+  - `--sync-from-runs` scans `/root/cft-llm-work/runs/eval/*/summary.json`,
+    selects the latest official 8,192-token run per `(model_key, arm, stage)`
+    (excluding known pre-fix beta=0.04 GRPO runs), and writes `docs/results.json`.
+  - Reads `docs/results.json` (committed in the repo so anyone can regenerate
+    identical PNGs without local run logs) and renders 3 charts under `docs/assets/`:
+      1. overview_scoreboard.png    — Pass rate & mean reward across scales & arms
+      2. abstraction_transfer.png   — .cftl vs .cfta transfer & Pareto frontier
+      3. failure_modes.png          — Mechanical failure taxonomy across arms
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR
+
+
+# Superseded pre-fix GRPO runs (TRL beta=0.04 KL-to-base trap, documented in LEDGER.md).
+EXCLUDED_RUN_NAMES = {
+    "20261213-010714-qwen3-1.7b-combined-grpo-tok8192",
+    "20261212-235034-qwen3-4b-cfta-only-grpo-tok8192",
+}
+
+STAGE_ORDER = ("base", "sft", "grpo")
+ARM_ORDER = ("base", "cftl-only", "cfta-only", "combined")
+MODEL_ORDER = ("qwen3-1.7b", "qwen3-4b")
+
+PALETTE = {
+    "cftl": "#0F766E",       # deep teal
+    "cfta": "#4F46E5",       # indigo
+    "pass": "#059669",       # emerald
+    "near": "#F59E0B",       # amber (compiled/ran, numeric/goal miss)
+    "syn": "#EA580C",        # orange (syntax / asm error)
+    "think": "#64748B",      # slate (unclosed-think)
+    "1.7b": "#0284C7",       # sky blue
+    "4b": "#7C3AED",         # violet
+    "accent": "#0F172A",     # slate-900
+    "muted": "#475569",      # slate-600
+    "grid": "#E2E8F0",       # slate-200
+}
+
+SYNTAX_CODES = {
+    "syntax",
+    "asm-error",
+    "power",
+    "character",
+    "reserved-name",
+    "arity",
+    "missing-equation",
+    "duplicate-equation",
+    "not-state",
+    "unused",
+    "unbound-index",
+    "empty-output",
+    "no-code-found",
+}
+
+
+def _arm_stage_label(arm: str, stage: str) -> str:
+    if stage == "base":
+        return "base"
+    if stage == "sft":
+        return f"{arm}\n(SFT)"
+    return f"{arm}\n(GRPO)"
+
+
+def _arm_stage_short(arm: str, stage: str) -> str:
+    if stage == "base":
+        return "base"
+    return f"{arm} ({stage.upper()})"
+
+
+def _sort_key(row: dict[str, Any]) -> tuple[int, int, int]:
+    m_i = MODEL_ORDER.index(row["model_key"]) if row["model_key"] in MODEL_ORDER else 99
+    s_i = STAGE_ORDER.index(row["stage"]) if row["stage"] in STAGE_ORDER else 99
+    a_i = ARM_ORDER.index(row["arm"]) if row["arm"] in ARM_ORDER else 99
+    return (m_i, s_i, a_i)
+
+
+def sync_from_runs(runs_eval_dir: Path, out_json: Path) -> list[dict[str, Any]]:
+    """Scan local eval summary.json files and write canonical docs/results.json."""
+    latest: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for summary_path in sorted(runs_eval_dir.glob("*/summary.json")):
+        run_name = summary_path.parent.name
+        if run_name in EXCLUDED_RUN_NAMES:
+            continue
+        data = json.loads(summary_path.read_text(encoding="utf-8"))
+        max_new = int(data.get("gen_kwargs", {}).get("max_new_tokens", 0))
+        n_tasks = int(data.get("scores", {}).get("overall", {}).get("n", 0))
+        if max_new != 8192 or n_tasks != 30:
+            continue
+        key = (str(data["model_key"]), str(data["arm"]), str(data["stage"]))
+        # Keep the latest timestamped run per (model_key, arm, stage).
+        prev = latest.get(key)
+        if prev is None or str(data.get("timestamp", "")) >= str(prev.get("timestamp", "")):
+            latest[key] = {
+                "run_name": run_name,
+                "timestamp": data.get("timestamp"),
+                "model_key": data["model_key"],
+                "model_id": data["model_id"],
+                "arm": data["arm"],
+                "stage": data["stage"],
+                "max_new_tokens": max_new,
+                "wall_seconds": data.get("wall_seconds"),
+                "tokens_per_sec": data.get("tokens_per_sec"),
+                "peak_vram_mib": data.get("peak_vram_mib"),
+                "scores": data["scores"],
+            }
+
+    rows = sorted(latest.values(), key=_sort_key)
+    payload = {
+        "schema_version": 1,
+        "cft_fp256_commit": CFT_FP256_COMMIT,
+        "max_new_tokens": 8192,
+        "benchmark_tasks": 30,
+        "runs": rows,
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return rows
+
+
+def _style_ax(ax: plt.Axes) -> None:
+    ax.set_facecolor("#FFFFFF")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#CBD5E1")
+    ax.spines["bottom"].set_color("#CBD5E1")
+    ax.tick_params(colors=PALETTE["accent"], labelsize=9.5)
+    ax.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8, zorder=0)
+    ax.set_axisbelow(True)
+
+
+def plot_overview_scoreboard(rows: list[dict[str, Any]], out_path: Path) -> None:
+    """Two-panel bar chart: Pass Rate (%) and Mean Verifier Reward for 1.7B vs 4B."""
+    # Collect ordered (arm, stage) columns present in either model.
+    cols_seen: list[tuple[str, str]] = []
+    for r in rows:
+        k = (r["arm"], r["stage"])
+        if k not in cols_seen:
+            cols_seen.append(k)
+    cols_seen.sort(
+        key=lambda x: (
+            STAGE_ORDER.index(x[1]) if x[1] in STAGE_ORDER else 99,
+            ARM_ORDER.index(x[0]) if x[0] in ARM_ORDER else 99,
+        )
+    )
+    lookup = {(r["model_key"], r["arm"], r["stage"]): r for r in rows}
+    labels = [_arm_stage_label(a, s) for a, s in cols_seen]
+    x = np.arange(len(cols_seen))
+    width = 0.36
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=200, facecolor="#FFFFFF")
+    fig.subplots_adjust(top=0.80, bottom=0.17, left=0.06, right=0.98, wspace=0.22)
+
+    for ax, metric, ylabel, ymax, fmt_fn in (
+        (ax1, "pass_rate", "Pass Rate (% of 30 tasks)", 68.0, lambda v: f"{v:.1f}%"),
+        (ax2, "mean_reward", "Mean Verifier Reward [0, 1]", 0.68, lambda v: f"{v:.3f}"),
+    ):
+        _style_ax(ax)
+        for offset, mkey, mlabel, color in (
+            (-width / 2, "qwen3-1.7b", "Qwen3-1.7B", PALETTE["1.7b"]),
+            (+width / 2, "qwen3-4b", "Qwen3-4B", PALETTE["4b"]),
+        ):
+            vals = []
+            present = []
+            for a, s in cols_seen:
+                rec = lookup.get((mkey, a, s))
+                if rec is None:
+                    vals.append(0.0)
+                    present.append(False)
+                else:
+                    v = rec["scores"]["overall"][metric]
+                    vals.append(v * 100.0 if metric == "pass_rate" else v)
+                    present.append(True)
+            bars = ax.bar(x + offset, vals, width=width, label=mlabel, color=color, edgecolor="white", linewidth=0.8, zorder=3)
+            for bar, v, ok in zip(bars, vals, present):
+                if ok:
+                    ax.text(
+                        bar.get_x() + bar.get_width() / 2,
+                        v + ymax * 0.018,
+                        fmt_fn(v),
+                        ha="center",
+                        va="bottom",
+                        fontsize=8.2,
+                        fontweight="bold",
+                        color=PALETTE["accent"],
+                    )
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels, fontsize=9)
+        ax.set_ylabel(ylabel, fontsize=10, fontweight="bold", color=PALETTE["accent"])
+        ax.set_ylim(0, ymax)
+        ax.set_title(
+            "Overall Pass Rate" if metric == "pass_rate" else "Overall Mean Verifier Reward",
+            fontsize=11.5,
+            fontweight="bold",
+            color=PALETTE["accent"],
+            pad=10,
+        )
+        ax.legend(frameon=False, loc="upper left", fontsize=9.5)
+
+    fig.suptitle(
+        "cft-llm Benchmark Scoreboard — Qwen3-1.7B vs Qwen3-4B (Frozen 30 Tasks, 8,192-Token Cap)",
+        fontsize=13.5,
+        fontweight="bold",
+        color=PALETTE["accent"],
+        y=0.95,
+    )
+    fig.text(
+        0.5,
+        0.885,
+        f"Mechanically verified against pinned cft-fp256 @ {CFT_FP256_COMMIT[:8]} (15 .cftl + 15 .cfta; 0 LLM-as-judge)",
+        ha="center",
+        fontsize=9.5,
+        color=PALETTE["muted"],
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+
+
+def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> None:
+    """Two-panel .cftl vs .cfta abstraction-level transfer & Pareto chart."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.4), dpi=200, facecolor="#FFFFFF")
+    fig.subplots_adjust(top=0.80, bottom=0.18, left=0.06, right=0.98, wspace=0.24)
+
+    # Panel 1: Grouped .cftl vs .cfta mean reward for both scales
+    _style_ax(ax1)
+    y_labels = [
+        f"{'1.7B' if r['model_key'] == 'qwen3-1.7b' else '4B'} {_arm_stage_short(r['arm'], r['stage'])}"
+        for r in rows
+    ]
+    x = np.arange(len(rows))
+    w = 0.37
+    cftl_vals = [r["scores"]["by_language"]["cftl"]["mean_reward"] for r in rows]
+    cfta_vals = [r["scores"]["by_language"]["cfta"]["mean_reward"] for r in rows]
+
+    b1 = ax1.bar(x - w / 2, cftl_vals, width=w, label=".cftl (High-level ODE/Map)", color=PALETTE["cftl"], zorder=3)
+    b2 = ax1.bar(x + w / 2, cfta_vals, width=w, label=".cfta (Low-level Assembly)", color=PALETTE["cfta"], zorder=3)
+    for bars in (b1, b2):
+        for bar in bars:
+            v = bar.get_height()
+            if v > 0.01:
+                ax1.text(
+                    bar.get_x() + bar.get_width() / 2,
+                    v + 0.015,
+                    f"{v:.2f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=7.5,
+                    fontweight="bold",
+                    color=PALETTE["accent"],
+                )
+    # Visual separator between 1.7B and 4B blocks
+    n_17 = sum(1 for r in rows if r["model_key"] == "qwen3-1.7b")
+    if 0 < n_17 < len(rows):
+        ax1.axvline(n_17 - 0.5, color="#94A3B8", linestyle=":", linewidth=1.2)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(y_labels, rotation=26, ha="right", fontsize=8.3)
+    ax1.set_ylim(0, 1.0)
+    ax1.set_ylabel("Mean Verifier Reward [0, 1]", fontsize=10, fontweight="bold", color=PALETTE["accent"])
+    ax1.set_title("Per-Language Reward (.cftl vs .cfta)", fontsize=11.5, fontweight="bold", color=PALETTE["accent"], pad=10)
+    ax1.legend(frameon=False, loc="upper left", fontsize=8.8)
+
+    # Panel 2: 2D Specialization vs Transfer Plane (.cftl reward vs .cfta reward)
+    _style_ax(ax2)
+    ax2.grid(axis="x", color=PALETTE["grid"], linestyle="--", linewidth=0.8, zorder=0)
+    markers = {"base": "o", "cftl-only": "^", "cfta-only": "s", "combined": "D"}
+    scale_colors = {"qwen3-1.7b": PALETTE["1.7b"], "qwen3-4b": PALETTE["4b"]}
+
+    # Draw arrows from each scale's base -> trained arms
+    by_key = {(r["model_key"], r["arm"], r["stage"]): r for r in rows}
+    for mkey in MODEL_ORDER:
+        base = by_key.get((mkey, "base", "base"))
+        if not base:
+            continue
+        bx = base["scores"]["by_language"]["cftl"]["mean_reward"]
+        by = base["scores"]["by_language"]["cfta"]["mean_reward"]
+        for r in rows:
+            if r["model_key"] != mkey or r["stage"] == "base":
+                continue
+            rx = r["scores"]["by_language"]["cftl"]["mean_reward"]
+            ry = r["scores"]["by_language"]["cfta"]["mean_reward"]
+            ax2.annotate(
+                "",
+                xy=(rx, ry),
+                xytext=(bx, by),
+                arrowprops=dict(arrowstyle="->", color=scale_colors[mkey], alpha=0.35, lw=1.3, shrinkA=6, shrinkB=7),
+                zorder=2,
+            )
+
+    # Custom label offsets to prevent any collision
+    offsets = {
+        ("qwen3-1.7b", "base", "base"): (-18, -16),
+        ("qwen3-1.7b", "cftl-only", "sft"): (-88, 9),
+        ("qwen3-1.7b", "cfta-only", "sft"): (8, -4),
+        ("qwen3-1.7b", "combined", "sft"): (-104, -14),
+        ("qwen3-1.7b", "combined", "grpo"): (8, -14),
+        ("qwen3-4b", "base", "base"): (10, -5),
+        ("qwen3-4b", "cftl-only", "sft"): (-52, 10),
+        ("qwen3-4b", "cfta-only", "sft"): (-46, 10),
+        ("qwen3-4b", "combined", "sft"): (9, 7),
+        ("qwen3-4b", "combined", "grpo"): (9, -12),
+    }
+    for r in rows:
+        rx = r["scores"]["by_language"]["cftl"]["mean_reward"]
+        ry = r["scores"]["by_language"]["cfta"]["mean_reward"]
+        mkey = r["model_key"]
+        arm = r["arm"]
+        stage = r["stage"]
+        is_grpo = stage == "grpo"
+        ax2.scatter(
+            rx,
+            ry,
+            s=115 if arm == "combined" else 85,
+            marker="*" if is_grpo else markers.get(arm, "o"),
+            color=scale_colors[mkey],
+            edgecolor="#0F172A" if (arm == "combined" or is_grpo) else "white",
+            linewidth=1.3 if (arm == "combined" or is_grpo) else 0.9,
+            zorder=4,
+        )
+        dx, dy = offsets.get((mkey, arm, stage), (7, 7))
+        tag = f"{'1.7B' if mkey == 'qwen3-1.7b' else '4B'} {_arm_stage_short(arm, stage)}"
+        ax2.annotate(
+            tag,
+            (rx, ry),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            fontsize=7.8,
+            fontweight="bold" if arm == "combined" else "normal",
+            color=PALETTE["accent"],
+            zorder=5,
+        )
+
+    # Compact legend for model scale + diamond highlight
+    from matplotlib.lines import Line2D
+    legend_handles = [
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=PALETTE["1.7b"], markersize=7.5, label="Qwen3-1.7B"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=PALETTE["4b"], markersize=7.5, label="Qwen3-4B"),
+        Line2D([0], [0], marker="D", color="w", markerfacecolor="#94A3B8", markeredgecolor="#0F172A", markersize=7.5, label="combined (50/50)"),
+    ]
+    ax2.legend(handles=legend_handles, frameon=False, loc="upper left", fontsize=8.3)
+
+    ax2.set_xlim(-0.02, 0.96)
+    ax2.set_ylim(-0.04, 0.56)
+    ax2.set_xlabel(".cftl Mean Verifier Reward (High-Level)", fontsize=10, fontweight="bold", color=PALETTE["accent"])
+    ax2.set_ylabel(".cfta Mean Verifier Reward (Low-Level)", fontsize=10, fontweight="bold", color=PALETTE["accent"])
+    ax2.set_title("Cross-Abstraction Transfer & Pareto Frontier", fontsize=11.5, fontweight="bold", color=PALETTE["accent"], pad=10)
+
+    fig.suptitle(
+        "Abstraction-Level Specialization: High-Level (.cftl) vs Low-Level (.cfta) Transfer",
+        fontsize=13.5,
+        fontweight="bold",
+        color=PALETTE["accent"],
+        y=0.95,
+    )
+    fig.text(
+        0.5,
+        0.885,
+        "At both 1.7B & 4B, cftl-only peaks on .cftl (+20 pp) while forgetting .cfta; combined (50/50) beats cfta-only on .cfta using half the .cfta data",
+        ha="center",
+        fontsize=9.3,
+        color=PALETTE["muted"],
+    )
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+
+
+def plot_failure_modes(rows: list[dict[str, Any]], out_path: Path) -> None:
+    """Horizontal stacked bar chart of exact mechanical verifier outcomes across all 30 tasks."""
+    fig, ax = plt.subplots(figsize=(11.8, max(4.6, 0.58 * len(rows) + 1.8)), dpi=200, facecolor="#FFFFFF")
+    fig.subplots_adjust(top=0.80, bottom=0.14, left=0.22, right=0.97)
+    _style_ax(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=PALETTE["grid"], linestyle="--", linewidth=0.8, zorder=0)
+
+    labels = []
+    n_pass, n_near, n_syn, n_think = [], [], [], []
+    for r in rows:
+        sc = r["scores"]
+        total = sc["overall"]["n"]
+        passed = sc["overall"]["passed"]
+        fc = sc.get("failure_codes", {})
+        think = int(fc.get("unclosed-think", 0))
+        syn = sum(int(v) for k, v in fc.items() if k in SYNTAX_CODES)
+        near = max(0, total - passed - think - syn)
+        labels.append(f"{'1.7B' if r['model_key'] == 'qwen3-1.7b' else '4B'}  {_arm_stage_short(r['arm'], r['stage'])}")
+        n_pass.append(passed)
+        n_near.append(near)
+        n_syn.append(syn)
+        n_think.append(think)
+
+    y = np.arange(len(rows))[::-1]
+    h = 0.62
+    p1 = np.array(n_pass)
+    p2 = np.array(n_near)
+    p3 = np.array(n_syn)
+    p4 = np.array(n_think)
+
+    ax.barh(y, p1, height=h, color=PALETTE["pass"], label="Passed (Exact Verifier = 1.0)", zorder=3)
+    ax.barh(y, p2, left=p1, height=h, color=PALETTE["near"], label="Compiled / Ran — Numeric or Goal Miss", zorder=3)
+    ax.barh(y, p3, left=p1 + p2, height=h, color=PALETTE["syn"], label="Syntax / Asm / Parse Error", zorder=3)
+    ax.barh(y, p4, left=p1 + p2 + p3, height=h, color=PALETTE["think"], label="Unclosed <think> (Hit 8,192-Token Cap)", zorder=3)
+
+    for yi, a, b, c, d in zip(y, p1, p2, p3, p4):
+        for start, val in ((0, a), (a, b), (a + b, c), (a + b + c, d)):
+            if val >= 2:
+                ax.text(
+                    start + val / 2,
+                    yi,
+                    str(int(val)),
+                    ha="center",
+                    va="center",
+                    fontsize=8.8,
+                    fontweight="bold",
+                    color="white",
+                    zorder=4,
+                )
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=9.2, fontweight="bold", color=PALETTE["accent"])
+    ax.set_xlim(0, 30)
+    ax.set_xlabel("Tasks (out of 30 frozen benchmark tasks)", fontsize=10, fontweight="bold", color=PALETTE["accent"])
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.48, 1.13), ncol=2, fontsize=8.8)
+
+    fig.suptitle(
+        "Mechanical Verifier Outcome Breakdown Across All 30 Benchmark Tasks",
+        fontsize=13,
+        fontweight="bold",
+        color=PALETTE["accent"],
+        y=0.96,
+    )
+    fig.text(
+        0.55,
+        0.905,
+        "SFT slashes syntax/asm errors (down to 2/30 on 4B combined) while exposing quantitative near-misses & unclosed-think timeouts for GRPO",
+        ha="center",
+        fontsize=9.0,
+        color=PALETTE["muted"],
+    )
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+
+
+def main(argv: list[str] | None = None) -> int:
+    repo_root = Path(__file__).resolve().parents[2]
+    parser = argparse.ArgumentParser(description="Regenerate cft-llm benchmark charts from docs/results.json.")
+    parser.add_argument(
+        "--sync-from-runs",
+        action="store_true",
+        help="Sync docs/results.json from /root/cft-llm-work/runs/eval/*/summary.json before plotting.",
+    )
+    parser.add_argument("--runs-dir", default=str(DEFAULT_WORK_DIR / "runs" / "eval"))
+    parser.add_argument("--results-json", default=str(repo_root / "docs" / "results.json"))
+    parser.add_argument("--assets-dir", default=str(repo_root / "docs" / "assets"))
+    args = parser.parse_args(argv)
+
+    results_path = Path(args.results_json)
+    assets_dir = Path(args.assets_dir)
+
+    if args.sync_from_runs:
+        rows = sync_from_runs(Path(args.runs_dir), results_path)
+    else:
+        payload = json.loads(results_path.read_text(encoding="utf-8"))
+        rows = payload["runs"]
+
+    if not rows:
+        raise RuntimeError(f"No 8,192-token benchmark runs found in {results_path}")
+
+    plot_overview_scoreboard(rows, assets_dir / "overview_scoreboard.png")
+    plot_abstraction_transfer(rows, assets_dir / "abstraction_transfer.png")
+    plot_failure_modes(rows, assets_dir / "failure_modes.png")
+    print(f"Generated 3 charts from {len(rows)} runs into {assets_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

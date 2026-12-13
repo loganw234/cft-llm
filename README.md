@@ -45,20 +45,38 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 
 ## Benchmark Results (Frozen 30-Task Suite, `max_new_tokens=8192`)
 
+![cft-llm Benchmark Scoreboard](docs/assets/overview_scoreboard.png)
+
 | Model | Arm / Stage | Overall | `.cftl` (15) | `.cfta` (15) | `spec` (16) | `goal` (8) | `explore` (6) | Mean Reward |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | `Qwen/Qwen3-1.7B` | `base` (control) | **7/30 (23.3%)** | 6/15 (40.0%) | 1/15 (6.7%) | 5/16 (31.3%) | 0/8 (0.0%) | 2/6 (33.3%) | `0.265` |
 | `Qwen/Qwen3-1.7B` | `cftl-only` (SFT) | **9/30 (30.0%)** | **9/15 (60.0%)** | 0/15 (0.0%) | **8/16 (50.0%)** | 0/8 (0.0%) | 1/6 (16.7%) | `0.362` |
 | `Qwen/Qwen3-1.7B` | `cfta-only` (SFT) | **2/30 (6.7%)** | 1/15 (6.7%) | 1/15 (6.7%) | 2/16 (12.5%) | 0/8 (0.0%) | 0/6 (0.0%) | `0.117` |
 | `Qwen/Qwen3-1.7B` | `combined` (SFT) | **8/30 (26.7%)** | 8/15 (53.3%) | 0/15 (`rew=0.273`) | 6/16 (`rew=0.613`) | 0/8 (0.0%) | **2/6 (33.3%)** | **`0.420`** |
-| `Qwen/Qwen3-1.7B` | Verifiable GRPO arms | *queued* | — | — | — | — | — | — |
 | `Qwen/Qwen3-4B` | `base` (control) | **14/30 (46.7%)** | 9/15 (60.0%) | 5/15 (33.3%) | 8/16 (50.0%) | 2/8 (25.0%) | 4/6 (66.7%) | `0.474` |
 | `Qwen/Qwen3-4B` | `cftl-only` (SFT) | **12/30 (40.0%)** | **12/15 (80.0%)** | 0/15 (0.0%) | 7/16 (`rew=0.513`) | 2/8 (25.0%) | 3/6 (50.0%) | `0.440` |
 | `Qwen/Qwen3-4B` | `cfta-only` (SFT) | **10/30 (33.3%)** | 6/15 (40.0%) | 4/15 (`rew=0.293`) | 8/16 (`rew=0.525`) | 0/8 (0.0%) | 2/6 (33.3%) | `0.362` |
 | `Qwen/Qwen3-4B` | `combined` (SFT) | **12/30 (40.0%)** | 10/15 (66.7%) | 2/15 (**`rew=0.359`**) | **9/16 (`rew=0.738`)** | 0/8 (0.0%) | 3/6 (50.0%) | **`0.513`** |
 | `Qwen/Qwen3-1.7B` / `4B` | Verifiable GRPO arms | *in progress* | — | — | — | — | — | — |
 
-Full per-run logs, preliminary 3,072-token diagnostics, and hardware catches are tracked append-only in [docs/LEDGER.md](docs/LEDGER.md).
+### Key Findings (SFT Phase)
+
+![Abstraction-Level Transfer](docs/assets/abstraction_transfer.png)
+
+1. **Cross-scale `combined` synergy:** At *both* `1.7B` and `4B`, `combined` (50/50 `.cftl` + `.cfta`) achieved the **highest overall mean reward** (`0.420` / `0.513`), **highest `spec` reward** (`0.613` / `0.738`), and **beat `cfta-only` on `.cfta` reward using half the `.cfta` data** (`0.273` vs `0.167` on 1.7B; `0.359` vs `0.293` on 4B).
+2. **Specialist peak vs. cross-language forgetting:** `cftl-only` SFT boosted `.cftl` pass rate by an exact **`+20 pp`** at both scales (`40% → 60%` on 1.7B, `60% → 80%` on 4B with `10/12` `cftl-native` and `3/3` `.cftl` `explore`), while completely wiping `.cfta` to `0/15`.
+3. **Syntax solved; over-thinking & numeric precision exposed for GRPO:** As shown below, SFT slashed syntax/assembly errors down to `2/30` on `4B combined` (`1` syntax + `1` asm-error), leaving `unclosed-think` timeouts (inherited from long teacher deliberation traces) and clean `oracle-mismatch` near-misses as direct targets for Verifiable GRPO.
+
+![Mechanical Failure Modes](docs/assets/failure_modes.png)
+
+All charts are generated strictly from [docs/results.json](docs/results.json) (synced from verifier `summary.json` outputs):
+
+```bash
+bash scripts/make_plots.sh          # regenerate PNGs from committed docs/results.json
+bash scripts/make_plots.sh --sync   # refresh docs/results.json from local eval runs & replot
+```
+
+Full per-run logs, preliminary 3,072-token diagnostics, and hardware/RL catches are tracked append-only in [docs/LEDGER.md](docs/LEDGER.md).
 
 ## Repository Layout
 
@@ -69,13 +87,13 @@ cft_llm/
   verify/               # Tier 0/1/2 .cftl & .cfta verifiers, extractors, and scorers
   benchmark/            # Frozen 30-task suite, reference solutions, heldout_hashes.json
   data/                 # Procedural + DeepSeek verified generators, matched split builder
-  eval/                 # Reproducible VRAM-capped benchmark evaluator
+  eval/                 # Reproducible VRAM-capped evaluator & chart generator (plot_results.py)
   train/                # Unsloth SFT trainer, Verifiable GRPO trainer, mechanical rewards
 data/                   # Packaged 4,689-example verified corpus + v2_matched manifest
-scripts/                # Reproducible shell entrypoints (env setup, data gen, eval, SFT, GRPO)
+docs/                   # Append-only LEDGER.md, canonical results.json, & regenerated PNG charts
+scripts/                # Reproducible shell entrypoints (env setup, data gen, eval, SFT, GRPO, plots)
 tests/                  # Unit tests + planted-fault negative controls
 verify/run.sh           # Single-command verification runner (with MUST_FAIL controls)
-docs/LEDGER.md          # Append-only dated experimental record
 ```
 
 ## Quickstart & Front-Door Verification

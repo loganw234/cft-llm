@@ -20,6 +20,10 @@ data = [
     "openai>=1.50",
     "httpx>=0.27",
 ]
+plots = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+]
 
 [tool.setuptools.packages.find]
 include = ["cft_llm*"]
