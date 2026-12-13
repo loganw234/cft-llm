@@ -169,3 +169,14 @@ append a new entry below.**
   - By family: `spec` **2/16 (12.5%, `mean_rew=0.219`)**, `goal` **0/8 (0.0%)**, `explore` **0/6 (0.0%)**
   - By slice: `shared` **2/6 (33.3%)**, `cftl-native` **0/12 (0.0%)**, `cfta-native` **0/12 (0.0%, `mean_rew=0.125`)**
   - Failures (28 total): `{'unclosed-think': 17, 'asm-error': 4, 'oracle-mismatch': 3, 'syntax': 1, 'missing-equation': 1, 'integrator-mismatch': 1, 'power': 1}`.
+  - Raw trace audit of the 7 `.cfta` `unclosed-think` failures confirmed 5/7 were degenerative loops after already drafting `.cfta` code inside `<think>` (verbatim `"Fine."` / `"Maybe we can use min/max..."` loops, runaway `c221..c231` counter, runaway `a131..a137` halving); only 2 (`exp_poly_budget`, `sin_poly_budget`) were actively computing.
+- **Arm 3 — `Qwen/Qwen3-1.7B / combined` (SFT, `v2_matched`, 900 `.cftl` + 900 `.cfta`, 2 epochs = 450 steps, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, rotated-int8 base):**
+  - SFT run: `/root/cft-llm-work/runs/sft/20261212-185250-qwen3-1.7b-combined` (`wall=2570.11s`, `loss=1.1847`, `peak_vram=8177 MiB`, `adapter=.../adapter`)
+  - Eval run (`max_new_tokens=8192`, `batch_size=2`): `/root/cft-llm-work/runs/eval/20261212-185250-qwen3-1.7b-combined-sft-tok8192` (`wall=2823.85s`, `44.45 tok/s`, `peak_vram=3951 MiB`)
+  - Overall: **8/30 (26.7%)**, **`mean_reward=0.420`** (**highest overall mean reward across all 1.7B SFT arms**, vs `base` `0.265`, `cftl-only` `0.362`, `cfta-only` `0.117`).
+  - By language:
+    - `.cftl`: **8/15 (53.3%, `mean_rew=0.567`)** — avoids `cfta-only`'s catastrophic forgetting (`1/15`) and passes `2/3` `.cftl` `explore` (`cyclic_lattice`, `nonlinear_map`), trailing `cftl-only` specialist (`9/15`, `rew=0.723`).
+    - `.cfta`: **0/15 (`mean_rew=0.273`)** — **+64% higher `.cfta` mean reward than `cfta-only` (`0.167`) using half the `.cfta` examples (900 vs 1,800)!** 7/15 `.cfta` tasks assembled & ran cleanly (`branchless_clamp` `0.80`, `compensated_sum3` `0.80`, `horner4` `0.60`, `damped_euler` `0.50`, `newton_recip` `0.50`, `newton_sqrt` `0.50`, `logistic` `0.40`), with `asm-error` cut to `2` and `unclosed-think` lowest of all 1.7B arms (`10`).
+  - By family: `spec` **6/16 (37.5%, `mean_rew=0.613` — nearly 2× base!)**, `goal` **0/8 (`mean_rew=0.100`)**, `explore` **2/6 (33.3%)**
+  - By slice: `shared` **1/6 (`mean_rew=0.500`)**, `cftl-native` **7/12 (58.3%)**, `cfta-native` **0/12 (`mean_rew=0.217`)**
+  - Failures (22 total): `{'unclosed-think': 10, 'oracle-mismatch': 7, 'asm-error': 2, 'nonzero-status': 1, 'syntax': 1, 'integrator-mismatch': 1}`.

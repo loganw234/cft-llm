@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", required=True, help="Path to arm grpo.jsonl.")
     parser.add_argument("--out-dir", default=None, help="Output directory (defaults under /root/cft-llm-work/runs/grpo/).")
     parser.add_argument("--max-seq-length", type=int, default=6144)
-    parser.add_argument("--max-completion-length", type=int, default=3072)
+    parser.add_argument("--max-completion-length", type=int, default=3584)
     parser.add_argument("--load-in-4bit", action="store_true")
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
@@ -133,7 +133,8 @@ def main(argv: list[str] | None = None) -> int:
             use_rslora=False,
         )
     else:
-        # Ensure loaded SFT LoRA adapter parameters are trainable for GRPO.
+        # Ensure loaded SFT LoRA adapter has Unsloth training kernels + gradient checkpointing enabled.
+        FastLanguageModel.for_training(model, use_gradient_checkpointing="unsloth")
         for name, param in model.named_parameters():
             if "lora_" in name:
                 param.requires_grad = True
@@ -175,7 +176,8 @@ def main(argv: list[str] | None = None) -> int:
         top_p=0.95,
         top_k=20,
         loss_type="dr_grpo",
-        mask_truncated_completions=True,
+        # Keep truncated completions in the loss so unclosed-think loops get actively penalized (reward=0.0).
+        mask_truncated_completions=False,
         chat_template_kwargs={"enable_thinking": True},
         optim="adamw_8bit",
         bf16=True,
