@@ -54,8 +54,9 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 | `Qwen/Qwen3-1.7B` | Verifiable GRPO arms | *queued* | — | — | — | — | — | — |
 | `Qwen/Qwen3-4B` | `base` (control) | **14/30 (46.7%)** | 9/15 (60.0%) | 5/15 (33.3%) | 8/16 (50.0%) | 2/8 (25.0%) | 4/6 (66.7%) | `0.474` |
 | `Qwen/Qwen3-4B` | `cftl-only` (SFT) | **12/30 (40.0%)** | **12/15 (80.0%)** | 0/15 (0.0%) | 7/16 (`rew=0.513`) | 2/8 (25.0%) | 3/6 (50.0%) | `0.440` |
-| `Qwen/Qwen3-4B` | `cfta-only` (SFT) | **10/30 (33.3%)** | 6/15 (40.0%) | 4/15 (`rew=0.293`) | **8/16 (`rew=0.525`)** | 0/8 (0.0%) | 2/6 (33.3%) | `0.362` |
-| `Qwen/Qwen3-4B` | `combined` (SFT) & `cfta-only` (GRPO) | *in progress* | — | — | — | — | — | — |
+| `Qwen/Qwen3-4B` | `cfta-only` (SFT) | **10/30 (33.3%)** | 6/15 (40.0%) | 4/15 (`rew=0.293`) | 8/16 (`rew=0.525`) | 0/8 (0.0%) | 2/6 (33.3%) | `0.362` |
+| `Qwen/Qwen3-4B` | `combined` (SFT) | **12/30 (40.0%)** | 10/15 (66.7%) | 2/15 (**`rew=0.359`**) | **9/16 (`rew=0.738`)** | 0/8 (0.0%) | 3/6 (50.0%) | **`0.513`** |
+| `Qwen/Qwen3-1.7B` / `4B` | Verifiable GRPO arms | *in progress* | — | — | — | — | — | — |
 
 Full per-run logs, preliminary 3,072-token diagnostics, and hardware catches are tracked append-only in [docs/LEDGER.md](docs/LEDGER.md).
 

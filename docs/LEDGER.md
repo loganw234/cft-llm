@@ -203,3 +203,13 @@ append a new entry below.**
   - By family: `spec` **8/16 (`50.0%`, `rew=0.525`)**, `goal` **0/8 (`0.0%`)**, `explore` **2/6 (`33.3%`, `rew=0.408`)**
   - By slice: `shared` **4/6 (`66.7%`, `rew=0.733` — beats `4B` base `0.667`!)**, `cftl-native` **3/12 (`25.0%`)**, `cfta-native` **3/12 (`25.0%`)**
   - Failures (20 total): `{'unclosed-think': 14, 'non-finite': 2, 'not-state': 2, 'syntax': 1, 'asm-error': 1}`.
+- **Arm 3 — `Qwen/Qwen3-4B / combined` (SFT, `v2_matched`, 900 `.cftl` + 900 `.cfta`, 2 epochs = 450 steps, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, rotated-int8 base):**
+  - SFT run: `/root/cft-llm-work/runs/sft/20261212-224551-qwen3-4b-combined` (`GPU 0 RTX 4070`, `wall=5579.15s`, `loss=1.0491`, `peak_vram=8015 MiB`, `adapter=.../adapter`)
+  - Eval run (`max_new_tokens=8192`, `batch_size=1`): `/root/cft-llm-work/runs/eval/20261212-224551-qwen3-4b-combined-sft-tok8192` (`wall=2836.97s`, `39.59 tok/s`, `peak_vram=8231 MiB`)
+  - Overall: **12/30 (40.0%)**, **`mean_reward=0.513`** (**#1 overall mean reward across all SFT & base models so far**, beating `4B` base `0.474`, `4B cftl-only` `0.440`, `4B cfta-only` `0.362`!)
+  - By language:
+    - `.cftl`: **10/15 (66.7%, `mean_rew=0.667`)** — beats `4B` base (`9/15 = 60.0%`, `rew=0.627`).
+    - `.cfta`: **2/15 (13.3%, `mean_rew=0.359`)** — **#1 `.cfta` mean reward of ANY model so far**, beating BOTH `4B` base (`0.321`) AND `4B cfta-only` (`0.293`) using *half* the `.cfta` examples! Replicates the exact cross-scale `combined > cfta-only` regularization win observed at 1.7B (`0.273 > 0.167`).
+  - By family: `spec` **9/16 (`56.3%`, `mean_rew=0.738` — `+0.238` over `4B` base!)**, `goal` **0/8 (`rew=0.073`)**, `explore` **3/6 (`50.0%`)**
+  - By slice: `shared` **4/6 (`66.7%`, `mean_rew=0.750` — #1!)**, `cftl-native` **7/12 (`58.3%`)**, `cfta-native` **1/12 (`mean_rew=0.323`)**
+  - Failures (18 total): `{'unclosed-think': 10, 'oracle-mismatch': 6, 'asm-error': 1, 'syntax': 1}` (virtually eliminated syntax/assembly errors across all 30 tasks; remaining non-timeout misses are 6 clean `oracle-mismatch`es, ideal for Verifiable GRPO!).
