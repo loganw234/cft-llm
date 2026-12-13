@@ -75,6 +75,8 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 
 ### Zero-Shot Frontier & External Reference Baselines
 
+![Local SLMs vs Zero-Shot Frontier & External Models](docs/assets/frontier_comparison.png)
+
 To anchor our 1.7B and 4B specialization results, we evaluated 7 external/frontier models zero-shot (`pass@1`, zero tools, exact same frozen 30-task prompts and `cft-fp256` verifier). Because the Gemini workflow tiers ran with native unconstrained thinking budgets (and were not instructed to stay under `8,192` tokens), we report **both** strict `<= 8,192`-token matched scores (`output_tokens > 8,192` counted as `unclosed-think`) and unconstrained native-budget scores side by side:
 
 | External / Frontier Model | Strict `<= 8,192` Tok (Matched Cap) | Unconstrained Native Budget | `.cftl` / `.cfta` (Native) | `spec` / `goal` / `explore` (Native) | Notes (`>8k` tok / Failures) |
@@ -88,7 +90,7 @@ To anchor our 1.7B and 4B specialization results, we evaluated 7 external/fronti
 | **`gemini-4-neon-high`** (`inherit`) | **13/30 (43.3%)** (`0.433`) | **30/30 (100.0%)** (`1.000`) | 15/15 / 15/15 | 16/16 / 8/8 / 6/6 | `17/30 >8k` (avg `12.9k`, max `31.7k`) |
 | **`gemini-4-hydrogen-tiered-xhigh`** (`pro`) | **7/30 (23.3%)** (`0.233`) | **29/30 (96.7%)** (`0.967`) | 14/15 / 15/15 | 16/16 / 7/8 / 6/6 | `23/30 >8k` (avg `32.2k`, max `90.3k`); 1 `irrational-constant` |
 
-All charts are generated strictly from [docs/results.json](docs/results.json) (synced from verifier `summary.json` outputs):
+All 4 charts are generated strictly from [docs/results.json](docs/results.json) and [docs/frontier_results.json](docs/frontier_results.json) (synced from verifier `summary.json` outputs):
 
 ```bash
 bash scripts/make_plots.sh          # regenerate PNGs from committed docs/results.json

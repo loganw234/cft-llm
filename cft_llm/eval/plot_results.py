@@ -492,6 +492,225 @@ def plot_failure_modes(rows: list[dict[str, Any]], out_path: Path) -> None:
     plt.close(fig)
 
 
+def plot_frontier_comparison(
+    local_rows: list[dict[str, Any]],
+    frontier_rows: list[dict[str, Any]],
+    out_path: Path,
+) -> None:
+    """Two-panel comparison: Local Specialized SLMs vs External/Frontier Zero-Shot Baselines.
+
+    Panel 1: Strict <= 8,192-token matched pass rate across all external/frontier models
+             and local 1.7B / 4B controls & best trained models.
+    Panel 2: Thinking-budget sensitivity — strict <= 8k pass rate vs unconstrained native
+             passes (for Gemini tiers) or 8k unclosed-think ceiling (for capped models).
+    """
+    # Dynamically pick base + best trained local model for each scale.
+    local_picks: list[dict[str, Any]] = []
+    for mkey, short_scale, cat in (
+        ("qwen3-4b", "Qwen3-4B", "local-4b"),
+        ("qwen3-1.7b", "Qwen3-1.7B", "local-1.7b"),
+    ):
+        m_rows = [r for r in local_rows if r["model_key"] == mkey]
+        base = next((r for r in m_rows if r["stage"] == "base"), None)
+        trained = [r for r in m_rows if r["stage"] != "base"]
+        best = (
+            max(
+                trained,
+                key=lambda r: (
+                    r["scores"]["overall"]["pass_rate"],
+                    r["scores"]["overall"]["mean_reward"],
+                ),
+            )
+            if trained
+            else None
+        )
+        for rec, is_best in ((best, True), (base, False)):
+            if rec is None:
+                continue
+            ov = rec["scores"]["overall"]
+            unclosed = int(rec["scores"].get("failure_codes", {}).get("unclosed-think", 0))
+            stage_lbl = "base" if rec["stage"] == "base" else _arm_stage_short(rec["arm"], rec["stage"])
+            local_picks.append(
+                {
+                    "model_key": f"{mkey}-{rec['arm']}-{rec['stage']}",
+                    "display_name": f"{short_scale} {stage_lbl} (Local)",
+                    "category": cat if is_best else "local-base",
+                    "budget_mode": "capped_8192",
+                    "n_tasks": ov["n"],
+                    "strict_8k_passed": ov["passed"],
+                    "strict_8k_pass_rate": ov["pass_rate"],
+                    "strict_8k_mean_reward": ov["mean_reward"],
+                    "native_passed": None,
+                    "native_pass_rate": None,
+                    "over_8k_count": unclosed,
+                    "unclosed_think_count": unclosed,
+                    "is_local_best": is_best and mkey == "qwen3-4b",
+                }
+            )
+
+    combined = list(frontier_rows) + local_picks
+    combined.sort(key=lambda e: (-e["strict_8k_pass_rate"], -e["strict_8k_mean_reward"], e["display_name"]))
+
+    cat_colors = {
+        "cloud-deepseek": "#334155",  # slate-700
+        "cloud-gemini": "#4F46E5",    # indigo-600
+        "local-moe": "#D97706",       # amber-600
+        "local-4b": PALETTE["4b"],    # violet
+        "local-1.7b": PALETTE["1.7b"],
+        "local-base": "#94A3B8",      # slate-400
+    }
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.2, 6.8), dpi=200, facecolor="#FFFFFF")
+    fig.subplots_adjust(top=0.81, bottom=0.25, left=0.20, right=0.97, wspace=0.62)
+
+    # --- Panel 1: Strict <= 8,192-Token Matched Pass Rate ---
+    _style_ax(ax1)
+    ax1.grid(axis="y", visible=False)
+    ax1.grid(axis="x", color=PALETTE["grid"], linestyle="--", linewidth=0.8, zorder=0)
+    y1 = np.arange(len(combined))[::-1]
+    vals1 = [e["strict_8k_pass_rate"] * 100.0 for e in combined]
+    cols1 = [cat_colors.get(e["category"], "#64748B") for e in combined]
+    edges1 = ["#0F172A" if e.get("is_local_best") else "white" for e in combined]
+    lws1 = [1.8 if e.get("is_local_best") else 0.7 for e in combined]
+
+    bars1 = ax1.barh(y1, vals1, height=0.64, color=cols1, edgecolor=edges1, linewidth=lws1, zorder=3)
+    for bar, e in zip(bars1, combined):
+        v = bar.get_width()
+        ax1.text(
+            v + 1.4,
+            bar.get_y() + bar.get_height() / 2,
+            f"{e['strict_8k_passed']}/30 ({v:.1f}%)",
+            ha="left",
+            va="center",
+            fontsize=8.0,
+            fontweight="bold" if e.get("is_local_best") or e["category"] in ("local-4b", "local-moe") else "normal",
+            color=PALETTE["accent"],
+        )
+
+    ax1.set_yticks(y1)
+    ax1.set_yticklabels([e["display_name"] for e in combined], fontsize=8.5, color=PALETTE["accent"])
+    for tick_lbl, e in zip(ax1.get_yticklabels(), combined):
+        if e.get("is_local_best"):
+            tick_lbl.set_fontweight("bold")
+    ax1.set_xlim(0, 102)
+    ax1.set_xlabel("Pass Rate (% of 30 tasks, strict <= 8,192 tok)", fontsize=9.5, fontweight="bold", color=PALETTE["accent"])
+    ax1.set_title("Strict <= 8,192-Token Matched Comparison", fontsize=11.0, fontweight="bold", color=PALETTE["accent"], pad=10)
+
+    from matplotlib.patches import Patch
+    leg1 = [
+        Patch(facecolor=cat_colors["cloud-deepseek"], label="Cloud DeepSeek (671B, 8k cap)"),
+        Patch(facecolor=cat_colors["cloud-gemini"], label="Cloud Gemini (strict <=8k slice)"),
+        Patch(facecolor=cat_colors["local-moe"], label="Local MoE (35B-A3B, 8k cap)"),
+        Patch(facecolor=cat_colors["local-4b"], edgecolor="#0F172A", linewidth=1.2, label="Local Specialized 4B (Ours)"),
+        Patch(facecolor=cat_colors["local-1.7b"], label="Local Specialized 1.7B (Ours)"),
+        Patch(facecolor=cat_colors["local-base"], label="Local Unmodified Base"),
+    ]
+    ax1.legend(handles=leg1, frameon=False, loc="upper center", bbox_to_anchor=(0.48, -0.15), ncol=2, fontsize=7.6)
+
+    # --- Panel 2: Thinking-Budget Effect (Strict <= 8k vs Native / Unclosed-Think Ceiling) ---
+    _style_ax(ax2)
+    ax2.grid(axis="y", visible=False)
+    ax2.grid(axis="x", color=PALETTE["grid"], linestyle="--", linewidth=0.8, zorder=0)
+
+    # Select models where token-budget effect is directly informative.
+    p2_order = [
+        "gemini-4-neon",
+        "gemini-flash",
+        "gemini-pro",
+        "gemini-flash-lite",
+        "deepseek-reasoner",
+        "qwen4-35b-a3b",
+    ]
+    by_mk = {e["model_key"]: e for e in frontier_rows}
+    p2_rows = [by_mk[k] for k in p2_order if k in by_mk]
+    best_4b = next((e for e in local_picks if e.get("is_local_best")), None)
+    best_17 = next((e for e in local_picks if e["category"] == "local-1.7b"), None)
+    if best_4b:
+        p2_rows.append(best_4b)
+    if best_17:
+        p2_rows.append(best_17)
+
+    y2 = np.arange(len(p2_rows))[::-1]
+    strict_pct = [e["strict_8k_pass_rate"] * 100.0 for e in p2_rows]
+    native_extra = [
+        max(0.0, (e["native_pass_rate"] - e["strict_8k_pass_rate"]) * 100.0)
+        if e["native_pass_rate"] is not None
+        else 0.0
+        for e in p2_rows
+    ]
+    capped_think = [
+        (e["unclosed_think_count"] / e["n_tasks"]) * 100.0
+        if e["native_pass_rate"] is None
+        else 0.0
+        for e in p2_rows
+    ]
+    cols2 = [cat_colors.get(e["category"], "#64748B") for e in p2_rows]
+
+    ax2.barh(y2, strict_pct, height=0.60, color=cols2, edgecolor="white", linewidth=0.7, label="Verified Pass (<= 8,192 tok)", zorder=3)
+    ax2.barh(
+        y2,
+        native_extra,
+        left=strict_pct,
+        height=0.60,
+        color="#A5B4FC",
+        edgecolor="#4F46E5",
+        hatch="///",
+        linewidth=0.8,
+        label="Verified Pass (> 8,192 tok, Native Budget)",
+        zorder=3,
+    )
+    ax2.barh(
+        y2,
+        capped_think,
+        left=strict_pct,
+        height=0.60,
+        color="#CBD5E1",
+        edgecolor="#64748B",
+        linestyle="--",
+        linewidth=0.8,
+        label="Hit 8,192 Cap (unclosed-think ceiling)",
+        zorder=3,
+    )
+
+    for yi, e, sp, ne, ct in zip(y2, p2_rows, strict_pct, native_extra, capped_think):
+        if e["native_pass_rate"] is not None:
+            tot = e["native_pass_rate"] * 100.0
+            lbl = f"{e['native_passed']}/30 ({tot:.0f}%)" if ne > 0 else f"{e['strict_8k_passed']}/30 ({sp:.1f}%)"
+            ax2.text(tot + 1.5, yi, lbl, ha="left", va="center", fontsize=8.0, fontweight="bold", color=PALETTE["accent"])
+        else:
+            tot = sp + ct
+            lbl = f"{e['strict_8k_passed']}/30 + {e['unclosed_think_count']} cap"
+            ax2.text(tot + 1.5, yi, lbl, ha="left", va="center", fontsize=7.8, color=PALETTE["muted"])
+
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels([e["display_name"] for e in p2_rows], fontsize=8.5, color=PALETTE["accent"])
+    for tick_lbl, e in zip(ax2.get_yticklabels(), p2_rows):
+        if e.get("is_local_best"):
+            tick_lbl.set_fontweight("bold")
+    ax2.set_xlim(0, 122)
+    ax2.set_xlabel("% of Frozen 30-Task Suite", fontsize=9.5, fontweight="bold", color=PALETTE["accent"])
+    ax2.set_title("Effect of 8,192-Token Cap vs Native Thinking", fontsize=11.0, fontweight="bold", color=PALETTE["accent"], pad=10)
+    ax2.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.48, -0.15), ncol=1, fontsize=7.8)
+
+    fig.suptitle(
+        "Local Specialized SLMs vs Zero-Shot Frontier & External Models (Frozen 30 Tasks)",
+        fontsize=13.5,
+        fontweight="bold",
+        color=PALETTE["accent"],
+        y=0.95,
+    )
+    fig.text(
+        0.5,
+        0.888,
+        "Left: strict <= 8,192-token apples-to-apples pass rate (4B GRPO ties 35B-A3B MoE). Right: Gemini native budgets (10k-90k tok) vs 8k-capped models.",
+        ha="center",
+        fontsize=9.2,
+        color=PALETTE["muted"],
+    )
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+
+
 def main(argv: list[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description="Regenerate cft-llm benchmark charts from docs/results.json.")
@@ -502,10 +721,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--runs-dir", default=str(DEFAULT_WORK_DIR / "runs" / "eval"))
     parser.add_argument("--results-json", default=str(repo_root / "docs" / "results.json"))
+    parser.add_argument("--frontier-json", default=str(repo_root / "docs" / "frontier_results.json"))
     parser.add_argument("--assets-dir", default=str(repo_root / "docs" / "assets"))
     args = parser.parse_args(argv)
 
     results_path = Path(args.results_json)
+    frontier_path = Path(args.frontier_json)
     assets_dir = Path(args.assets_dir)
 
     if args.sync_from_runs:
@@ -520,7 +741,13 @@ def main(argv: list[str] | None = None) -> int:
     plot_overview_scoreboard(rows, assets_dir / "overview_scoreboard.png")
     plot_abstraction_transfer(rows, assets_dir / "abstraction_transfer.png")
     plot_failure_modes(rows, assets_dir / "failure_modes.png")
-    print(f"Generated 3 charts from {len(rows)} runs into {assets_dir}")
+    n_charts = 3
+    if frontier_path.exists():
+        frontier_rows = json.loads(frontier_path.read_text(encoding="utf-8")).get("models", [])
+        if frontier_rows:
+            plot_frontier_comparison(rows, frontier_rows, assets_dir / "frontier_comparison.png")
+            n_charts += 1
+    print(f"Generated {n_charts} charts from {len(rows)} local runs into {assets_dir}")
     return 0
 
 
