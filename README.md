@@ -73,6 +73,21 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 
 ![Mechanical Failure Modes](docs/assets/failure_modes.png)
 
+### Zero-Shot Frontier & External Reference Baselines
+
+To anchor our 1.7B and 4B specialization results, we evaluated 7 external/frontier models zero-shot (`pass@1`, zero tools, exact same frozen 30-task prompts and `cft-fp256` verifier). Because the Gemini workflow tiers ran with native unconstrained thinking budgets (and were not instructed to stay under `8,192` tokens), we report **both** strict `<= 8,192`-token matched scores (`output_tokens > 8,192` counted as `unclosed-think`) and unconstrained native-budget scores side by side:
+
+| External / Frontier Model | Strict `<= 8,192` Tok (Matched Cap) | Unconstrained Native Budget | `.cftl` / `.cfta` (Native) | `spec` / `goal` / `explore` (Native) | Notes (`>8k` tok / Failures) |
+|---|---:|---:|---:|---:|---|
+| **`deepseek-reasoner`** (API) | **23/30 (76.7%)** (`0.763`) | — *(hard 8k cap)* | 11/15 / 12/15 | 14/16 / 4/8 / 5/6 | `7/30` `unclosed-think` (**23/23 = 100%** when closing) |
+| **`deepseek-chat`** (API) | **19/30 (63.3%)** (`0.744`) | — *(hard 8k cap)* | 13/15 / 6/15 | 11/16 / 5/8 / 3/6 | `0` timeouts; 4 `oracle-mismatch`, 3 `asm-error` |
+| **`gemini-4-hydrogen-tiered-high`** (`flash`) | **18/30 (60.0%)** (`0.600`) | **30/30 (100.0%)** (`1.000`) | 15/15 / 15/15 | 16/16 / 8/8 / 6/6 | `12/30 >8k` (avg `8.8k`, max `29.6k`) |
+| **`gemini-3.5-flash-lite`** | **17/30 (56.7%)** (`0.721`) | **17/30 (56.7%)** (`0.721`) | 10/15 / 7/15 | 12/16 / 2/8 / 3/6 | `0/30 >8k` (avg `554`); 5 `oracle-mismatch`, 1 `asm-error` |
+| **`Qwen4-35B-A3B`** (`UD-Q4_K_XL` MoE) | **15/30 (50.0%)** (`0.541`) | — *(hard 8k cap)* | 8/15 / 7/15 | **14/16** / 1/8 / 0/6 | `13/30` `unclosed-think`, 2 `oracle-mismatch`, `0` syntax/asm |
+| *`Qwen3-4B / combined` (GRPO, local 4B)* | ***15/30 (50.0%)** (`0.554`)* | — *(hard 8k cap)* | *10/15 / 5/15* | *11/16 / 2/8 / 2/6* | *Ties `35B-A3B` on pass rate & beats it on mean reward (`0.554 > 0.541`)* |
+| **`gemini-4-neon-high`** (`inherit`) | **13/30 (43.3%)** (`0.433`) | **30/30 (100.0%)** (`1.000`) | 15/15 / 15/15 | 16/16 / 8/8 / 6/6 | `17/30 >8k` (avg `12.9k`, max `31.7k`) |
+| **`gemini-4-hydrogen-tiered-xhigh`** (`pro`) | **7/30 (23.3%)** (`0.233`) | **29/30 (96.7%)** (`0.967`) | 14/15 / 15/15 | 16/16 / 7/8 / 6/6 | `23/30 >8k` (avg `32.2k`, max `90.3k`); 1 `irrational-constant` |
+
 All charts are generated strictly from [docs/results.json](docs/results.json) (synced from verifier `summary.json` outputs):
 
 ```bash
