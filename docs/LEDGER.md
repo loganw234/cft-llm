@@ -193,3 +193,13 @@ append a new entry below.**
   - By family: `spec` **7/16 (`rew=0.513`)**, `goal` **2/8 (`rew=0.250`)**, `explore` **3/6 (`rew=0.500`)**
   - By slice: `shared` **2/6 (`rew=0.417`)**, `cftl-native` **10/12 (`83.3%`, `rew=0.833`)**, `cfta-native` **0/12 (`rew=0.058`)**
   - Failures (18 total): `{'unclosed-think': 11, 'asm-error': 4, 'oracle-mismatch': 2, 'syntax': 1}` (only 3 `.cftl` misses: `horner4_cftl` `oracle-mismatch`, `precision_div_map` `unclosed-think`, `precision_div_flow` `syntax` at token 8192).
+- **Arm 2 — `Qwen/Qwen3-4B / cfta-only` (SFT, `v2_matched`, 1,800 `.cfta` examples, 2 epochs = 450 steps, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, rotated-int8 base):**
+  - SFT run: `/root/cft-llm-work/runs/sft/20261212-202445-qwen3-4b-cfta-only` (`GPU 1 RTX 5060 Ti`, `wall=7828.78s`, `loss=0.9917`, `peak_vram=8143 MiB`, `adapter=.../adapter`)
+  - Eval run (`max_new_tokens=8192`, `batch_size=1`): `/root/cft-llm-work/runs/eval/20261212-202445-qwen3-4b-cfta-only-sft-tok8192` (`wall=4431.04s`, `35.25 tok/s`, `peak_vram=8280 MiB`)
+  - Overall: **10/30 (33.3%)**, `mean_reward=0.362` (vs `4B` base `14/30 = 46.7%`, `rew=0.474`)
+  - By language:
+    - `.cftl`: **6/15 (40.0%, `mean_rew=0.430`)** — far better `.cftl` retention than `1.7B cfta-only` (`1/15`), though down from `4B` base (`9/15`).
+    - `.cfta`: **4/15 (26.7%, `mean_rew=0.293`)** — **CRITICAL FINDING (same over-thinking distillation bottleneck as 1.7B!):** Whenever `4B cfta-only` closed `</think>` on `.cfta`, it passed **4/6 (`66.7%`)** — unlocking `cfta_spec_newton_recip_fp64` (`2,634` tok) and `cfta_explore_scratch_filter` (`4,460` tok) which `4B` base failed with `asm-error`, cutting `branchless_clamp` from `3,642 → 752` tok, and dropping total `.cfta` `asm-error` to just `1`! **However, 9 of the 15 `.cfta` tasks hit `unclosed-think` (8,192 tok)** — confirming across BOTH scales that distilling DeepSeek-R1's 4.5–6k-token `.cfta` deliberation traces via SFT teaches syntax mastery while inflating thinking length into truncation, making **Verifiable GRPO** (`reward=0.0` on `unclosed-think`, `1.0` on concise verified `.cfta`) the exact necessary next stage!
+  - By family: `spec` **8/16 (`50.0%`, `rew=0.525`)**, `goal` **0/8 (`0.0%`)**, `explore` **2/6 (`33.3%`, `rew=0.408`)**
+  - By slice: `shared` **4/6 (`66.7%`, `rew=0.733` — beats `4B` base `0.667`!)**, `cftl-native` **3/12 (`25.0%`)**, `cfta-native` **3/12 (`25.0%`)**
+  - Failures (20 total): `{'unclosed-think': 14, 'non-finite': 2, 'not-state': 2, 'syntax': 1, 'asm-error': 1}`.
