@@ -146,3 +146,26 @@ append a new entry below.**
     - `cfta-only`: 1,800 SFT (`586` spec, `576` explore, `329` goal, `309` micro; `sha256=abf58b88...`) + 300 GRPO (`sha256=e8010410...`)
     - `combined`: 1,800 SFT (900 `.cftl` + 900 `.cfta`; `675` spec, `574` explore, `311` micro, `240` goal; `sha256=e79ca16a...`) + 300 GRPO (150 `.cftl` + 150 `.cfta`; `sha256=86ca3eb4...`)
 - **M4 launched:** Started Arm 1 (`qwen3-1.7b / cftl-only`, 2 epochs, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, `vram_cap=0.78`) on GPU 0 (RTX 4070).
+
+## 2026-12-12 — M4 (SFT): `Qwen3-1.7B` Specialized Arms
+
+- **Arm 1 — `Qwen/Qwen3-1.7B / cftl-only` (SFT, `v2_matched`, 1,800 `.cftl` examples, 2 epochs = 450 steps, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, rotated-int8 base):**
+  - SFT run: `/root/cft-llm-work/runs/sft/20261212-163452-qwen3-1.7b-cftl-only` (`wall=2243.05s`, `loss=1.1850`, `peak_vram=5384 MiB`, `adapter=.../adapter`)
+  - Eval run (`max_new_tokens=8192`, `batch_size=2`): `/root/cft-llm-work/runs/eval/20261212-163452-qwen3-1.7b-cftl-only-sft-tok8192` (`wall=2547.62s`, `51.92 tok/s`, `peak_vram=3904 MiB`)
+  - Overall: **9/30 (30.0%)**, `mean_reward=0.362` (vs `1.7B` base `7/30 = 23.3%`, `rew=0.265`)
+  - By language:
+    - `.cftl`: **9/15 (60.0%, `mean_rew=0.723`)** — up from `6/15 (40.0%, rew=0.423)` on `1.7B` base; **matches `Qwen3-4B` base pass rate (9/15) and beats `4B` base `.cftl` mean reward (`0.723` vs `0.627`)**! **14/15 `.cftl` tasks compiled & ran cleanly (`8/8` on `.cftl` `spec`; `0` syntax/power/compile errors; 1 `unclosed-think` on `cftl_explore_transcendental_flow`)**.
+    - `.cfta`: **0/15 (0.0%, `mean_rew=0.000`)** — zero transfer from `.cftl`-only to `.cfta` (slight regression from `1/15` base).
+  - By family: `spec` **8/16 (50.0%)**, `goal` **0/8 (0.0%, `mean_rew=0.175`)**, `explore` **1/6 (16.7%, `mean_rew=0.242`)**
+  - By slice: `shared` **3/6 (50.0%)**, `cftl-native` **6/12 (50.0%, `mean_rew=0.654`)**, `cfta-native` **0/12 (0.0%)**
+  - Failures (21 total): `{'unclosed-think': 11, 'asm-error': 5, 'insufficient-divergence': 2, 'integrator-mismatch': 1, 'non-positive-lyapunov': 1, 'collapsed-trivial': 1}` (10 of 11 `unclosed-think` + all 5 `asm-error` were on `.cfta`; 1 `unclosed-think` was `cftl_explore_transcendental_flow`).
+- **Arm 2 — `Qwen/Qwen3-1.7B / cfta-only` (SFT, `v2_matched`, 1,800 `.cfta` examples, 2 epochs = 450 steps, `eff_bs=8`, `lora_r=16`, `max_seq=8192`, rotated-int8 base):**
+  - SFT run: `/root/cft-llm-work/runs/sft/20261212-164007-qwen3-1.7b-cfta-only` (`wall=3322.56s`, `loss=1.1168`, `peak_vram=7903 MiB`, `adapter=.../adapter`)
+  - Eval run (`max_new_tokens=8192`, `batch_size=2`): `/root/cft-llm-work/runs/eval/20261212-164007-qwen3-1.7b-cfta-only-sft-tok8192` (`wall=4018.12s`, `44.47 tok/s`, `peak_vram=3951 MiB`)
+  - Overall: **2/30 (6.7%)**, `mean_reward=0.117` (down from `7/30 = 23.3%` base)
+  - By language:
+    - `.cftl`: **1/15 (6.7%, `mean_rew=0.067`)** — severe cross-language forgetting of `.cftl` (dropped from `6/15` base).
+    - `.cfta`: **1/15 (6.7%, `mean_rew=0.167`)** — overall `.cfta` mean reward rose (`0.107 → 0.167`) driven by a large structural jump on `.cfta` `spec` (`0/8` assembling `rew=0.000` → **`4/8` assembling & halting cleanly, `1/8` pass `shared_spec_horner4_cfta`, `rew=0.312`**, `unclosed-think` cut `5/8 → 1/8`), **offset by `6/7` `unclosed-think` on `.cfta` `goal` + `explore`** (hypothesis: 1.7B imitates DeepSeek-R1's 4.5–6k-token `.cfta` deliberation style on open-ended tasks and runs out of 8,192 tokens without converging; directly testable via Verifiable GRPO and 4B scale).
+  - By family: `spec` **2/16 (12.5%, `mean_rew=0.219`)**, `goal` **0/8 (0.0%)**, `explore` **0/6 (0.0%)**
+  - By slice: `shared` **2/6 (33.3%)**, `cftl-native` **0/12 (0.0%)**, `cfta-native` **0/12 (0.0%, `mean_rew=0.125`)**
+  - Failures (28 total): `{'unclosed-think': 17, 'asm-error': 4, 'oracle-mismatch': 3, 'syntax': 1, 'missing-equation': 1, 'integrator-mismatch': 1, 'power': 1}`.
