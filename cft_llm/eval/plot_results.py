@@ -200,12 +200,12 @@ def plot_overview_scoreboard(rows: list[dict[str, Any]], out_path: Path) -> None
                         fmt_fn(v),
                         ha="center",
                         va="bottom",
-                        fontsize=7.2 if len(cols_seen) >= 6 else 8.2,
+                        fontsize=6.4 if len(cols_seen) >= 7 else (7.2 if len(cols_seen) >= 6 else 8.2),
                         fontweight="bold",
                         color=PALETTE["accent"],
                     )
         ax.set_xticks(x)
-        ax.set_xticklabels(labels, fontsize=8.3 if len(cols_seen) >= 6 else 9)
+        ax.set_xticklabels(labels, fontsize=7.8 if len(cols_seen) >= 7 else (8.3 if len(cols_seen) >= 6 else 9))
         ax.set_ylabel(ylabel, fontsize=10, fontweight="bold", color=PALETTE["accent"])
         ax.set_ylim(0, ymax)
         ax.set_title(
