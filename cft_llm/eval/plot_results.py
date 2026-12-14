@@ -164,12 +164,12 @@ def plot_overview_scoreboard(rows: list[dict[str, Any]], out_path: Path) -> None
         )
     )
     lookup = {(r["model_key"], r["arm"], r["stage"]): r for r in rows}
-    labels = [_arm_stage_label(a, s) for a, s in cols_seen]
+    labels = [_arm_stage_short(a, s) for a, s in cols_seen]
     x = np.arange(len(cols_seen))
-    width = 0.36
+    width = 0.38
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=200, facecolor="#FFFFFF")
-    fig.subplots_adjust(top=0.80, bottom=0.17, left=0.06, right=0.98, wspace=0.22)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.2, 5.6), dpi=200, facecolor="#FFFFFF")
+    fig.subplots_adjust(top=0.80, bottom=0.24, left=0.055, right=0.985, wspace=0.18)
 
     for ax, metric, ylabel, ymax, fmt_fn in (
         (ax1, "pass_rate", "Pass Rate (% of 30 tasks)", 68.0, lambda v: f"{v:.1f}%"),
@@ -200,12 +200,13 @@ def plot_overview_scoreboard(rows: list[dict[str, Any]], out_path: Path) -> None
                         fmt_fn(v),
                         ha="center",
                         va="bottom",
-                        fontsize=6.4 if len(cols_seen) >= 7 else (7.2 if len(cols_seen) >= 6 else 8.2),
+                        fontsize=6.5 if len(cols_seen) >= 9 else (7.0 if len(cols_seen) >= 7 else 8.0),
                         fontweight="bold",
                         color=PALETTE["accent"],
+                        rotation=90 if len(cols_seen) >= 9 else 0,
                     )
         ax.set_xticks(x)
-        ax.set_xticklabels(labels, fontsize=7.8 if len(cols_seen) >= 7 else (8.3 if len(cols_seen) >= 6 else 9))
+        ax.set_xticklabels(labels, rotation=28 if len(cols_seen) >= 8 else 0, ha="right" if len(cols_seen) >= 8 else "center", fontsize=8.3)
         ax.set_ylabel(ylabel, fontsize=10, fontweight="bold", color=PALETTE["accent"])
         ax.set_ylim(0, ymax)
         ax.set_title(
@@ -332,7 +333,8 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         ("qwen3-1.7b", "cftl-only", "grpo"): (-110, -14),
         ("qwen3-1.7b", "cftl-only", "grpo-v2"): (-30, -15),
         ("qwen3-1.7b", "cfta-only", "sft"): (8, -4),
-        ("qwen3-1.7b", "cfta-only", "grpo"): (8, 8),
+        ("qwen3-1.7b", "cfta-only", "grpo"): (8, 10),
+        ("qwen3-1.7b", "cfta-only", "grpo-v2"): (16, -8),
         ("qwen3-1.7b", "combined", "sft"): (-78, 17),
         ("qwen3-1.7b", "combined", "grpo"): (-126, -4),
         ("qwen3-1.7b", "combined", "grpo-v2"): (9, -8),
