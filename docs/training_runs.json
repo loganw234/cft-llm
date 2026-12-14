@@ -1,0 +1,1002 @@
+{
+  "n_training_runs": 18,
+  "runs": [
+    {
+      "id": "qwen3-1.7b__cftl-only__sft",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "train_summary": {
+        "stage": "sft",
+        "timestamp": "20261212-163506",
+        "cft_llm_commit": "6f3ba35467e92187075fae809fe2a7cfc8c12e23",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "cftl-only",
+        "dataset_sha256": "be27f779354453a8f993bdc555006d64bfad8bad5c516077e6219ded10f434a3",
+        "dataset_rows": 1800,
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 5384,
+        "hyperparams": {
+          "max_seq_length": 8192,
+          "load_in_4bit": false,
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "epochs": 2.0,
+          "max_steps": -1,
+          "batch_size": 1,
+          "grad_accum": 8,
+          "lr": 0.0002,
+          "warmup_steps": 15,
+          "seed": 42,
+          "response_only_loss": true
+        },
+        "train_metrics": {
+          "global_step": 450,
+          "training_loss": 1.1849740409851075,
+          "wall_seconds": 2243.05
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__cfta-only__sft",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "train_summary": {
+        "stage": "sft",
+        "timestamp": "20261212-164020",
+        "cft_llm_commit": "6f3ba35467e92187075fae809fe2a7cfc8c12e23",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "cfta-only",
+        "dataset_sha256": "abf58b888416669b8e9ff4ccf28a28914c55d0c4dd1668d11b456ab494e5b0fc",
+        "dataset_rows": 1800,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "cuda_visible_devices": "1",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 7903,
+        "hyperparams": {
+          "max_seq_length": 8192,
+          "load_in_4bit": false,
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "epochs": 2.0,
+          "max_steps": -1,
+          "batch_size": 1,
+          "grad_accum": 8,
+          "lr": 0.0002,
+          "warmup_steps": 15,
+          "seed": 42,
+          "response_only_loss": true
+        },
+        "train_metrics": {
+          "global_step": 450,
+          "training_loss": 1.1168286122216118,
+          "wall_seconds": 3322.56
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__combined__sft",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "sft",
+      "train_summary": {
+        "stage": "sft",
+        "timestamp": "20261212-185317",
+        "cft_llm_commit": "38cce82189eb4f50a90007bc868240f668c2d329",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "combined",
+        "dataset_sha256": "e79ca16a7311c0d0fcf89816659b4a5e3286f697ea61c7c51740788be4069860",
+        "dataset_rows": 1800,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "cuda_visible_devices": "1",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 8177,
+        "hyperparams": {
+          "max_seq_length": 8192,
+          "load_in_4bit": false,
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "epochs": 2.0,
+          "max_steps": -1,
+          "batch_size": 1,
+          "grad_accum": 8,
+          "lr": 0.0002,
+          "warmup_steps": 15,
+          "seed": 42,
+          "response_only_loss": true
+        },
+        "train_metrics": {
+          "global_step": 450,
+          "training_loss": 1.1847167746225993,
+          "wall_seconds": 2570.11
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__cftl-only__grpo",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "train_summary": {
+        "stage": "grpo",
+        "timestamp": "20261213-043206",
+        "cft_llm_commit": "d615ba380adcb2b1ec95bc58f79ef69063856b62",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "cftl-only",
+        "dataset_sha256": "6fec86ecb041989e2c960ca7a2bfcb7054492ade06c8a5415d959e2175b9ff5b",
+        "dataset_prompts": 157,
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "loaded_from_adapter": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 4411,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.0,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.010672095837071538,
+          "wall_seconds": 4799.22
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__cfta-only__grpo",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "grpo",
+      "train_summary": {
+        "stage": "grpo",
+        "timestamp": "20261213-064807",
+        "cft_llm_commit": "3938b01ce83651e9ab18059e3481ec721cd4aaf9",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "cfta-only",
+        "dataset_sha256": "e8010410a2db6914ea5edf0a50b7be3b2c829dccccda4175f5711b9dd04793df",
+        "dataset_prompts": 120,
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "loaded_from_adapter": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 4450,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.0,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.016896644041740468,
+          "wall_seconds": 8107.72
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__combined__grpo",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "grpo",
+      "train_summary": {
+        "stage": "grpo",
+        "timestamp": "20261213-025112",
+        "cft_llm_commit": "769bf726f62f0f67b8699d265b6125b5c93473aa",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "combined",
+        "dataset_sha256": "86ca3eb4b26325a2c199cdd0ee808213e4b2d058965f29003807324a5feaea2c",
+        "dataset_prompts": 132,
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "loaded_from_adapter": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 4381,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 80,
+          "batch_size": 1,
+          "grad_accum": 4,
+          "lr": 1e-05,
+          "beta": 0.0,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 80,
+          "training_loss": 0.008584852161584422,
+          "wall_seconds": 3517.12
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__cftl-only__grpo-v2",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "grpo-v2",
+      "train_summary": {
+        "stage": "grpo-v2",
+        "timestamp": "20261213-162122",
+        "cft_llm_commit": "ec82bd6506a6dad91ebcb390bade5330296a3a5a",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "cftl-only",
+        "dataset_sha256": "6fec86ecb041989e2c960ca7a2bfcb7054492ade06c8a5415d959e2175b9ff5b",
+        "dataset_prompts": 152,
+        "family_counts": {
+          "goal": 39,
+          "spec": 45,
+          "micro": 23,
+          "explore": 45
+        },
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "merged_sft_kl_anchor": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 7398,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "max_ref_assistant_chars": 26000,
+          "stratified_per_family": 45,
+          "merge_sft_for_kl": true,
+          "concise_bonus": 0.1,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.04,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.012191776146002148,
+          "wall_seconds": 7089.04
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__cfta-only__grpo-v2",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "grpo-v2",
+      "train_summary": {
+        "stage": "grpo-v2",
+        "timestamp": "20261213-191022",
+        "cft_llm_commit": "816c4713de8cc4d2764366a58adbd037ca4c30fe",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "cfta-only",
+        "dataset_sha256": "e8010410a2db6914ea5edf0a50b7be3b2c829dccccda4175f5711b9dd04793df",
+        "dataset_prompts": 163,
+        "family_counts": {
+          "goal": 42,
+          "micro": 31,
+          "explore": 45,
+          "spec": 45
+        },
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "merged_sft_kl_anchor": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 7630,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "max_ref_assistant_chars": 26000,
+          "stratified_per_family": 45,
+          "merge_sft_for_kl": true,
+          "concise_bonus": 0.1,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.04,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.012116141585699682,
+          "wall_seconds": 8644.59
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__combined__grpo-v2",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "train_summary": {
+        "stage": "grpo-v2",
+        "timestamp": "20261213-130007",
+        "cft_llm_commit": "34dde834af2c3b990098bd25fb93f2afd3eb2517",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-1.7b",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "arm": "combined",
+        "dataset_sha256": "86ca3eb4b26325a2c199cdd0ee808213e4b2d058965f29003807324a5feaea2c",
+        "dataset_prompts": 153,
+        "family_counts": {
+          "spec": 45,
+          "explore": 45,
+          "goal": 40,
+          "micro": 23
+        },
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "merged_sft_kl_anchor": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 7437,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "max_ref_assistant_chars": 26000,
+          "stratified_per_family": 45,
+          "merge_sft_for_kl": true,
+          "concise_bonus": 0.1,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.04,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.015359508814123858,
+          "wall_seconds": 9166.68
+        }
+      }
+    },
+    {
+      "id": "qwen3-1.7b__combined__star",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "star",
+      "train_summary": {
+        "model_key": "qwen3-1.7b",
+        "arm": "combined",
+        "dataset_sha256": "86ca3eb4b26325a2c199cdd0ee808213e4b2d058965f29003807324a5feaea2c",
+        "n_prompts": 153,
+        "num_samples": 4,
+        "accepted_rows": 109,
+        "sample_wall_seconds": 7851.22,
+        "sample_peak_vram_mib": 4319,
+        "stats": {
+          "overall": {
+            "n_prompts": 153,
+            "pass_at_1": 0.2712,
+            "pass_at_4": 0.4118,
+            "prompts_solved": 63,
+            "total_passes": 166
+          },
+          "by_language": {
+            "cfta": {
+              "n_prompts": 78,
+              "pass_at_1": 0.1026,
+              "pass_at_4": 0.2179,
+              "prompts_solved": 17,
+              "total_passes": 32
+            },
+            "cftl": {
+              "n_prompts": 75,
+              "pass_at_1": 0.4467,
+              "pass_at_4": 0.6133,
+              "prompts_solved": 46,
+              "total_passes": 134
+            }
+          },
+          "by_family": {
+            "explore": {
+              "n_prompts": 45,
+              "pass_at_1": 0.25,
+              "pass_at_4": 0.5111,
+              "prompts_solved": 23,
+              "total_passes": 45
+            },
+            "goal": {
+              "n_prompts": 40,
+              "pass_at_1": 0.025,
+              "pass_at_4": 0.1,
+              "prompts_solved": 4,
+              "total_passes": 4
+            },
+            "micro": {
+              "n_prompts": 23,
+              "pass_at_1": 0.0109,
+              "pass_at_4": 0.0435,
+              "prompts_solved": 1,
+              "total_passes": 1
+            },
+            "spec": {
+              "n_prompts": 45,
+              "pass_at_1": 0.6444,
+              "pass_at_4": 0.7778,
+              "prompts_solved": 35,
+              "total_passes": 116
+            }
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 193,
+          "deposit-mismatch": 82,
+          "asm-error": 53,
+          "unused": 24,
+          "trajectory-mismatch": 21,
+          "metadata-mismatch": 11,
+          "ok": 10,
+          "reserved-name": 10,
+          "syntax": 6,
+          "constant-output": 5,
+          "missing-equation": 4,
+          "insufficient-divergence": 4,
+          "undefined-name": 4,
+          "non-finite": 3,
+          "integrator-mismatch": 3,
+          "duplicate-name": 3,
+          "did-not-halt": 2,
+          "unbound-index": 2,
+          "non-positive-lyapunov": 2,
+          "transcendental": 1,
+          "verlet-not-separable": 1,
+          "identity-output": 1,
+          "duplicate-equation": 1
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__cftl-only__sft",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "train_summary": {
+        "stage": "sft",
+        "timestamp": "20261212-202458",
+        "cft_llm_commit": "1532e1759b282c0b6dfa10abe0a1cc8f559452a2",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-4b",
+        "model_id": "Qwen/Qwen3-4B",
+        "arm": "cftl-only",
+        "dataset_sha256": "be27f779354453a8f993bdc555006d64bfad8bad5c516077e6219ded10f434a3",
+        "dataset_rows": 1800,
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 8013,
+        "hyperparams": {
+          "max_seq_length": 8192,
+          "load_in_4bit": false,
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "epochs": 2.0,
+          "max_steps": -1,
+          "batch_size": 1,
+          "grad_accum": 8,
+          "lr": 0.0002,
+          "warmup_steps": 15,
+          "seed": 42,
+          "response_only_loss": true
+        },
+        "train_metrics": {
+          "global_step": 450,
+          "training_loss": 1.0619396358066135,
+          "wall_seconds": 4674.45
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__cfta-only__sft",
+      "model_key": "qwen3-4b",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "train_summary": {
+        "stage": "sft",
+        "timestamp": "20261212-202458",
+        "cft_llm_commit": "1532e1759b282c0b6dfa10abe0a1cc8f559452a2",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-4b",
+        "model_id": "Qwen/Qwen3-4B",
+        "arm": "cfta-only",
+        "dataset_sha256": "abf58b888416669b8e9ff4ccf28a28914c55d0c4dd1668d11b456ab494e5b0fc",
+        "dataset_rows": 1800,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "cuda_visible_devices": "1",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 8143,
+        "hyperparams": {
+          "max_seq_length": 8192,
+          "load_in_4bit": false,
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "epochs": 2.0,
+          "max_steps": -1,
+          "batch_size": 1,
+          "grad_accum": 8,
+          "lr": 0.0002,
+          "warmup_steps": 15,
+          "seed": 42,
+          "response_only_loss": true
+        },
+        "train_metrics": {
+          "global_step": 450,
+          "training_loss": 0.9917264016469319,
+          "wall_seconds": 7828.78
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__combined__sft",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "sft",
+      "train_summary": {
+        "stage": "sft",
+        "timestamp": "20261212-224605",
+        "cft_llm_commit": "e611d27b9a4df5add2dcc3cdbe0880986775761b",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-4b",
+        "model_id": "Qwen/Qwen3-4B",
+        "arm": "combined",
+        "dataset_sha256": "e79ca16a7311c0d0fcf89816659b4a5e3286f697ea61c7c51740788be4069860",
+        "dataset_rows": 1800,
+        "gpu_name": "NVIDIA GeForce RTX 4070",
+        "cuda_visible_devices": "0",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 8015,
+        "hyperparams": {
+          "max_seq_length": 8192,
+          "load_in_4bit": false,
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "epochs": 2.0,
+          "max_steps": -1,
+          "batch_size": 1,
+          "grad_accum": 8,
+          "lr": 0.0002,
+          "warmup_steps": 15,
+          "seed": 42,
+          "response_only_loss": true
+        },
+        "train_metrics": {
+          "global_step": 450,
+          "training_loss": 1.04908384958903,
+          "wall_seconds": 5579.15
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__cftl-only__grpo",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "train_summary": {
+        "stage": "grpo",
+        "timestamp": "20261213-063314",
+        "cft_llm_commit": "496e95bb43515f4694f833ef81a68a297b8133fc",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-4b",
+        "model_id": "Qwen/Qwen3-4B",
+        "arm": "cftl-only",
+        "dataset_sha256": "6fec86ecb041989e2c960ca7a2bfcb7054492ade06c8a5415d959e2175b9ff5b",
+        "dataset_prompts": 157,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "cuda_visible_devices": "1",
+        "vram_check": {
+          "loaded_from_adapter": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 9379,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.0,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.005907145761219519,
+          "wall_seconds": 9385.16
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__cfta-only__grpo",
+      "model_key": "qwen3-4b",
+      "arm": "cfta-only",
+      "stage": "grpo",
+      "train_summary": {
+        "stage": "grpo",
+        "timestamp": "20261213-190723",
+        "cft_llm_commit": "0e0482c09b26bff6363472d0e1598e087affaed2",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-4b",
+        "model_id": "Qwen/Qwen3-4B",
+        "arm": "cfta-only",
+        "dataset_sha256": "e8010410a2db6914ea5edf0a50b7be3b2c829dccccda4175f5711b9dd04793df",
+        "dataset_prompts": 120,
+        "family_counts": {
+          "goal": 24,
+          "micro": 25,
+          "spec": 50,
+          "explore": 21
+        },
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "cuda_visible_devices": "1",
+        "vram_check": {
+          "loaded_from_adapter": true,
+          "merged_sft_kl_anchor": false,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 9518,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "max_ref_assistant_chars": 14000,
+          "stratified_per_family": 0,
+          "merge_sft_for_kl": false,
+          "concise_bonus": 0.0,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.0,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.022874612560761825,
+          "wall_seconds": 15867.48
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__combined__grpo",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "grpo",
+      "train_summary": {
+        "stage": "grpo",
+        "timestamp": "20261213-033444",
+        "cft_llm_commit": "d615ba380adcb2b1ec95bc58f79ef69063856b62",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-4b",
+        "model_id": "Qwen/Qwen3-4B",
+        "arm": "combined",
+        "dataset_sha256": "86ca3eb4b26325a2c199cdd0ee808213e4b2d058965f29003807324a5feaea2c",
+        "dataset_prompts": 132,
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "cuda_visible_devices": "1",
+        "vram_check": {
+          "loaded_from_adapter": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 9303,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 80,
+          "batch_size": 1,
+          "grad_accum": 4,
+          "lr": 1e-05,
+          "beta": 0.0,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 80,
+          "training_loss": 0.016090927342884243,
+          "wall_seconds": 6916.49
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__combined__grpo-v2",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "train_summary": {
+        "stage": "grpo-v2",
+        "timestamp": "20261214-042339",
+        "cft_llm_commit": "de7f1b3132c5df2f18ff53c4b268cb1a08c91f7f",
+        "cft_fp256_commit": "6196267e59ca32a8128d7285ab7ff6b220fb3726",
+        "model_key": "qwen3-4b",
+        "model_id": "Qwen/Qwen3-4B",
+        "arm": "combined",
+        "dataset_sha256": "86ca3eb4b26325a2c199cdd0ee808213e4b2d058965f29003807324a5feaea2c",
+        "dataset_prompts": 153,
+        "family_counts": {
+          "spec": 45,
+          "explore": 45,
+          "goal": 40,
+          "micro": 23
+        },
+        "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+        "cuda_visible_devices": "1",
+        "vram_check": {
+          "all_params_on_cuda": true,
+          "param_devices": [
+            "cuda:0"
+          ],
+          "allowed_cpu_buffers": [
+            "model.layers.0.self_attn.rotary_emb.inv_freq"
+          ],
+          "merged_sft_kl_anchor": true,
+          "trainable_params_on_cuda": true
+        },
+        "peak_vram_mib": 9457,
+        "hyperparams": {
+          "max_seq_length": 6144,
+          "max_completion_length": 4096,
+          "max_ref_assistant_chars": 26000,
+          "stratified_per_family": 45,
+          "merge_sft_for_kl": true,
+          "concise_bonus": 0.1,
+          "load_in_4bit": false,
+          "num_generations": 4,
+          "epochs": 1.0,
+          "max_steps": 35,
+          "batch_size": 1,
+          "grad_accum": 16,
+          "lr": 3e-06,
+          "beta": 0.04,
+          "temperature": 0.7,
+          "loss_type": "dr_grpo",
+          "seed": 42
+        },
+        "train_metrics": {
+          "global_step": 35,
+          "training_loss": 0.019471470074287418,
+          "wall_seconds": 16963.56
+        }
+      }
+    },
+    {
+      "id": "qwen3-4b__combined__star",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "star",
+      "train_summary": {
+        "model_key": "qwen3-4b",
+        "arm": "combined",
+        "dataset_sha256": "86ca3eb4b26325a2c199cdd0ee808213e4b2d058965f29003807324a5feaea2c",
+        "n_prompts": 153,
+        "num_samples": 4,
+        "accepted_rows": 151,
+        "sample_wall_seconds": 27255.35,
+        "sample_peak_vram_mib": 8564,
+        "stats": {
+          "overall": {
+            "n_prompts": 153,
+            "pass_at_1": 0.3873,
+            "pass_at_4": 0.5556,
+            "prompts_solved": 85,
+            "total_passes": 237
+          },
+          "by_language": {
+            "cfta": {
+              "n_prompts": 78,
+              "pass_at_1": 0.2276,
+              "pass_at_4": 0.4231,
+              "prompts_solved": 33,
+              "total_passes": 71
+            },
+            "cftl": {
+              "n_prompts": 75,
+              "pass_at_1": 0.5533,
+              "pass_at_4": 0.6933,
+              "prompts_solved": 52,
+              "total_passes": 166
+            }
+          },
+          "by_family": {
+            "explore": {
+              "n_prompts": 45,
+              "pass_at_1": 0.4111,
+              "pass_at_4": 0.6222,
+              "prompts_solved": 28,
+              "total_passes": 74
+            },
+            "goal": {
+              "n_prompts": 40,
+              "pass_at_1": 0.1625,
+              "pass_at_4": 0.425,
+              "prompts_solved": 17,
+              "total_passes": 26
+            },
+            "micro": {
+              "n_prompts": 23,
+              "pass_at_1": 0.0,
+              "pass_at_4": 0.0,
+              "prompts_solved": 0,
+              "total_passes": 0
+            },
+            "spec": {
+              "n_prompts": 45,
+              "pass_at_1": 0.7611,
+              "pass_at_4": 0.8889,
+              "prompts_solved": 40,
+              "total_passes": 137
+            }
+          }
+        },
+        "failure_codes": {
+          "unclosed-think": 190,
+          "deposit-mismatch": 72,
+          "asm-error": 30,
+          "trajectory-mismatch": 29,
+          "metadata-mismatch": 20,
+          "ok": 11,
+          "unused": 9,
+          "reserved-name": 5,
+          "duplicate-name": 2,
+          "insufficient-divergence": 2,
+          "transcendental": 1,
+          "syntax": 1,
+          "verlet-not-separable": 1,
+          "undefined-name": 1,
+          "identity-output": 1
+        }
+      }
+    }
+  ]
+}

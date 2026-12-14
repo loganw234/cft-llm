@@ -337,7 +337,7 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         ("qwen3-1.7b", "cfta-only", "grpo-v2"): (16, -8),
         ("qwen3-1.7b", "combined", "sft"): (-78, 17),
         ("qwen3-1.7b", "combined", "grpo"): (-126, -4),
-        ("qwen3-1.7b", "combined", "grpo-v2"): (9, -8),
+        ("qwen3-1.7b", "combined", "grpo-v2"): (-48, -28),
         ("qwen3-1.7b", "combined", "star"): (-112, -4),
         ("qwen3-4b", "base", "base"): (10, -5),
         ("qwen3-4b", "cftl-only", "sft"): (-52, 10),
@@ -346,7 +346,7 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         ("qwen3-4b", "cfta-only", "grpo"): (10, 4),
         ("qwen3-4b", "combined", "sft"): (10, -4),
         ("qwen3-4b", "combined", "grpo"): (8, 8),
-        ("qwen3-4b", "combined", "grpo-v2"): (8, 12),
+        ("qwen3-4b", "combined", "grpo-v2"): (4, 12),
         ("qwen3-4b", "combined", "star"): (9, -4),
     }
     for r in rows:
@@ -398,7 +398,7 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         )
     ax2.legend(handles=legend_handles, frameon=False, loc="upper left", fontsize=8.3)
 
-    ax2.set_xlim(-0.02, 0.96)
+    ax2.set_xlim(-0.02, 1.04)
     ax2.set_ylim(-0.04, 0.56)
     ax2.set_xlabel(".cftl Mean Verifier Reward (High-Level)", fontsize=10, fontweight="bold", color=PALETTE["accent"])
     ax2.set_ylabel(".cfta Mean Verifier Reward (Low-Level)", fontsize=10, fontweight="bold", color=PALETTE["accent"])

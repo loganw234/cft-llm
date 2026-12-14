@@ -29,10 +29,41 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 LOCAL_RESULTS_JSON = REPO_ROOT / "docs" / "results.json"
 
 
-def _load_canonical_checkpoints(results_json: Path = LOCAL_RESULTS_JSON) -> list[dict[str, Any]]:
+def _resolve_local_adapters(work_dir: Path = DEFAULT_WORK_DIR) -> dict[tuple[str, str, str], tuple[str, str | None]]:
+    """Map (model_key, arm, stage) -> (timestamp, adapter_path) from local eval summaries."""
+    eval_root = work_dir / "runs" / "eval"
+    found: dict[tuple[str, str, str], tuple[str, str | None]] = {}
+    if not eval_root.exists():
+        return found
+    for p in sorted(eval_root.glob("*/summary.json")):
+        try:
+            s = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if int(s.get("gen_kwargs", {}).get("max_new_tokens", 0)) != 8192:
+            continue
+        if s.get("suite", "v1") != "v1":
+            continue
+        key = (s["model_key"], s["arm"], s["stage"])
+        ts = str(s.get("timestamp", ""))
+        prev = found.get(key)
+        if prev is None or ts >= prev[0]:
+            found[key] = (ts, s.get("adapter"))
+    return found
+
+
+def _load_canonical_checkpoints(
+    results_json: Path = LOCAL_RESULTS_JSON,
+    work_dir: Path = DEFAULT_WORK_DIR,
+) -> list[dict[str, Any]]:
     data = json.loads(results_json.read_text(encoding="utf-8"))
+    local_map = _resolve_local_adapters(work_dir)
     out: list[dict[str, Any]] = []
     for run in data.get("runs", []):
+        key = (run["model_key"], run["arm"], run["stage"])
+        adapter_path = run.get("adapter")
+        if not adapter_path and key in local_map:
+            adapter_path = local_map[key][1]
         out.append(
             {
                 "id": f"{run['model_key']}__{run['arm']}__{run['stage']}",
@@ -40,7 +71,7 @@ def _load_canonical_checkpoints(results_json: Path = LOCAL_RESULTS_JSON) -> list
                 "model_id": run["model_id"],
                 "arm": run["arm"],
                 "stage": run["stage"],
-                "local_adapter": run.get("adapter"),
+                "local_adapter": adapter_path,
                 "local_v1_pass_rate": run["scores"]["overall"]["pass_rate"],
                 "local_v1_mean_reward": run["scores"]["overall"]["mean_reward"],
             }
@@ -48,8 +79,12 @@ def _load_canonical_checkpoints(results_json: Path = LOCAL_RESULTS_JSON) -> list
     return out
 
 
-def cmd_package(out_tar: Path, results_json: Path = LOCAL_RESULTS_JSON) -> int:
-    ckpts = _load_canonical_checkpoints(results_json)
+def cmd_package(
+    out_tar: Path,
+    results_json: Path = LOCAL_RESULTS_JSON,
+    work_dir: Path = DEFAULT_WORK_DIR,
+) -> int:
+    ckpts = _load_canonical_checkpoints(results_json, work_dir=work_dir)
     out_tar.parent.mkdir(parents=True, exist_ok=True)
     stage_dir = out_tar.parent / "_package_staging"
     if stage_dir.exists():
@@ -57,23 +92,26 @@ def cmd_package(out_tar: Path, results_json: Path = LOCAL_RESULTS_JSON) -> int:
     stage_dir.mkdir(parents=True)
 
     manifest_entries: list[dict[str, Any]] = []
-    # Map (model_key, arm) -> bundled sft adapter relpath so grpo-v2 can re-merge on cloud.
     sft_rel_map: dict[tuple[str, str], str] = {}
     for c in ckpts:
         if c["stage"] == "sft" and c["local_adapter"]:
             sft_rel_map[(c["model_key"], c["arm"])] = f"adapters/{c['id']}"
 
+    n_bundled = 0
     for c in ckpts:
         entry = dict(c)
         local_ad = c.get("local_adapter")
+        if c["stage"] != "base" and not local_ad:
+            raise RuntimeError(f"cloud-package-missing-adapter: non-base checkpoint {c['id']} has no adapter path")
         if local_ad:
             src = Path(local_ad)
-            if not src.exists():
-                raise FileNotFoundError(f"Missing local adapter for {c['id']}: {src}")
+            if not (src / "adapter_config.json").exists():
+                raise FileNotFoundError(f"cloud-package-missing-adapter: {src}/adapter_config.json not found for {c['id']}")
             rel = f"adapters/{c['id']}"
             dst = stage_dir / rel
             shutil.copytree(src, dst)
             entry["bundled_adapter"] = rel
+            n_bundled += 1
             if c["stage"] == "grpo-v2":
                 sft_rel = sft_rel_map.get((c["model_key"], c["arm"]))
                 if not sft_rel:
@@ -85,6 +123,7 @@ def cmd_package(out_tar: Path, results_json: Path = LOCAL_RESULTS_JSON) -> int:
 
     manifest = {
         "n_checkpoints": len(manifest_entries),
+        "n_bundled_adapters": n_bundled,
         "checkpoints": manifest_entries,
     }
     (stage_dir / "checkpoints.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -95,7 +134,7 @@ def cmd_package(out_tar: Path, results_json: Path = LOCAL_RESULTS_JSON) -> int:
 
     shutil.rmtree(stage_dir)
     size_mb = out_tar.stat().st_size / (1024 * 1024)
-    print(f"Packaged {len(manifest_entries)} checkpoints into {out_tar} ({size_mb:.1f} MiB)")
+    print(f"Packaged {len(manifest_entries)} checkpoints ({n_bundled} LoRA adapters) into {out_tar} ({size_mb:.1f} MiB)")
     return 0
 
 

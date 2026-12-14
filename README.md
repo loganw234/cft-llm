@@ -67,17 +67,20 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 | `Qwen/Qwen3-4B` | `cfta-only` (GRPO v1) | **10/30 (33.3%)** | 6/15 (`rew=0.429`) | **4/15 (`rew=0.443`, #1)** | 7/16 (`rew=0.556`) | 0/8 (`rew=0.146`) | **3/6 (50.0%)** | `0.436` |
 | `Qwen/Qwen3-4B` | `combined` (SFT) | **12/30 (40.0%)** | 10/15 (66.7%) | 2/15 (`rew=0.359`) | 9/16 (**`rew=0.738`**) | 0/8 (0.0%) | 3/6 (50.0%) | `0.513` |
 | `Qwen/Qwen3-4B` | `combined` (GRPO v1) | **15/30 (50.0%)** | 10/15 (`rew=0.703`) | **5/15 (`rew=0.405`)** | **11/16 (68.8%)** | 2/8 (**`rew=0.391`**) | 2/6 (33.3%) | **`0.554`** |
-| `Qwen/Qwen3-4B` | `combined` (STaR) | **11/30 (36.7%)** | 10/15 (**`rew=0.727`**) | 1/15 (`rew=0.207`) | 8/16 (`rew=0.600`) | 1/8 (`rew=0.244`) | 2/6 (`rew=0.408`) | `0.467` |
-| `Qwen/Qwen3-4B` | `combined` (GRPO v2) | *in progress (final local run)* | — | — | — | — | — | — |
+| `Qwen/Qwen3-4B` | `combined` (GRPO v2) | **13/30 (43.3%)** | **11/15 (`rew=0.763`)** | 2/15 (`rew=0.247`) | 9/16 (`rew=0.669`) | 1/8 (`rew=0.125`) | **3/6 (`rew=0.575`)** | `0.505` |
+| `Qwen/Qwen3-4B` | `combined` (STaR) | **11/30 (36.7%)** | 10/15 (`rew=0.727`) | 1/15 (`rew=0.207`) | 8/16 (`rew=0.600`) | 1/8 (`rew=0.244`) | 2/6 (`rew=0.408`) | `0.467` |
 
 ### Key Findings (SFT → Verifiable GRPO)
 
 ![Abstraction-Level Transfer](docs/assets/abstraction_transfer.png)
 
-1. **Verifiable GRPO pushes `4B combined` to #1 overall (`15/30 = 50.0%`, `rew=0.554`):** Continuing from `4B combined` SFT with `beta=0.0` (Dr.GRPO) and filtered prompts lifted overall pass rate **`+10.0 pp`** (`12/30 → 15/30`), raised `.cfta` passes `2/15 → 5/15` (`rew=0.405` #1 all-time) with **zero `asm-error`** across all 15 `.cfta` tasks, lifted `goal` from `0/8 (0.073)` to `2/8 (0.391)`, and cut `oracle-mismatch` near-misses from **`6 → 2`**.
+1. **Verifiable GRPO dominates all 20 local runs across both scales:**
+   - **Overall champion (`4B combined` GRPO v1):** **`15/30 (50.0%, rew=0.554)`** — lifted pass rate **`+10.0 pp`** over SFT (`12/30 → 15/30`), raised `.cfta` `2/15 → 5/15` with **zero `asm-error`**, and ties 35B MoE `Qwen4-35B-A3B` (`15/30, 0.541`) at 8k.
+   - **Symmetric specialist peaks:** `4B cftl-only` GRPO owns `.cftl` (**`13/15 = 86.7%, rew=0.867`** — tying 671B `deepseek-chat`), `4B cfta-only` GRPO owns `.cfta` (**`rew=0.443`, `0` `asm-error`**), and `4B combined` GRPO v2 owns dual-language `.cftl` (`11/15, 0.763`, `8/8` `.cftl spec`, `0` syntax errors) and `explore` (`0.575`).
+   - **Scale-dependent KL anchoring:** At `1.7B`, SFT-KL GRPO v2 (`β=0.04` anchored to merged SFT) cured `β=0.0` drift and jumped to **#1 all-time `1.7B` (`9/30, 0.439`)**; at `4B`, larger capacity rode unanchored `β=0.0` cleanly without drifting (`0.554` vs `0.505`), while offline binary **STaR/RFT** suffered an identical cross-scale `.cfta` collapse (`-0.140` at 1.7B, `-0.152` at 4B) due to 70–81% `.cftl` accepted-pool skew.
 2. **Cross-scale `combined` synergy:** At *both* `1.7B` and `4B`, `combined` (50/50 `.cftl` + `.cfta`) achieved the **highest SFT overall mean reward** (`0.420` / `0.513`), **highest `spec` reward** (`0.613` / `0.738`), and **beat `cfta-only` on `.cfta` reward using half the `.cfta` data** (`0.273` vs `0.167` on 1.7B; `0.359` vs `0.293` on 4B).
 3. **Specialist peak vs. cross-language forgetting:** `cftl-only` SFT boosted `.cftl` pass rate by an exact **`+20 pp`** at both scales (`40% → 60%` on 1.7B, `60% → 80%` on 4B with `10/12` `cftl-native` and `3/3` `.cftl` `explore`), while completely wiping `.cfta` to `0/15`.
-4. **Syntax solved; remaining bottleneck is deliberation budget (`unclosed-think`):** On `4B combined` GRPO, **11 of the 15 misses are `unclosed-think` timeouts** — when the model closes `</think>`, it passes **15/19 (78.9%)** overall and **5/7 (71.4%)** on `.cfta`.
+4. **Syntax solved; remaining bottleneck is deliberation budget (`unclosed-think`):** On `4B combined` GRPO v1, **11 of 15 misses are `unclosed-think` timeouts** — when closing `</think>`, it passes **15/19 (78.9%)** overall (and `4B combined` GRPO v2 passes **13/18 = 72.2%** with only 1 `asm-error` and `0` `.cftl` syntax errors). Uncapping frontier models on `benchmark_v2` confirmed the exact same ceiling (`DeepSeek-Reasoner` jumped `23/30 → 30/30` on `v1`, `Qwen4-35B-A3B` jumped `+10` passes from `8k → 16k`).
 
 ![Mechanical Failure Modes](docs/assets/failure_modes.png)
 
@@ -143,7 +146,7 @@ verify/run.sh           # Single-command verification runner (with MUST_FAIL con
 
 Requires a sibling checkout of [cft-fp256](https://github.com/loganw234/cft-fp256) at
 commit `6196267e59ca32a8128d7285ab7ff6b220fb3726` (defaults to `../cft-fp256`, or set
-`CFT_FP256_ROOT=/path/to/cft-fp256`), Python 3.12, and CUDA GPUs for ML stages.
+`CFT_FP256_DIR=/path/to/cft-fp256`), Python 3.12, and CUDA GPUs for ML stages.
 
 ```bash
 # 1. Set up the isolated ML venv & caches (keeps heavy weights/caches out of the repo)
