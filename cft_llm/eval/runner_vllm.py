@@ -146,7 +146,7 @@ def _eval_one_group(
     sys.stdout.flush()
 
     t_load0 = time.time()
-    tokenizer = AutoTokenizer.from_pretrained(base_model)
+    tokenizer = AutoTokenizer.from_pretrained(base_model, trust_remote_code=args.trust_remote_code)
     llm_kwargs: dict[str, Any] = {
         "model": base_model,
         "dtype": "bfloat16",
@@ -155,8 +155,12 @@ def _eval_one_group(
         "enable_lora": need_lora,
         "max_lora_rank": 32 if need_lora else 16,
         "max_loras": 4 if need_lora else 1,
-        "trust_remote_code": False,
+        "trust_remote_code": args.trust_remote_code,
     }
+    if args.language_model_only:
+        llm_kwargs["language_model_only"] = True
+    if args.kv_cache_dtype:
+        llm_kwargs["kv_cache_dtype"] = args.kv_cache_dtype
     llm = LLM(**llm_kwargs)
     load_seconds = round(time.time() - t_load0, 2)
     print(f"   vLLM engine ready in {load_seconds}s on {gpu_name}")
@@ -169,14 +173,20 @@ def _eval_one_group(
             {"role": "system", "content": task.system_prompt()},
             {"role": "user", "content": task.prompt},
         ]
-        prompt_texts.append(
-            tokenizer.apply_chat_template(
+        try:
+            rendered = tokenizer.apply_chat_template(
                 messages,
                 tokenize=False,
                 add_generation_prompt=True,
                 enable_thinking=not args.no_thinking,
             )
-        )
+        except TypeError:
+            rendered = tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+        prompt_texts.append(rendered)
 
     lora_counter = 1
     for job in pending_jobs:
@@ -286,7 +296,7 @@ def _eval_one_group(
                 "prompt_version": PROMPT_VERSION,
                 "prompt_bundle_sha256": prompt_bundle_sha256(),
                 "model_key": job["model_key"],
-                "model_id": MODELS.get(job["model_key"], job["model_key"]),
+                "model_id": job.get("model_id") or MODELS.get(job["model_key"], job["model_key"]),
                 "base_model_loaded": base_model,
                 "adapter": str(adapter_path) if adapter_path else None,
                 "arm": job["arm"],
@@ -330,7 +340,8 @@ def _eval_one_group(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="High-throughput vLLM evaluator for cft-llm.")
     parser.add_argument("--suite", choices=("v1", "v2"), default="v2")
-    parser.add_argument("--model", default=None, help="Model key (single-checkpoint mode).")
+    parser.add_argument("--model", default=None, help="Model key or HF repo ID (single-checkpoint mode).")
+    parser.add_argument("--model-key", default=None, help="Optional short model_key slug recorded in summary.json.")
     parser.add_argument("--arm", default="base")
     parser.add_argument("--stage", default="base")
     parser.add_argument("--adapter", default=None)
@@ -344,6 +355,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-seq-length", type=int, default=10240)
     parser.add_argument("--max-new-tokens", type=int, default=8192)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.90)
+    parser.add_argument("--trust-remote-code", action="store_true")
+    parser.add_argument("--language-model-only", action="store_true")
+    parser.add_argument("--kv-cache-dtype", default=None, help="Optional vLLM kv_cache_dtype (e.g. nvfp4, fp8).")
     parser.add_argument("--temperature", type=float, default=0.6)
     parser.add_argument("--top-p", type=float, default=0.95)
     parser.add_argument("--top-k", type=int, default=20)
@@ -400,6 +414,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.model:
             raise ValueError("Provide either --model or --batch-manifest")
         base_m = _resolve_base_model(args.model, args.adapter)
+        model_slug = args.model_key or args.model.replace("/", "__")
         ts = time.strftime("%Y%m%d-%H%M%S")
         if args.out_dir:
             if len(args.seeds) == 1:
@@ -407,12 +422,13 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 out_dirs = {s: str(Path(args.out_dir) / f"seed{s}") for s in args.seeds}
         else:
-            base_out = DEFAULT_WORK_DIR / "runs" / "eval" / f"{ts}-{args.model}-{args.arm}-{args.stage}-{args.suite}"
+            base_out = DEFAULT_WORK_DIR / "runs" / "eval" / f"{ts}-{model_slug}-{args.arm}-{args.stage}-{args.suite}"
             out_dirs = {s: str(base_out / f"seed{s}") for s in args.seeds}
         jobs_by_base[base_m].append(
             {
-                "id": f"{args.model}__{args.arm}__{args.stage}",
-                "model_key": args.model,
+                "id": f"{model_slug}__{args.arm}__{args.stage}",
+                "model_key": model_slug,
+                "model_id": base_m,
                 "arm": args.arm,
                 "stage": args.stage,
                 "adapter": args.adapter,

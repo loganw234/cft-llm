@@ -6,7 +6,9 @@ Self-contained utilities to reproduce or extend `cft-llm`'s multi-seed `benchmar
 
 - `runpod_ops.py` — RunPod GraphQL lifecycle CLI (`public-catalog`, `catalog`, `deploy`, `status`, `terminate`). Reads `RUNPOD_API_KEY` from env or `$CFT_LLM_WORK_DIR/.runpod.env` (never stored in the repo).
 - `bootstrap_pod.sh` — Clones `cft-llm` + pinned `cft-fp256 @ 6196267e`, creates an isolated `uv` venv with Unsloth/TRL/mpmath, and runs `cft_llm.env_check --require-ml --require-unsloth` (including a real Triton CUDA kernel probe).
-- `run_all_tmux.sh` — Zero-idle master orchestrator meant to run inside `tmux`: starts Phase 3 (`train-multiseed`, which uses only packaged repo data) immediately while `adapters.tar.gz` uploads in parallel, then chains into Phase 1 (`eval-multiseed`), Phase 2 (`eval-16k`), and Phase 4 (`aggregate`).
+- `install_vllm_sidecar.sh` — Installs an isolated vLLM sidecar venv (`venv_vllm`) beside Unsloth so `runner_vllm.py` evaluates `benchmark_v2` at `~6,300–6,800 tok/s` (~35× faster than HF `model.generate`) via FlashAttention-3 + PagedAttention + Punica GPU LoRA.
+- `eval_qwen4_bf16.sh` — Installs an isolated vLLM nightly (`>=0.36.0`) sidecar and evaluates unquantized BF16 `Qwen/Qwen4-35B-A3B` (`--language-model-only --trust-remote-code`) on `benchmark_v2` (5 seeds @ 8k + 1 seed @ 16k), staging the 114 GB weights in `/dev/shm` when available and re-aggregating `cloud_v2_results.json`.
+- `run_all_tmux.sh` — Zero-idle master orchestrator meant to run inside `tmux`: runs Phase 1 (`eval-multiseed`, 5 seeds → `pass@1/3/5`), Phase 2 (`eval-16k`), Phase 3 (`train-multiseed`), and Phase 4 (`aggregate`).
 
 ## Recommended Batch Sizes (Qwen3-4B bf16 GQA KV-Cache Math)
 
