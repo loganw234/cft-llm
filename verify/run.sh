@@ -253,8 +253,11 @@ except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
     sys.exit(0)"
 
-stage benchmark "all 30 benchmark reference solutions pass and heldout_hashes.json matches" -- \
+stage benchmark "all 30 benchmark_v1 reference solutions pass and heldout_hashes.json matches" -- \
   "$PYTHON" -m cft_llm.benchmark.freeze --check
+
+stage benchmark-v2 "all 90 benchmark_v2 reference solutions pass with 0% training leakage" -- \
+  "$PYTHON" -m cft_llm.benchmark.freeze_v2 --check
 
 need_py_mod torch "torch not installed in $PYTHON"
 need_py_mod unsloth "unsloth not installed in $PYTHON"

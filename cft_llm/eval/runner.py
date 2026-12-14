@@ -23,8 +23,14 @@ from unsloth import FastLanguageModel
 import torch
 
 from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR, MODELS, load_authority
-from ..benchmark import build_benchmark, load_heldout_hashes
+from ..benchmark import (
+    build_benchmark,
+    build_benchmark_v2,
+    load_heldout_hashes,
+    load_heldout_hashes_v2,
+)
 from ..benchmark.freeze import MANIFEST_PATH
+from ..benchmark.freeze_v2 import MANIFEST_V2_PATH
 from ..prompts import PROMPT_VERSION, prompt_bundle_sha256
 
 
@@ -95,6 +101,7 @@ def _summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     by_language: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_slice: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_cell: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    by_subset: dict[str, list[dict[str, Any]]] = defaultdict(list)
     failure_codes: Counter[str] = Counter()
 
     for r in records:
@@ -102,10 +109,12 @@ def _summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         by_language[r["language"]].append(r)
         by_slice[r["slice_name"]].append(r)
         by_cell[f"{r['family']}:{r['language']}"].append(r)
+        if r.get("subset"):
+            by_subset[r["subset"]].append(r)
         if not r["passed"]:
             failure_codes[r["failure_code"] or "unknown"] += 1
 
-    return {
+    out: dict[str, Any] = {
         "overall": _agg(records),
         "by_family": {k: _agg(by_family[k]) for k in ("spec", "goal", "explore")},
         "by_language": {k: _agg(by_language[k]) for k in ("cftl", "cfta")},
@@ -113,10 +122,14 @@ def _summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         "by_cell": {k: _agg(v) for k, v in sorted(by_cell.items())},
         "failure_codes": dict(failure_codes.most_common()),
     }
+    if by_subset:
+        out["by_subset"] = {k: _agg(v) for k, v in sorted(by_subset.items())}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate a checkpoint on the frozen 30-task cft-llm benchmark.")
+    parser = argparse.ArgumentParser(description="Evaluate a checkpoint on the frozen cft-llm benchmark (v1=30, v2=90).")
+    parser.add_argument("--suite", choices=("v1", "v2"), default="v1", help="Benchmark suite (v1=30 tasks, v2=90 tasks).")
     parser.add_argument("--model", required=True, help="Model key (qwen3-1.7b, qwen3-4b) or HF repo/path.")
     parser.add_argument("--arm", default="base", help="Experiment arm label (base, cftl-only, cfta-only, combined).")
     parser.add_argument("--stage", default="base", help="Training stage label (base, sft, grpo).")
@@ -145,19 +158,28 @@ def main(argv: list[str] | None = None) -> int:
     model_slug = args.model.replace("/", "_")
 
     auth = load_authority()
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    heldout_hashes = load_heldout_hashes()
-    tasks = list(build_benchmark())
+    v1_ids = {t.task_id for t in build_benchmark()}
+    if args.suite == "v2":
+        manifest = json.loads(MANIFEST_V2_PATH.read_text(encoding="utf-8"))
+        manifest_sha = manifest["benchmark_v2_manifest_sha256"]
+        heldout_hashes = load_heldout_hashes_v2()
+        tasks = list(build_benchmark_v2())
+    else:
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        manifest_sha = manifest["benchmark_manifest_sha256"]
+        heldout_hashes = load_heldout_hashes()
+        tasks = list(build_benchmark())
     if args.only_lang:
         tasks = [t for t in tasks if t.language == args.only_lang]
     if args.limit is not None:
         tasks = tasks[: args.limit]
 
     ts = time.strftime("%Y%m%d-%H%M%S")
+    suite_tag = f"-{args.suite}" if args.suite != "v1" else ""
     out_dir = (
         Path(args.out_dir)
         if args.out_dir
-        else DEFAULT_WORK_DIR / "runs" / "eval" / f"{ts}-{model_slug}-{args.arm}-{args.stage}"
+        else DEFAULT_WORK_DIR / "runs" / "eval" / f"{ts}-{model_slug}-{args.arm}-{args.stage}{suite_tag}"
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     results_path = out_dir / "results.jsonl"
@@ -264,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
                 verdict = task.score_fn(auth, raw_completion, heldout_hashes)
                 rec = {
                     "task_id": task.task_id,
+                    "subset": "v1" if task.task_id in v1_ids else "v2_new",
                     "family": task.family,
                     "language": task.language,
                     "slice_name": task.slice_name,
@@ -302,7 +325,8 @@ def main(argv: list[str] | None = None) -> int:
         "timestamp": ts,
         "cft_llm_commit": _git_head_short(repo_root),
         "cft_fp256_commit": CFT_FP256_COMMIT,
-        "benchmark_manifest_sha256": manifest["benchmark_manifest_sha256"],
+        "suite": args.suite,
+        "benchmark_manifest_sha256": manifest_sha,
         "prompt_version": PROMPT_VERSION,
         "prompt_bundle_sha256": prompt_bundle_sha256(),
         "model_key": args.model,

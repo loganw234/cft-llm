@@ -112,7 +112,7 @@ cft_llm/
   authority.py          # Pinned cft-fp256 loader (refuses commit/version drift by code)
   prompts.py            # Single-sourced CFTL/CFTA system prompts + bundle SHA-256
   verify/               # Tier 0/1/2 .cftl & .cfta verifiers, extractors, and scorers
-  benchmark/            # Frozen 30-task suite, reference solutions, heldout_hashes.json
+  benchmark/            # Frozen 30-task v1 + 90-task v2 suites, reference solutions, heldout manifests
   data/                 # Procedural + DeepSeek verified generators, matched split builder
   eval/                 # Reproducible VRAM-capped evaluator & chart generator (plot_results.py)
   train/                # Unsloth SFT trainer, Verifiable GRPO trainer, mechanical rewards

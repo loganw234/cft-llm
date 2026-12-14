@@ -13,6 +13,8 @@ set +a
 export PYTHONPATH="$REPO_DIR${PYTHONPATH:+:$PYTHONPATH}"
 cd "$WORK_DIR"
 
+SUITE="${1:-v1}"
+
 for MODEL in deepseek-chat deepseek-reasoner; do
-  "$PYTHON" -m cft_llm.eval.eval_api --model "$MODEL" --max-new-tokens 8192 --workers 6
+  "$PYTHON" -m cft_llm.eval.eval_api --suite "$SUITE" --model "$MODEL" --max-new-tokens 8192 --workers 6
 done
