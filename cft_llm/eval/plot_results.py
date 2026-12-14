@@ -343,7 +343,7 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
         ("qwen3-4b", "cftl-only", "sft"): (-52, 10),
         ("qwen3-4b", "cftl-only", "grpo"): (-52, -16),
         ("qwen3-4b", "cfta-only", "sft"): (-104, 8),
-        ("qwen3-4b", "cfta-only", "grpo"): (-46, -15),
+        ("qwen3-4b", "cfta-only", "grpo"): (10, 4),
         ("qwen3-4b", "combined", "sft"): (10, -4),
         ("qwen3-4b", "combined", "grpo"): (8, 8),
         ("qwen3-4b", "combined", "grpo-v2"): (8, 12),

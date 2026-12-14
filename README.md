@@ -64,10 +64,11 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 | `Qwen/Qwen3-4B` | `cftl-only` (SFT) | **12/30 (40.0%)** | 12/15 (80.0%) | 0/15 (0.0%) | 7/16 (`rew=0.513`) | 2/8 (25.0%) | 3/6 (50.0%) | `0.440` |
 | `Qwen/Qwen3-4B` | `cftl-only` (GRPO) | **14/30 (46.7%)** | **13/15 (86.7%)** | 1/15 (`rew=0.160`) | 9/16 (`rew=0.650`) | **3/8 (37.5%)** | 2/6 (33.3%) | `0.513` |
 | `Qwen/Qwen3-4B` | `cfta-only` (SFT) | **10/30 (33.3%)** | 6/15 (40.0%) | 4/15 (`rew=0.293`) | 8/16 (`rew=0.525`) | 0/8 (0.0%) | 2/6 (33.3%) | `0.362` |
+| `Qwen/Qwen3-4B` | `cfta-only` (GRPO v1) | **10/30 (33.3%)** | 6/15 (`rew=0.429`) | **4/15 (`rew=0.443`, #1)** | 7/16 (`rew=0.556`) | 0/8 (`rew=0.146`) | **3/6 (50.0%)** | `0.436` |
 | `Qwen/Qwen3-4B` | `combined` (SFT) | **12/30 (40.0%)** | 10/15 (66.7%) | 2/15 (`rew=0.359`) | 9/16 (**`rew=0.738`**) | 0/8 (0.0%) | 3/6 (50.0%) | `0.513` |
 | `Qwen/Qwen3-4B` | `combined` (GRPO v1) | **15/30 (50.0%)** | 10/15 (`rew=0.703`) | **5/15 (`rew=0.405`)** | **11/16 (68.8%)** | 2/8 (**`rew=0.391`**) | 2/6 (33.3%) | **`0.554`** |
 | `Qwen/Qwen3-4B` | `combined` (STaR) | **11/30 (36.7%)** | 10/15 (**`rew=0.727`**) | 1/15 (`rew=0.207`) | 8/16 (`rew=0.600`) | 1/8 (`rew=0.244`) | 2/6 (`rew=0.408`) | `0.467` |
-| `Qwen/Qwen3-4B` | `cfta-only` (GRPO v1) / `combined` (GRPO v2) | *in progress* | — | — | — | — | — | — |
+| `Qwen/Qwen3-4B` | `combined` (GRPO v2) | *in progress (final local run)* | — | — | — | — | — | — |
 
 ### Key Findings (SFT → Verifiable GRPO)
 
