@@ -98,6 +98,20 @@ To anchor our 1.7B and 4B specialization results, we evaluated 7 external/fronti
 | **`gemini-4-neon-high`** (`inherit`) | **13/30 (43.3%)** (`0.433`) | **30/30 (100.0%)** (`1.000`) | 15/15 / 15/15 | 16/16 / 8/8 / 6/6 | `17/30 >8k` (avg `12.9k`, max `31.7k`) |
 | **`gemini-4-hydrogen-tiered-xhigh`** (`pro`) | **7/30 (23.3%)** (`0.233`) | **29/30 (96.7%)** (`0.967`) | 14/15 / 15/15 | 16/16 / 7/8 / 6/6 | `23/30 >8k` (avg `32.2k`, max `90.3k`); 1 `irrational-constant` |
 
+#### Expanded `benchmark_v2` (90 Tasks = 30 Nested `v1` + 60 New `v2_new`, Uncapped + Strict `<= 8,192` Cutoff)
+
+To reduce evaluation variance (`±9.1 pp → ±5.3 pp` per seed) for upcoming multi-seed cloud replication, we froze a 90-task 3× expansion (`benchmark_v2`, 0% leakage audited against all `4,689` training traces) and evaluated all 7 frontier/external models end-to-end ([docs/frontier_v2_results.json](docs/frontier_v2_results.json)):
+
+| External / Frontier Model | Uncapped Native | Strict `<= 8,192` Cutoff | `v1` (30) / `v2_new` (60) Native | `.cftl` / `.cfta` (45 / 45) | Avg / Max Tok (`>8k`) |
+|---|---:|---:|---:|---:|---:|
+| **`Gemini 4 Neon (High)`** (`inherit`) | **89/90 (98.9%)** (`0.993`) | **37/90 (41.1%)** (`0.411`) | 29/30 / **60/60 (100%)** | 44/45 / **45/45** | 12,588 / 39,866 (`53`) |
+| **`Gemini 4 Hydrogen (High)`** (`flash`) | **87/90 (96.7%)** (`0.976`) | **57/90 (63.3%)** (`0.637`) | 29/30 / 58/60 | 43/45 / 44/45 | 8,547 / 33,892 (`32`) |
+| **`Gemini 4 Hydrogen (XHigh)`** (`pro`) | **87/90 (96.7%)** (`0.966`) | **18/90 (20.0%)** (`0.200`) | 28/30 / 59/60 | 44/45 / 43/45 | 34,521 / 105,434 (`72`) |
+| **`DeepSeek-Reasoner`** (`64k` cap) | **85/90 (94.4%)** (`0.967`) | **75/90 (83.3%)** (`0.839`) | **30/30 (100%)** / 55/60 | 40/45 / **45/45** | 3,940 / 27,976 (`14`) |
+| **`Qwen4-35B-A3B`** (local MoE, `16k` cap) | **56/90 (62.2%)** (`0.642`) | **46/90 (51.1%)** (`0.531`) | 19/30 / 37/60 | 26/45 / 30/45 | 7,437 / 16,384 (`36`) |
+| **`DeepSeek-Chat`** (`8k` cap) | **48/90 (53.3%)** (`0.631`) | **48/90 (53.3%)** (`0.631`) | 20/30 / 28/60 | 27/45 / 21/45 | 340 / 8,192 (`0`) |
+| **`Gemini 3.5 Flash-Lite`** | **44/90 (48.9%)** (`0.596`) | **44/90 (48.9%)** (`0.596`) | 16/30 / 28/60 | 32/45 / 12/45 | 447 / 3,319 (`0`) |
+
 All 4 charts are generated strictly from [docs/results.json](docs/results.json) and [docs/frontier_results.json](docs/frontier_results.json) (synced from verifier `summary.json` outputs):
 
 ```bash
