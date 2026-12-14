@@ -21,6 +21,14 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID
 export CUDA_VISIBLE_DEVICES="$GPU_IDX"
 export HF_HOME="$WORK_DIR/hf-cache"
 export PYTHONPATH="$REPO_DIR${PYTHONPATH:+:$PYTHONPATH}"
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export UNSLOTH_LORA_BASE_INT8=0
+
+# GPU 0 (RTX 4070 12 GiB) serves Windows DWM (~0.8 GiB); GPU 1 (RTX 5060 Ti 16 GiB) has no display overhead.
+VRAM_FRAC="${8:-0.78}"
+if [ -z "${8:-}" ] && [ "$GPU_IDX" = "1" ]; then
+  VRAM_FRAC="0.86"
+fi
 
 TS="$(date +%Y%m%d-%H%M%S)"
 GRPO_OUT="$WORK_DIR/runs/grpo_v2/${TS}-${MODEL_KEY}-${ARM}"
@@ -44,7 +52,7 @@ echo "== [GPU $GPU_IDX] GRPO-v2 (SFT-KL) ${MODEL_KEY} / ${ARM} -> ${GRPO_OUT} ==
   --lr 3e-6 \
   --max-steps "$MAX_STEPS" \
   --stage-label grpo-v2 \
-  --vram-fraction 0.78 \
+  --vram-fraction "$VRAM_FRAC" \
   --out-dir "$GRPO_OUT" \
   > "$GRPO_OUT/train.log" 2>&1
 
@@ -57,7 +65,7 @@ echo "== [GPU $GPU_IDX] EVAL ${MODEL_KEY} / ${ARM} (GRPO-v2) -> ${EVAL_OUT} =="
   --max-seq-length 10240 \
   --max-new-tokens 8192 \
   --batch-size "$EVAL_BS" \
-  --vram-fraction 0.78 \
+  --vram-fraction "$VRAM_FRAC" \
   --out-dir "$EVAL_OUT" \
   > "$EVAL_OUT/eval.log" 2>&1
 
