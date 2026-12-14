@@ -42,6 +42,11 @@ PYTHON="${PYTHON:-$WORK_DIR/venv/bin/python}"
 if [ ! -x "$PYTHON" ]; then
   PYTHON="$(command -v python3)"
 fi
+VLLM_PYTHON="${VLLM_PYTHON:-$WORK_DIR/venv_vllm/bin/python}"
+USE_VLLM=0
+if [ -x "$VLLM_PYTHON" ]; then
+  USE_VLLM=1
+fi
 
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
@@ -54,7 +59,7 @@ DATASET_DIR="$WORK_DIR/datasets/v2_matched"
 mkdir -p "$CLOUD_RUNS" "$HF_HOME"
 
 echo "== Cloud Replication Runner =="
-echo "   phase=$PHASE work_dir=$WORK_DIR python=$PYTHON"
+echo "   phase=$PHASE work_dir=$WORK_DIR python=$PYTHON use_vllm=$USE_VLLM"
 nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader
 
 # Step 0a: Rebuild exact v2_matched dataset from packaged repo corpus if absent.
@@ -72,6 +77,18 @@ if [ -n "$TAR_PATH" ] && [ ! -f "$BUNDLE_DIR/checkpoints.json" ]; then
   "$PYTHON" -m cft_llm.eval.cloud_helper prepare-cloud --tar "$TAR_PATH" --work-dir "$WORK_DIR"
 fi
 
+run_eval_vllm_if_missing() {
+  local out_dir="$1"; shift
+  if [ -f "$out_dir/summary.json" ]; then
+    echo "   [SKIP already done] $out_dir"
+    return 0
+  fi
+  mkdir -p "$out_dir"
+  echo "   [RUN vLLM] $out_dir"
+  "$VLLM_PYTHON" -m cft_llm.eval.runner_vllm "$@" --out-dir "$out_dir" > "$out_dir/eval.log" 2>&1
+  tail -n 6 "$out_dir/eval.log"
+}
+
 run_eval_if_missing() {
   local out_dir="$1"; shift
   if [ -f "$out_dir/summary.json" ]; then
@@ -88,28 +105,41 @@ run_eval_if_missing() {
 # PHASE 1: Multi-seed benchmark_v2 (90 tasks, 8,192 cap) on all local ckpts
 # ======================================================================
 if [ "$PHASE" = "all" ] || [ "$PHASE" = "eval-multiseed" ]; then
-  echo "== PHASE 1: Multi-seed benchmark_v2 (90 tasks, 8k cap, seeds=[$EVAL_SEEDS]) =="
+  echo "== PHASE 1: Multi-seed benchmark_v2 (90 tasks, 8k cap, seeds=[$EVAL_SEEDS], vllm=$USE_VLLM) =="
   [ -f "$BUNDLE_DIR/checkpoints.json" ] || { echo "FATAL: missing $BUNDLE_DIR/checkpoints.json (pass --tar)" >&2; exit 2; }
-  while IFS=$'\t' read -r CID MKEY ARM STAGE ADAPTER_REL; do
-    EXTRA=()
-    if [ "$ADAPTER_REL" != "NONE" ]; then
-      EXTRA+=(--adapter "$BUNDLE_DIR/$ADAPTER_REL")
-    fi
-    for SEED in $EVAL_SEEDS; do
-      OUT="$CLOUD_RUNS/eval_multiseed/${CID}__seed${SEED}"
-      run_eval_if_missing "$OUT" \
-        --suite v2 --model "$MKEY" --arm "$ARM" --stage "$STAGE" \
-        --max-seq-length 10240 --max-new-tokens 8192 --batch-size "$EVAL_BS_8K" \
-        --seed "$SEED" --vram-fraction "$VRAM_FRAC" "${EXTRA[@]}"
-    done
-  done < <("$PYTHON" -c "import json; d=json.load(open('$BUNDLE_DIR/checkpoints.json')); [print(f\"{c['id']}\t{c['model_key']}\t{c['arm']}\t{c['stage']}\t{c['bundled_adapter'] or 'NONE'}\") for c in d['checkpoints']]")
+  if [ "$USE_VLLM" = "1" ]; then
+    # Batch mode: loads Qwen3-1.7B ONCE and Qwen3-4B ONCE with dynamic LoRA + continuous batching!
+    # shellcheck disable=SC2086
+    "$VLLM_PYTHON" -m cft_llm.eval.runner_vllm \
+      --suite v2 \
+      --batch-manifest "$BUNDLE_DIR/checkpoints.json" \
+      --bundle-dir "$BUNDLE_DIR" \
+      --out-root "$CLOUD_RUNS/eval_multiseed" \
+      --seeds $EVAL_SEEDS \
+      --max-seq-length 10240 --max-new-tokens 8192 \
+      --gpu-memory-utilization "$VRAM_FRAC"
+  else
+    while IFS=$'\t' read -r CID MKEY ARM STAGE ADAPTER_REL; do
+      EXTRA=()
+      if [ "$ADAPTER_REL" != "NONE" ]; then
+        EXTRA+=(--adapter "$BUNDLE_DIR/$ADAPTER_REL")
+      fi
+      for SEED in $EVAL_SEEDS; do
+        OUT="$CLOUD_RUNS/eval_multiseed/${CID}__seed${SEED}"
+        run_eval_if_missing "$OUT" \
+          --suite v2 --model "$MKEY" --arm "$ARM" --stage "$STAGE" \
+          --max-seq-length 10240 --max-new-tokens 8192 --batch-size "$EVAL_BS_8K" \
+          --seed "$SEED" --vram-fraction "$VRAM_FRAC" "${EXTRA[@]}"
+      done
+    done < <("$PYTHON" -c "import json; d=json.load(open('$BUNDLE_DIR/checkpoints.json')); [print(f\"{c['id']}\t{c['model_key']}\t{c['arm']}\t{c['stage']}\t{c['bundled_adapter'] or 'NONE'}\") for c in d['checkpoints']]")
+  fi
 fi
 
 # ======================================================================
 # PHASE 2: 16,384-token thinking-cap eval on benchmark_v2 (top 8 ckpts)
 # ======================================================================
 if [ "$PHASE" = "all" ] || [ "$PHASE" = "eval-16k" ]; then
-  echo "== PHASE 2: 16,384-token thinking-cap eval on benchmark_v2 (90 tasks) =="
+  echo "== PHASE 2: 16,384-token thinking-cap eval on benchmark_v2 (90 tasks, vllm=$USE_VLLM) =="
   [ -f "$BUNDLE_DIR/checkpoints.json" ] || { echo "FATAL: missing $BUNDLE_DIR/checkpoints.json (pass --tar)" >&2; exit 2; }
   TOP_IDS=(
     "qwen3-4b__base__base"
@@ -121,20 +151,33 @@ if [ "$PHASE" = "all" ] || [ "$PHASE" = "eval-16k" ]; then
     "qwen3-1.7b__combined__grpo-v2"
     "qwen3-1.7b__cfta-only__grpo"
   )
-  for WANT in "${TOP_IDS[@]}"; do
-    LINE=$("$PYTHON" -c "import json; d=json.load(open('$BUNDLE_DIR/checkpoints.json')); m=[c for c in d['checkpoints'] if c['id']=='$WANT']; print(f\"{m[0]['id']}\t{m[0]['model_key']}\t{m[0]['arm']}\t{m[0]['stage']}\t{m[0]['bundled_adapter'] or 'NONE'}\" if m else '')")
-    [ -n "$LINE" ] || continue
-    IFS=$'\t' read -r CID MKEY ARM STAGE ADAPTER_REL <<< "$LINE"
-    EXTRA=()
-    if [ "$ADAPTER_REL" != "NONE" ]; then
-      EXTRA+=(--adapter "$BUNDLE_DIR/$ADAPTER_REL")
-    fi
-    OUT="$CLOUD_RUNS/eval_16k/${CID}__tok16384__seed42"
-    run_eval_if_missing "$OUT" \
-      --suite v2 --model "$MKEY" --arm "$ARM" --stage "$STAGE" \
-      --max-seq-length 18432 --max-new-tokens 16384 --batch-size "$EVAL_BS_16K" \
-      --seed 42 --vram-fraction "$VRAM_FRAC" "${EXTRA[@]}"
-  done
+  if [ "$USE_VLLM" = "1" ]; then
+    "$VLLM_PYTHON" -m cft_llm.eval.runner_vllm \
+      --suite v2 \
+      --batch-manifest "$BUNDLE_DIR/checkpoints.json" \
+      --bundle-dir "$BUNDLE_DIR" \
+      --only-ids "${TOP_IDS[@]}" \
+      --out-root "$CLOUD_RUNS/eval_16k" \
+      --out-suffix "__tok16384" \
+      --seeds 42 \
+      --max-seq-length 18432 --max-new-tokens 16384 \
+      --gpu-memory-utilization "$VRAM_FRAC"
+  else
+    for WANT in "${TOP_IDS[@]}"; do
+      LINE=$("$PYTHON" -c "import json; d=json.load(open('$BUNDLE_DIR/checkpoints.json')); m=[c for c in d['checkpoints'] if c['id']=='$WANT']; print(f\"{m[0]['id']}\t{m[0]['model_key']}\t{m[0]['arm']}\t{m[0]['stage']}\t{m[0]['bundled_adapter'] or 'NONE'}\" if m else '')")
+      [ -n "$LINE" ] || continue
+      IFS=$'\t' read -r CID MKEY ARM STAGE ADAPTER_REL <<< "$LINE"
+      EXTRA=()
+      if [ "$ADAPTER_REL" != "NONE" ]; then
+        EXTRA+=(--adapter "$BUNDLE_DIR/$ADAPTER_REL")
+      fi
+      OUT="$CLOUD_RUNS/eval_16k/${CID}__tok16384__seed42"
+      run_eval_if_missing "$OUT" \
+        --suite v2 --model "$MKEY" --arm "$ARM" --stage "$STAGE" \
+        --max-seq-length 18432 --max-new-tokens 16384 --batch-size "$EVAL_BS_16K" \
+        --seed 42 --vram-fraction "$VRAM_FRAC" "${EXTRA[@]}"
+    done
+  fi
 fi
 
 # ======================================================================
@@ -163,11 +206,19 @@ if [ "$PHASE" = "all" ] || [ "$PHASE" = "train-multiseed" ]; then
           --seed "$SEED" --vram-fraction "$VRAM_FRAC" \
           --out-dir "$SFT_DIR" > "$SFT_DIR/train.log" 2>&1
       fi
-      run_eval_if_missing "$SFT_DIR/eval_v2" \
-        --suite v2 --model "$MKEY" --arm "$ARM" --stage sft \
-        --adapter "$SFT_DIR/adapter" \
-        --max-seq-length 10240 --max-new-tokens 8192 --batch-size "$EVAL_BS_8K" \
-        --seed "$SEED" --vram-fraction "$VRAM_FRAC"
+      if [ "$USE_VLLM" = "1" ]; then
+        run_eval_vllm_if_missing "$SFT_DIR/eval_v2" \
+          --suite v2 --model "$MKEY" --arm "$ARM" --stage sft \
+          --adapter "$SFT_DIR/adapter" \
+          --max-seq-length 10240 --max-new-tokens 8192 \
+          --seeds "$SEED" --gpu-memory-utilization "$VRAM_FRAC"
+      else
+        run_eval_if_missing "$SFT_DIR/eval_v2" \
+          --suite v2 --model "$MKEY" --arm "$ARM" --stage sft \
+          --adapter "$SFT_DIR/adapter" \
+          --max-seq-length 10240 --max-new-tokens 8192 --batch-size "$EVAL_BS_8K" \
+          --seed "$SEED" --vram-fraction "$VRAM_FRAC"
+      fi
 
       if [ "$GMODE" = "v2" ]; then
         GRPO_STAGE="grpo-v2"
@@ -199,11 +250,19 @@ if [ "$PHASE" = "all" ] || [ "$PHASE" = "train-multiseed" ]; then
             --out-dir "$GRPO_DIR" > "$GRPO_DIR/train.log" 2>&1
         fi
       fi
-      run_eval_if_missing "$GRPO_DIR/eval_v2" \
-        --suite v2 --model "$MKEY" --arm "$ARM" --stage "$GRPO_STAGE" \
-        --adapter "$GRPO_DIR/adapter" \
-        --max-seq-length 10240 --max-new-tokens 8192 --batch-size "$EVAL_BS_8K" \
-        --seed "$SEED" --vram-fraction "$VRAM_FRAC"
+      if [ "$USE_VLLM" = "1" ]; then
+        run_eval_vllm_if_missing "$GRPO_DIR/eval_v2" \
+          --suite v2 --model "$MKEY" --arm "$ARM" --stage "$GRPO_STAGE" \
+          --adapter "$GRPO_DIR/adapter" \
+          --max-seq-length 10240 --max-new-tokens 8192 \
+          --seeds "$SEED" --gpu-memory-utilization "$VRAM_FRAC"
+      else
+        run_eval_if_missing "$GRPO_DIR/eval_v2" \
+          --suite v2 --model "$MKEY" --arm "$ARM" --stage "$GRPO_STAGE" \
+          --adapter "$GRPO_DIR/adapter" \
+          --max-seq-length 10240 --max-new-tokens 8192 --batch-size "$EVAL_BS_8K" \
+          --seed "$SEED" --vram-fraction "$VRAM_FRAC"
+      fi
     done
   done
 fi

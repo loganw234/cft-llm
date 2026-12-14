@@ -65,4 +65,7 @@ echo "== [4/4] Verify authority, Triton CUDA kernel, and Unsloth =="
 export CFT_FP256_DIR="$REPOS_DIR/cft-fp256"
 export PYTHONPATH="$REPOS_DIR/cft-llm"
 "$WORK_DIR/venv/bin/python" -m cft_llm.env_check --require-ml --require-unsloth
+
+echo "== [5/5] Install isolated vLLM sidecar venv for ~30x faster batched eval =="
+CFT_LLM_WORK_DIR="$WORK_DIR" bash "$REPOS_DIR/cft-llm/scripts/cloud/install_vllm_sidecar.sh"
 echo "== BOOTSTRAP COMPLETE =="
