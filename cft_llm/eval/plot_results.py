@@ -328,8 +328,9 @@ def plot_abstraction_transfer(rows: list[dict[str, Any]], out_path: Path) -> Non
     # Custom label offsets to prevent any collision
     offsets = {
         ("qwen3-1.7b", "base", "base"): (-18, -16),
-        ("qwen3-1.7b", "cftl-only", "sft"): (-88, 9),
-        ("qwen3-1.7b", "cftl-only", "grpo"): (-95, -14),
+        ("qwen3-1.7b", "cftl-only", "sft"): (-26, 12),
+        ("qwen3-1.7b", "cftl-only", "grpo"): (-110, -14),
+        ("qwen3-1.7b", "cftl-only", "grpo-v2"): (-30, -15),
         ("qwen3-1.7b", "cfta-only", "sft"): (8, -4),
         ("qwen3-1.7b", "cfta-only", "grpo"): (8, 8),
         ("qwen3-1.7b", "combined", "sft"): (-78, 17),
