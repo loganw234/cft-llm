@@ -210,9 +210,75 @@ def _mean_std(vals: list[float]) -> dict[str, float]:
     }
 
 
+def _pass_at_k_estimate(n: int, c: int, k: int) -> float:
+    """Unbiased Chen et al. pass@k estimator for a single task with c passes out of n samples."""
+    if k > n or n <= 0:
+        return 0.0
+    if n - c < k:
+        return 1.0
+    return 1.0 - (math.comb(n - c, k) / math.comb(n, k))
+
+
+def _compute_pass_at_k_from_jsonl(summary_paths: list[Path]) -> dict[str, Any] | None:
+    """Compute exact pass@k (k in 1, 3, 5, N) across multi-seed results.jsonl files."""
+    per_task: dict[str, list[bool]] = defaultdict(list)
+    meta: dict[str, dict[str, str]] = {}
+    n_files = 0
+    for sp in summary_paths:
+        rp = sp.parent / "results.jsonl"
+        if not rp.exists():
+            continue
+        n_files += 1
+        for line in rp.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            tid = str(rec["task_id"])
+            per_task[tid].append(bool(rec["passed"]))
+            if tid not in meta:
+                meta[tid] = {
+                    "language": str(rec.get("language", "")),
+                    "family": str(rec.get("family", "")),
+                    "subset": str(rec.get("subset", "")),
+                }
+    if n_files == 0 or not per_task:
+        return None
+    n_min = min(len(v) for v in per_task.values())
+    ks = sorted({k for k in (1, 3, 5, n_min) if 1 <= k <= n_min})
+
+    def _agg_subset(tids: list[str]) -> dict[str, float]:
+        if not tids:
+            return {}
+        return {
+            f"pass@{k}": round(
+                sum(_pass_at_k_estimate(len(per_task[t]), sum(per_task[t]), k) for t in tids) / len(tids),
+                4,
+            )
+            for k in ks
+        }
+
+    all_tids = sorted(per_task)
+    out: dict[str, Any] = {
+        "n_samples_per_task": n_min,
+        "overall": _agg_subset(all_tids),
+        "by_language": {
+            lang: _agg_subset([t for t in all_tids if meta[t]["language"] == lang])
+            for lang in ("cftl", "cfta")
+        },
+        "by_family": {
+            fam: _agg_subset([t for t in all_tids if meta[t]["family"] == fam])
+            for fam in ("spec", "goal", "explore")
+        },
+    }
+    subsets = sorted({meta[t]["subset"] for t in all_tids if meta[t]["subset"]})
+    if subsets:
+        out["by_subset"] = {sub: _agg_subset([t for t in all_tids if meta[t]["subset"] == sub]) for sub in subsets}
+    return out
+
+
 def aggregate_eval_summaries(summary_paths: list[Path]) -> dict[str, Any]:
     """Aggregate multiple eval summary.json files grouped by (phase, model, arm, stage, max_new_tokens, suite)."""
-    groups: dict[tuple[str, str, str, str, int, str], list[dict[str, Any]]] = defaultdict(list)
+    groups: dict[tuple[str, str, str, str, int, str], list[tuple[Path, dict[str, Any]]]] = defaultdict(list)
     for p in sorted(summary_paths):
         s = json.loads(p.read_text(encoding="utf-8"))
         # Infer phase from parent folder name if present (eval_multiseed, eval_16k, train_multiseed).
@@ -229,10 +295,12 @@ def aggregate_eval_summaries(summary_paths: list[Path]) -> dict[str, Any]:
             int(s.get("gen_kwargs", {}).get("max_new_tokens", 8192)),
             str(s.get("suite", "v1")),
         )
-        groups[key].append(s)
+        groups[key].append((p, s))
 
     rows: list[dict[str, Any]] = []
-    for (phase, model_key, arm, stage, max_new, suite), runs in sorted(groups.items()):
+    for (phase, model_key, arm, stage, max_new, suite), pairs in sorted(groups.items()):
+        paths = [p for p, _ in pairs]
+        runs = [s for _, s in pairs]
         overall_pr = [r["scores"]["overall"]["pass_rate"] for r in runs]
         overall_rw = [r["scores"]["overall"]["mean_reward"] for r in runs]
         cftl_pr = [r["scores"]["by_language"]["cftl"]["pass_rate"] for r in runs]
@@ -242,6 +310,7 @@ def aggregate_eval_summaries(summary_paths: list[Path]) -> dict[str, Any]:
         v1_pr = [r["scores"]["by_subset"]["v1"]["pass_rate"] for r in runs if "by_subset" in r["scores"] and "v1" in r["scores"]["by_subset"]]
         v2n_pr = [r["scores"]["by_subset"]["v2_new"]["pass_rate"] for r in runs if "by_subset" in r["scores"] and "v2_new" in r["scores"]["by_subset"]]
         unclosed = [r["scores"]["failure_codes"].get("unclosed-think", 0) for r in runs]
+        pass_at_k = _compute_pass_at_k_from_jsonl(paths) if len(paths) > 1 else None
 
         rows.append(
             {
@@ -263,6 +332,7 @@ def aggregate_eval_summaries(summary_paths: list[Path]) -> dict[str, Any]:
                 "v1_subset_pass_rate": _mean_std(v1_pr) if v1_pr else None,
                 "v2_new_subset_pass_rate": _mean_std(v2n_pr) if v2n_pr else None,
                 "unclosed_think_count": _mean_std([float(u) for u in unclosed]),
+                "pass_at_k": pass_at_k,
             }
         )
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # End-to-end resumable H100 80GB replication & statistical rigor runner on benchmark_v2 (90 tasks).
 #
-# Runs all 3 planned rigor checks (~5.5-6.5h total on 1x H100 80GB, ~$24-$29 at $4.39/hr):
-#   Phase 1 (eval-multiseed):  All bundled local checkpoints x 3 seeds (42,43,44) on benchmark_v2 (90 tasks, 8k cap, bs=30)
+# Runs all 3 planned rigor checks (~6-7h total on 1x H100 80GB, ~$27-$31 at $4.39/hr):
+#   Phase 1 (eval-multiseed):  All bundled local checkpoints x 5 seeds (42..46) on benchmark_v2 (90 tasks, 8k cap, bs=30) -> pass@1..5
 #   Phase 2 (eval-16k):        Top 8 checkpoints x seed 42 on benchmark_v2 (90 tasks, 16,384 cap, bs=15)
 #   Phase 3 (train-multiseed): 3-seed SFT -> GRPO training replication (seeds 101,202,303) of the 4 headline arms + v2 eval
-#   Phase 4 (aggregate):       Produces compact cloud_v2_results.json (mean +/- std for v2_90, nested v1_30, v2_new_60)
+#   Phase 4 (aggregate):       Produces compact cloud_v2_results.json (mean +/- std + exact pass@1/3/5 for v2_90, v1_30, v2_new_60)
 #
 # Usage:
 #   # On local machine (WSL cft-gpu) BEFORE renting H100:
@@ -20,7 +20,7 @@ TAR_PATH=""
 WORK_DIR="${CFT_LLM_WORK_DIR:-/workspace/cft-llm-work}"
 EVAL_BS_8K=30
 EVAL_BS_16K=15
-EVAL_SEEDS="42 43 44"
+EVAL_SEEDS="42 43 44 45 46"
 TRAIN_SEEDS="101 202 303"
 VRAM_FRAC="0.92"
 

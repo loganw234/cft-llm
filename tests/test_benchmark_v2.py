@@ -164,3 +164,53 @@ def test_cloud_helper_aggregate_eval_summaries(tmp_path) -> None:
     assert g["overall_pass_rate"]["std"] > 0
     assert g["v1_subset_pass_rate"]["mean"] == 0.5
     assert g["unclosed_think_count"]["mean"] == 9.0
+
+
+def test_cloud_helper_pass_at_k_exact(tmp_path) -> None:
+    from cft_llm.eval.cloud_helper import aggregate_eval_summaries
+
+    # 5 seeds x 2 tasks: task A passes 5/5 (1.0), task B passes 1/5 (pass@1=0.2, pass@3=0.6, pass@5=1.0).
+    paths = []
+    for seed_idx in range(5):
+        d = tmp_path / "eval_multiseed" / f"run_seed{42 + seed_idx}"
+        d.mkdir(parents=True)
+        b_pass = seed_idx == 2
+        recs = [
+            {"task_id": "t_a", "language": "cftl", "family": "spec", "subset": "v1", "passed": True},
+            {"task_id": "t_b", "language": "cfta", "family": "goal", "subset": "v2_new", "passed": b_pass},
+        ]
+        (d / "results.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n", encoding="utf-8")
+        p = d / "summary.json"
+        pr = 1.0 if b_pass else 0.5
+        p.write_text(
+            json.dumps(
+                {
+                    "model_key": "qwen3-4b",
+                    "arm": "combined",
+                    "stage": "grpo",
+                    "suite": "v2",
+                    "seed": 42 + seed_idx,
+                    "gen_kwargs": {"max_new_tokens": 8192},
+                    "scores": {
+                        "overall": {"n": 2, "passed": 2 if b_pass else 1, "pass_rate": pr, "mean_reward": pr},
+                        "by_language": {
+                            "cftl": {"n": 1, "passed": 1, "pass_rate": 1.0, "mean_reward": 1.0},
+                            "cfta": {"n": 1, "passed": int(b_pass), "pass_rate": float(b_pass), "mean_reward": float(b_pass)},
+                        },
+                        "failure_codes": {},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        paths.append(p)
+
+    agg = aggregate_eval_summaries(paths)
+    pk = agg["groups"][0]["pass_at_k"]
+    assert pk["n_samples_per_task"] == 5
+    # Mean across [1.0, 0.2] = 0.6, [1.0, 0.6] = 0.8, [1.0, 1.0] = 1.0
+    assert pk["overall"]["pass@1"] == 0.6
+    assert pk["overall"]["pass@3"] == 0.8
+    assert pk["overall"]["pass@5"] == 1.0
+    assert pk["by_language"]["cfta"]["pass@5"] == 1.0
+    assert pk["by_subset"]["v2_new"]["pass@3"] == 0.6
