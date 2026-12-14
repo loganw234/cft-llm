@@ -117,3 +117,50 @@ def test_summarize_emits_by_subset_for_v2() -> None:
     assert out["by_subset"]["v1"]["passed"] == 1
     assert out["by_subset"]["v2_new"]["passed"] == 0
     assert out["by_subset"]["v2_new"]["mean_reward"] == 0.4
+
+
+def test_cloud_helper_aggregate_eval_summaries(tmp_path) -> None:
+    from cft_llm.eval.cloud_helper import aggregate_eval_summaries
+
+    paths = []
+    for seed, pr, rw, unclosed in ((42, 0.50, 0.55, 10), (43, 0.56, 0.60, 8), (44, 0.52, 0.58, 9)):
+        d = tmp_path / "eval_multiseed" / f"run_seed{seed}"
+        d.mkdir(parents=True)
+        p = d / "summary.json"
+        p.write_text(
+            json.dumps(
+                {
+                    "model_key": "qwen3-4b",
+                    "arm": "combined",
+                    "stage": "grpo",
+                    "suite": "v2",
+                    "seed": seed,
+                    "gen_kwargs": {"max_new_tokens": 8192},
+                    "scores": {
+                        "overall": {"n": 90, "passed": int(pr * 90), "pass_rate": pr, "mean_reward": rw},
+                        "by_language": {
+                            "cftl": {"n": 45, "passed": 30, "pass_rate": 0.6667, "mean_reward": 0.70},
+                            "cfta": {"n": 45, "passed": 15, "pass_rate": 0.3333, "mean_reward": 0.40},
+                        },
+                        "by_subset": {
+                            "v1": {"n": 30, "passed": 15, "pass_rate": 0.50, "mean_reward": 0.55},
+                            "v2_new": {"n": 60, "passed": 32, "pass_rate": 0.5333, "mean_reward": 0.58},
+                        },
+                        "failure_codes": {"unclosed-think": unclosed},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        paths.append(p)
+
+    agg = aggregate_eval_summaries(paths)
+    assert agg["n_groups"] == 1
+    g = agg["groups"][0]
+    assert g["phase"] == "eval_multiseed"
+    assert g["n_seeds"] == 3
+    assert g["n_tasks_per_seed"] == 90
+    assert abs(g["overall_pass_rate"]["mean"] - 0.5267) < 1e-3
+    assert g["overall_pass_rate"]["std"] > 0
+    assert g["v1_subset_pass_rate"]["mean"] == 0.5
+    assert g["unclosed_think_count"]["mean"] == 9.0
