@@ -100,8 +100,20 @@ def _call_chat_api(
         headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    last_exc: Exception | None = None
+    data = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            break
+        except Exception as exc:
+            last_exc = exc
+            if attempt < 2:
+                time.sleep(2.0 * (attempt + 1))
+    if data is None:
+        assert last_exc is not None
+        raise last_exc
     msg = data["choices"][0]["message"]
     content = msg.get("content") or ""
     reasoning = msg.get("reasoning_content") or ""
@@ -221,6 +233,29 @@ def main(argv: list[str] | None = None) -> int:
     results_path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
 
     scores = _summarize(records)
+    comp_toks = [int((r.get("usage") or {}).get("completion_tokens") or 0) for r in records]
+    n_over_8k = sum(1 for c in comp_toks if c > 8192)
+    token_stats = {
+        "avg_completion_tokens": round(sum(comp_toks) / max(len(comp_toks), 1), 1),
+        "max_completion_tokens": max(comp_toks) if comp_toks else 0,
+        "n_over_8192": n_over_8k,
+    }
+    scores_capped_8192 = None
+    if args.max_new_tokens > 8192:
+        capped_records = []
+        for r in records:
+            ctok = int((r.get("usage") or {}).get("completion_tokens") or 0)
+            if ctok > 8192:
+                cr = dict(r)
+                cr["passed"] = False
+                cr["reward"] = 0.0
+                cr["failure_code"] = "unclosed-think"
+                cr["failure_detail"] = f"exceeded 8192-token cutoff ({ctok} tokens)"
+                capped_records.append(cr)
+            else:
+                capped_records.append(r)
+        scores_capped_8192 = _summarize(capped_records)
+
     wall_s = round(time.time() - t_all, 2)
     summary = {
         "timestamp": ts,
@@ -234,12 +269,20 @@ def main(argv: list[str] | None = None) -> int:
         "stage": "base",
         "wall_seconds": wall_s,
         "gen_kwargs": {"max_new_tokens": args.max_new_tokens, "temperature": args.temperature},
+        "token_stats": token_stats,
         "scores": scores,
     }
+    if scores_capped_8192 is not None:
+        summary["scores_capped_8192"] = scores_capped_8192
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     ov = scores["overall"]
-    print(f"\n== SUMMARY ({args.model}) ==")
-    print(f"   overall:     {ov['passed']}/{ov['n']} ({ov['pass_rate']*100:.1f}%) mean_reward={ov['mean_reward']:.3f}")
+    print(f"\n== SUMMARY ({args.model}, suite={args.suite}, max_tok={args.max_new_tokens}) ==")
+    print(f"   native:      {ov['passed']}/{ov['n']} ({ov['pass_rate']*100:.1f}%) mean_reward={ov['mean_reward']:.3f} | tok avg={token_stats['avg_completion_tokens']} max={token_stats['max_completion_tokens']} (>8k: {n_over_8k})")
+    if scores_capped_8192 is not None:
+        cov = scores_capped_8192["overall"]
+        print(f"   strict<=8k:  {cov['passed']}/{cov['n']} ({cov['pass_rate']*100:.1f}%) mean_reward={cov['mean_reward']:.3f}")
+    if "by_subset" in scores:
+        print(f"   by_subset:   {scores['by_subset']}")
     print(f"   by_language: {scores['by_language']}")
     print(f"   by_family:   {scores['by_family']}")
     print(f"   failures:    {scores['failure_codes']}")

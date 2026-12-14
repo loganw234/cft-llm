@@ -14,7 +14,7 @@ export PYTHONPATH="$REPO_DIR${PYTHONPATH:+:$PYTHONPATH}"
 cd "$WORK_DIR"
 
 SUITE="${1:-v1}"
+REASONER_MAX_TOK="${2:-8192}"
 
-for MODEL in deepseek-chat deepseek-reasoner; do
-  "$PYTHON" -m cft_llm.eval.eval_api --suite "$SUITE" --model "$MODEL" --max-new-tokens 8192 --workers 6
-done
+"$PYTHON" -m cft_llm.eval.eval_api --suite "$SUITE" --model deepseek-chat --max-new-tokens 8192 --workers 8 --timeout 300
+"$PYTHON" -m cft_llm.eval.eval_api --suite "$SUITE" --model deepseek-reasoner --max-new-tokens "$REASONER_MAX_TOK" --workers 8 --timeout 600
