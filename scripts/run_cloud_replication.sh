@@ -20,6 +20,8 @@ TAR_PATH=""
 WORK_DIR="${CFT_LLM_WORK_DIR:-/workspace/cft-llm-work}"
 EVAL_BS_8K=30
 EVAL_BS_16K=15
+GRPO_BS=4
+GRPO_GA=4
 EVAL_SEEDS="42 43 44 45 46"
 TRAIN_SEEDS="101 202 303"
 VRAM_FRAC="0.92"
@@ -31,6 +33,8 @@ while [ $# -gt 0 ]; do
     --work-dir)    WORK_DIR="$2"; shift 2;;
     --bs-8k)       EVAL_BS_8K="$2"; shift 2;;
     --bs-16k)      EVAL_BS_16K="$2"; shift 2;;
+    --grpo-bs)     GRPO_BS="$2"; shift 2;;
+    --grpo-ga)     GRPO_GA="$2"; shift 2;;
     --eval-seeds)  EVAL_SEEDS="$2"; shift 2;;
     --train-seeds) TRAIN_SEEDS="$2"; shift 2;;
     *)             echo "Unknown option: $1" >&2; exit 2;;
@@ -230,7 +234,7 @@ if [ "$PHASE" = "all" ] || [ "$PHASE" = "train-multiseed" ]; then
             --model "$MKEY" --arm "$ARM" --adapter "$SFT_DIR/adapter" \
             --merge-sft-for-kl --dataset "$DATASET_DIR/$ARM/grpo.jsonl" \
             --max-ref-assistant-chars 26000 --stratified-per-family 45 \
-            --concise-bonus 0.10 --beta 0.04 --batch-size 4 --grad-accum 4 \
+            --concise-bonus 0.10 --beta 0.04 --batch-size "$GRPO_BS" --grad-accum "$GRPO_GA" \
             --lr 3e-6 --max-steps 35 --stage-label grpo-v2 \
             --seed "$SEED" --vram-fraction "$VRAM_FRAC" \
             --out-dir "$GRPO_DIR" > "$GRPO_DIR/train.log" 2>&1
@@ -244,7 +248,7 @@ if [ "$PHASE" = "all" ] || [ "$PHASE" = "train-multiseed" ]; then
           "$PYTHON" -m cft_llm.train.grpo \
             --model "$MKEY" --arm "$ARM" --adapter "$SFT_DIR/adapter" \
             --dataset "$DATASET_DIR/$ARM/grpo.jsonl" \
-            --max-ref-assistant-chars 14000 --beta 0.0 --batch-size 4 --grad-accum 4 \
+            --max-ref-assistant-chars 14000 --beta 0.0 --batch-size "$GRPO_BS" --grad-accum "$GRPO_GA" \
             --lr 3e-6 --max-steps 35 --stage-label grpo \
             --seed "$SEED" --vram-fraction "$VRAM_FRAC" \
             --out-dir "$GRPO_DIR" > "$GRPO_DIR/train.log" 2>&1

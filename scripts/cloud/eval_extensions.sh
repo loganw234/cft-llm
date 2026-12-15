@@ -52,21 +52,22 @@ echo "== [EXT 2a] All 20 checkpoints x seed 42 @ 16,384 cap (skips Phase 2 done)
   --max-seq-length 18432 --max-new-tokens 16384 \
   --gpu-memory-utilization 0.92
 
-TOP6_16K=(
+TOP7_16K=(
   "qwen3-4b__base__base"
   "qwen3-4b__combined__sft"
+  "qwen3-4b__combined__star"
   "qwen3-4b__combined__grpo"
   "qwen3-4b__combined__grpo-v2"
   "qwen3-4b__cftl-only__grpo"
   "qwen3-1.7b__combined__grpo-v2"
 )
-echo "== [EXT 2b] Top 6 headline checkpoints x seeds=[$SEEDS_16K_TOP] @ 16,384 cap =="
+echo "== [EXT 2b] Top 7 headline checkpoints x seeds=[$SEEDS_16K_TOP] @ 16,384 cap =="
 # shellcheck disable=SC2086
 "$VLLM_PY" -m cft_llm.eval.runner_vllm \
   --suite v2 \
   --batch-manifest "$BUNDLE_DIR/checkpoints.json" \
   --bundle-dir "$BUNDLE_DIR" \
-  --only-ids "${TOP6_16K[@]}" \
+  --only-ids "${TOP7_16K[@]}" \
   --out-root "$CLOUD_RUNS/eval_16k" \
   --out-suffix "__tok16384" \
   --seeds $SEEDS_16K_TOP \
