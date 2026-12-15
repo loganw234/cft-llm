@@ -101,17 +101,31 @@ To anchor our 1.7B and 4B specialization results, we evaluated 7 external/fronti
 | **`gemini-4-neon-high`** (`inherit`) | **13/30 (43.3%)** (`0.433`) | **30/30 (100.0%)** (`1.000`) | 15/15 / 15/15 | 16/16 / 8/8 / 6/6 | `17/30 >8k` (avg `12.9k`, max `31.7k`) |
 | **`gemini-4-hydrogen-tiered-xhigh`** (`pro`) | **7/30 (23.3%)** (`0.233`) | **29/30 (96.7%)** (`0.967`) | 14/15 / 15/15 | 16/16 / 7/8 / 6/6 | `23/30 >8k` (avg `32.2k`, max `90.3k`); 1 `irrational-constant` |
 
-#### Expanded `benchmark_v2` (90 Tasks = 30 Nested `v1` + 60 New `v2_new`, Multi-Seed Cloud Rigor Pass)
+#### Expanded `benchmark_v2` (90 Tasks = 30 Nested `v1` + 60 New `v2_new`, Multi-Seed H200 Cloud Rigor Pass)
 
-To crush single-seed variance (`±9.1 pp → ±2.0–4.8 pp`), we froze a 90-task 3× expansion (`benchmark_v2`, 0% leakage audited against all `4,689` training traces) and ran a full multi-seed H200 NVL vLLM evaluation pass ([docs/cloud_v2_results.json](docs/cloud_v2_results.json)):
-- **All 20 local checkpoints × 5 seeds (`450` trials/model = `9,000` completions)** at `8,192` cap → tight `pass@1 ± SD` and exact unbiased `pass@3` / `pass@5`
-- **Full `16,384`-token thinking-cap sweep** across all 20 checkpoints (`seed 42`) + 3-seed replication on the top 7 headline checkpoints
+To crush single-seed variance (`±9.1 pp → ±2.0–4.8 pp`), we froze a 90-task 3× expansion (`benchmark_v2`, 0% leakage audited against all `4,689` training traces) and ran a full **182-eval (`16,380` verified completions) + 24-run Phase 3 training replication** pass on an NVIDIA H200 NVL ([docs/cloud_v2_results.json](docs/cloud_v2_results.json)):
+- **Phase 1 — All 20 local checkpoints × 5 seeds (`450` trials/model = `9,000` completions)** at `8,192` cap → tight `pass@1 ± SD` and exact unbiased `pass@3` / `pass@5`
+- **Phase 2 + Extension — Full `16,384`-token thinking-cap sweep** across all 20 checkpoints (`seed 42`) + 3-seed replication on the top 7 headline checkpoints (`4B combined GRPO-v2` hits **`47.0 ± 4.6%`**, **`pass@3 = 72.2%`**, **`explore pass@3 = 94.4%`**!)
 - **5-point same-family `Qwen3` zero-shot scaling ladder** (`1.7B → 4B → 8B → 14B → 32B`, 5 seeds @ 8k + 1 @ 16k)
 - **Unquantized `Qwen/Qwen4-35B-A3B` BF16** (5 seeds @ 8k + 1 @ 16k) directly beside local 4-bit `UD-Q4_K_XL` and all 7 frontier/external baselines ([docs/frontier_v2_results.json](docs/frontier_v2_results.json))
+- **Phase 3 — 4-arm × 3-seed independent end-to-end training replication** (`seeds 101, 202, 303`, `24` fresh `SFT → GRPO` training + eval runs from scratch)
 
 ![Multi-Seed benchmark_v2 Scoreboard & 16k Thinking-Cap Lift](docs/assets/multiseed_v2_scoreboard.png)
 
 ![Same-Family Qwen3 Scaling Curve, 4-Bit Quantization Loss & Frontier Ladder](docs/assets/scaling_and_quantization.png)
+
+##### Phase 3: 3-Seed Independent Training Replication (`SFT → GRPO`, `seeds 101, 202, 303`, `8k` Cap)
+
+![Phase 3 3-Seed Independent Training Replication](docs/assets/train_multiseed_replication.png)
+
+| Arm (`3` Independent Training Seeds) | SFT Pass Rate (`± SD`) | GRPO Pass Rate (`± SD`) | SFT Mean Reward | GRPO Mean Reward | Seeds Improved (Reward) | Unclosed-Think (`SFT → GRPO`) |
+|---|---:|---:|---:|---:|---:|---:|
+| **`4B combined` (`SFT → GRPO v2`)** | `45.6 ± 4.0%` | **`47.4 ± 4.6%`** (`+1.9 pp`) | `0.553 ± 0.032` | **`0.602 ± 0.034`** (`+0.048`) | **3/3** | `25.0 → 19.3` (`-5.7`) |
+| **`4B cftl-only` (`SFT → GRPO v1`)** | `37.4 ± 4.2%` | **`38.1 ± 2.3%`** (`+0.7 pp`) | `0.401 ± 0.029` | **`0.432 ± 0.008`** (`+0.031`) | **3/3** | `35.3 → 33.7` (`-1.7`) |
+| **`1.7B combined` (`SFT → GRPO v2`)** | `31.5 ± 1.3%` | `30.7 ± 3.9%` (`-0.7 pp`) | `0.428 ± 0.016` | `0.426 ± 0.043` (`-0.002`) | `2/3` | `27.7 → 27.3` (`-0.3`) |
+| **`1.7B cfta-only` (`SFT → GRPO v1`)** | `13.3 ± 1.1%` | `10.7 ± 1.3%` (`-2.6 pp`) | `0.222 ± 0.025` | `0.206 ± 0.023` (`-0.016`) | `1/3` | `43.3 → 42.7` (`-0.7`) |
+
+> **Sharp capacity threshold for verifiable RL:** SFT is low-variance across both scales, while on-policy GRPO crosses a sharp stability boundary between `1.7B` and `4B` — achieving **6/6 monotonic reward gains at `4B`** (with `4B combined GRPO-v2` reaching `0.602 ± 0.034`, beating zero-shot `Qwen3-14B`'s `0.570`, and `4B cftl-only GRPO-v1` cutting reward SD 3.6×) vs. high seed variance at `1.7B` (`3/6` reward gains).
 
 | External / Frontier Model | Uncapped Native | Strict `<= 8,192` Cutoff | `v1` (30) / `v2_new` (60) Native | `.cftl` / `.cfta` (45 / 45) | Avg / Max Tok (`>8k`) |
 |---|---:|---:|---:|---:|---:|
@@ -125,9 +139,9 @@ To crush single-seed variance (`±9.1 pp → ±2.0–4.8 pp`), we froze a 90-tas
 | **`Qwen3-14B` (BF16, H200)** | **49/90 (54.4%)** (`0.620`, `16k`) | **52.0 ± 3.7%** (`p@5=72.2%`, 5s) | — | 32/45 / 17/45 (`16k`) | Dense Qwen3 scaling anchor |
 | **`DeepSeek-Chat`** (`8k` cap) | **48/90 (53.3%)** (`0.631`) | **48/90 (53.3%)** (`0.631`) | 20/30 / 28/60 | 27/45 / 21/45 | 340 / 8,192 (`0`) |
 | **`Gemini 3.5 Flash-Lite`** | **44/90 (48.9%)** (`0.596`) | **44/90 (48.9%)** (`0.596`) | 16/30 / 28/60 | 32/45 / 12/45 | 447 / 3,319 (`0`) |
-| *`Qwen3-4B / combined` (STaR / GRPO-v2, ours)* | ***47.0 ± 4.6%** (`p@3=72.2%`, `16k` 3s)* | ***47.1 ± 4.8%** STaR / **`73.3% p@5`** GRPO-v2* | *beats `Qwen3-8B` (+8.6 pp)* | *matches `14B` on rew & `p@5`* | *~3.0–3.5× effective param scaling* |
+| *`Qwen3-4B / combined` (STaR / GRPO-v2, ours)* | ***47.0 ± 4.6%** (`p@3=72.2%`, `16k` 3s)* | ***47.4 ± 4.6%** (3-seed GRPO-v2, `0.602` rew)* | *beats `Qwen3-8B` (+8.9 pp)* | *beats `14B` on rew & `p@5` (`73.3%`)* | *~3.0–3.5× effective param scaling* |
 
-All 6 charts are generated strictly from [docs/results.json](docs/results.json), [docs/frontier_results.json](docs/frontier_results.json), [docs/cloud_v2_results.json](docs/cloud_v2_results.json), and [docs/frontier_v2_results.json](docs/frontier_v2_results.json) (synced from verifier `summary.json` outputs):
+All 7 charts are generated strictly from [docs/results.json](docs/results.json), [docs/frontier_results.json](docs/frontier_results.json), [docs/cloud_v2_results.json](docs/cloud_v2_results.json), and [docs/frontier_v2_results.json](docs/frontier_v2_results.json) (synced from verifier `summary.json` outputs):
 
 ```bash
 bash scripts/make_plots.sh          # regenerate PNGs from committed docs/results.json
@@ -180,7 +194,8 @@ python -m cft_llm.data.build_datasets \
 ## Records
 
 - [AGENTS.md](AGENTS.md) — front door, local machine layout, and environment bite-list.
-- [docs/LEDGER.md](docs/LEDGER.md) — append-only, dated record of environment checks, verifier runs, dataset builds, and training/eval results.
+- [docs/LEDGER.md](docs/LEDGER.md) — append-only, dated record of environment checks, verifier runs, dataset builds, local & cloud training/eval results, and logged incidents.
+- [docs/ROADMAP.md](docs/ROADMAP.md) — 3-chapter CFT research program (`cft-llm` v1 → `cft-lmbench` Semantic Shift benchmark → `cft-scratch` domain-native SLM).
 - [data/README.md](data/README.md) — packaged verified corpus documentation and reproduction guide.
 
 ## License

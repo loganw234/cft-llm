@@ -380,3 +380,57 @@ Evaluated all 7 external/frontier models end-to-end across all `90` frozen tasks
   - By family: `spec` `9/16 (0.669)`, `goal` `1/8` (`cftl_goal_rounding_div PASS`), **`explore` `3/6 (50.0%, mean_rew=0.575)` — #1 `explore` REWARD AMONG ALL POST-SFT RL MODELS** (`cftl_explore_transcendental_flow`, `cftl_explore_cyclic_lattice`, `cfta_explore_scratch_filter` + `0.45` partial on `nonlinear_map`).
   - Failures (17): `{'unclosed-think': 12, 'oracle-mismatch': 3, 'asm-error': 1, 'collapsed-trivial': 1}` (`0` `.cftl` syntax errors, only `1` `asm-error`!).
   - **Final 20/20 Local Matrix Takeaway (KL Anchor vs Model Scale):** At `1.7B`, SFT-KL GRPO v2 (`beta=0.04`) was essential to prevent `beta=0.0` drift (`combined`: `0.439 > 0.368`; `cftl-only`: `0.351 > 0.267`). At `4B`, larger parameter capacity rode unanchored `beta=0.0` cleanly without drifting — allowing `4B combined` GRPO v1 to lift `.cfta` (`2/15 → 5/15`) and remain **#1 overall (`15/30, 0.554`)**, while `beta=0.04` + exact `.cftl goal` rewards in GRPO v2 lifted dual-language `.cftl` (`11/15, 0.763`) and `explore` (`0.575`) while holding `.cfta` tighter to SFT. Upcoming H100 `benchmark_v2` (90-task, 3-seed + 16k cap) replication will measure both checkpoints at `±3.0 pp` SE and double thinking budget!
+
+
+## 2026-12-15 — RunPod H200 NVL Cloud Rigor Pass Complete (182 Verified `benchmark_v2` Evals = 16,380 Completions + 24 Phase 3 Training Runs)
+
+Executed the full multi-seed evaluation, context-cap extension, same-family scaling ladder, unquantized BF16 MoE comparison, and 4-arm × 3-seed independent training replication on a single Secure Cloud **NVIDIA H200 NVL (143 GB HBM3e)** (`$3.79/hr` GPU + `$0.025/hr` 140 GB volume = `$3.815/hr`, ~20.7 hr total wall time, **`~$74.01` total spend**, pod cleanly terminated at `$0/hr`). All **182/182** `summary.json` + `results.jsonl` files (`90/90` rows each = `16,380` verified completions) and **24/24** Phase 3 LoRA `adapter/` directories (`2.8 GB` archive) were downloaded to WSL `/root/cft-llm-work/cloud_downloads/`, mechanically verified, and aggregated into `docs/cloud_v2_results.json` (`56` groups across `182` eval summaries).
+
+### Measured H200 NVL Throughput & Cost Reference
+- **vLLM `benchmark_v2` evaluation (`runner_vllm.py`, `batch_size=90`):** 5 seeds (`450` completions @ `8,192` cap) took **`4–8 min`** (`4,500–6,972 tok/s`, **~150× faster** than local RTX 4070 `~35–50 tok/s`, **`$0.25–$0.50`** per 5-seed checkpoint).
+- **Unsloth SFT (`1,800` traces, 2 epochs):** `4B` **`~9–12 min`** (`~5×` faster than RTX 5060 Ti, `$0.60–$0.77`/run); `1.7B` **`~5.5 min`** (`$0.35`/run).
+- **Unsloth + TRL GRPO (`bs=4, ga=4`, `35` steps, `G=4`):** `4B` **`~44–64 min`** (`~4.4×` faster than RTX 5060 Ti); `1.7B` **`~40–45 min`**.
+
+### Phase 1: 5-Seed Multi-Seed Evaluation of All 20 Local Checkpoints (`8,192` Cap, `9,000` Completions)
+- **`Qwen3-4B` (every trained arm beats `4B base` `33.8 ± 4.2%`, `pass@5=57.8%`, `rew=0.381`):**
+  - `#1 pass@1`: **`4B combined STaR`** = **`47.1 ± 4.8%`** (`pass@3=64.0%`, `pass@5=70.0%`, **`rew=0.578 ± 0.038`**, `.cftl 70.2%`, `.cfta 24.0%`, `unc=21.4`) — beats zero-shot `Qwen3-14B` on reward (`0.578 > 0.570`)!
+  - `#2 pass@1`: **`4B combined GRPO v1` (`β=0.0`)** = **`45.3 ± 3.5%`** (`pass@3=60.6%`, `pass@5=65.6%`, `rew=0.537 ± 0.032`) — classic unanchored RL mode-sharpening (`+1.3 pp pass@1` vs SFT, `-5.5 pp pass@5` vs SFT).
+  - `#3 pass@1`: **`4B combined SFT`** = **`44.0 ± 3.0%`** (`pass@3=62.4%`, `pass@5=71.1%`, `rew=0.540 ± 0.031`).
+  - **`#1 pass@5`**: **`4B combined GRPO v2` (`β=0.04` SFT-KL)** = `42.4 ± 3.5%`, **`pass@3=64.1%`, `pass@5=73.3%`** (`rew=0.528 ± 0.032`) — SFT-KL anchor preserves exploration diversity (`+7.7 pp pass@5` over unanchored GRPO v1, beating zero-shot `Qwen3-14B`'s `72.2%`!).
+  - **`#1 .cfta`**: **`4B cfta-only GRPO v1`** = `38.7 ± 3.2%` (`pass@5=62.2%`, `rew=0.475`, **`.cfta=33.3%`**, retaining `.cftl=44.0%` — asymmetric upward retention!).
+  - **`#1 .cftl` (8k)**: `4B cftl-only SFT` = `38.2 ± 2.0%` (`rew=0.412`, `.cftl=72.9%`, `.cfta=3.6%` forgetting); `4B cftl-only GRPO v1` = `35.1 ± 2.6%` (`rew=0.386`, `.cftl=68.4%`, `.cfta=1.8%`).
+- **`Qwen3-1.7B` (specialized arms nearly double `1.7B base` `16.9 ± 1.8%`, `pass@5=25.6%`, `rew=0.203` and approach `4B base` `33.8%`):**
+  - `1.7B cftl-only GRPO v1`: **`32.0 ± 2.8%`** (`pass@5=44.4%`, `rew=0.342`, `.cftl=64.0%`, `.cfta=0.0%`).
+  - `1.7B combined GRPO v1`: **`31.8 ± 2.7%`** (`pass@5=48.9%`, **`rew=0.429`**); `1.7B combined SFT`: `30.7 ± 2.8%` (`pass@5=50.0%`, `rew=0.418`); `1.7B combined GRPO v2`: `29.6 ± 3.0%` (`rew=0.418`); `1.7B combined STaR`: `29.6 ± 2.3%` (`rew=0.399`).
+  - `1.7B cfta-only`: SFT `12.4 ± 2.4%` (`0.220`) → GRPO v1 `14.2 ± 1.5%` (`0.238`) / GRPO v2 `15.1 ± 2.6%` (`0.244`) — RL lifts `.cfta` (`8.0% → 10.7%`) but single-language `.cfta` SFT at 1.7B remains capacity-limited below `1.7B base`.
+
+### Phase 2 + Extension: Expanded `16,384`-Cap Sweep (`38` Runs: All 20 Ckpts + Top 7 × 3 Seeds + Scaling + Qwen4)
+- **`4B combined GRPO v2` @ 16k (3 seeds):** **`47.0 ± 4.6%`** (`+4.6 pp` over 8k, **`pass@3=72.2%`**, **`explore pass@3=94.4%`**, `rew=0.574 ± 0.028`, `.cfta=29.6%`, peak `seed=42` hit **`47/90 = 52.2%`, `.cfta=35.6%`**!).
+- **`4B combined SFT` @ 16k (3 seeds):** `45.6 ± 2.2%` (`pass@3=65.6%`, `rew=0.573`); **`4B combined GRPO v1` @ 16k (3 seeds):** `44.4 ± 1.9%` (`pass@3=64.4%`, `rew=0.539`); **`4B combined STaR` @ 16k (3 seeds):** `43.7 ± 5.6%` (`pass@3=63.3%`, `rew=0.559`).
+- **`4B base` @ 16k (3 seeds):** `33.0 ± 1.3%` (`pass@3=45.6%`, `rew=0.398`, `unclosed=3.3` vs `17.4` at 8k) — **zero pass-rate lift from 2× thinking budget**, proving zero-shot base models are capability-limited rather than token-budget-limited.
+- **`1.7B combined GRPO v1` @ 16k (`seed=42`):** **`33.3%`** (`rew=0.430`) — edges out `4B base` @ 16k (`33.0%`, `0.398`).
+- **`4B cftl-only SFT` @ 16k (`seed=42`):** **`.cftl = 77.8%`** — matches zero-shot `Qwen3-32B` (`.cftl = 77.8%`) at **8× fewer parameters**.
+
+### Extension 1 & Step B: 5-Point `Qwen3` Zero-Shot Scaling Ladder + `Qwen4-35B-A3B` BF16 vs 4-Bit Quantization
+- **Same-family `Qwen3` zero-shot ladder (`8k` × 5 seeds | `16k` `seed=42`):**
+  - `Qwen3-1.7B`: `16.9 ± 1.8%` (`p@5=25.6%`, `rew=0.203`) | `16k`: `16.7%` (`0.232`)
+  - `Qwen3-4B`: `33.8 ± 4.2%` (`p@5=57.8%`, `rew=0.381`) | `16k` (3s): `33.0%` (`0.398`)
+  - `Qwen3-8B`: `38.5 ± 3.0%` (`p@5=55.6%`, `rew=0.409`) | `16k`: `36.7%` (`0.428`)
+  - `Qwen3-14B`: `52.0 ± 3.7%` (`p@5=72.2%`, `rew=0.570`) | `16k`: `54.4%` (`0.620`)
+  - `Qwen3-32B`: `61.6 ± 1.0%` (`p@5=81.1%`, `rew=0.657`) | `16k`: `63.3%` (`0.688`)
+  - **Effective parameter multiplier (`~2.4–3.5×`):** Specialized `1.7B` matches zero-shot `4B` (`~2.4×`); specialized `4B` beats zero-shot `8B` by `+8.6–8.9 pp` `pass@1` and `+17.7 pp` `pass@5`, and beats zero-shot `14B` on reward (`0.578` STaR / `0.602` 3-seed GRPO-v2 vs `0.570`) and `pass@5` (`73.3%` vs `72.2%`, `~3.5×`).
+- **`Qwen/Qwen4-35B-A3B` BF16 (vLLM nightly `0.35.0rc1.dev997`, `--trust-remote-code --language-model-only`, 20B Engram table auto-offloaded to host RAM, `67.8 GiB` VRAM, 24 min total):**
+  - `8k` (5 seeds): **`60.9 ± 3.3%`** (`p@3=77.9%`, **`p@5=83.3%`**, `rew=0.639 ± 0.031`, `.cftl 62.2%`, `.cfta 59.6%`) — **`+9.8 pp`** over local 4-bit `UD-Q4_K_XL` (`51.1%`, `0.531`)!
+  - `16k` (`seed=42`): **`66/90 (73.3%)`** (`rew=0.765`, `.cftl 73.3%`, `.cfta 73.3%`, `0` unclosed) — **`+11.1 pp`** over local 4-bit `UD-Q4_K_XL` (`62.2%`, `0.642`) and **`+10.0 pp`** above dense `Qwen3-32B` (`63.3%`) with ~10× fewer active parameters!
+
+### Phase 3: Complete 4-Arm × 3-Seed Independent Training Replication (`seeds 101, 202, 303`, `24` Runs, `8k` Cap)
+- **`4B combined` (`SFT → GRPO v2`):** `45.6 ± 4.0% (rew 0.553 ± 0.032, unc 25.0)` → **`47.4 ± 4.6% (rew 0.602 ± 0.034, unc 19.3)`** (**3/3 seeds improved reward**, `+0.048` avg, `-5.7` unclosed-think; beats zero-shot `Qwen3-14B` `0.570`!).
+- **`4B cftl-only` (`SFT → GRPO v1`):** `37.4 ± 4.2% (rew 0.401 ± 0.029, unc 35.3)` → **`38.1 ± 2.3% (rew 0.432 ± 0.008, unc 33.7)`** (**3/3 seeds improved reward**, `+0.031` avg, cut reward SD **3.6×**!).
+- **`1.7B combined` (`SFT → GRPO v2`):** `31.5 ± 1.3% (rew 0.428 ± 0.016, unc 27.7)` → `30.7 ± 3.9% (rew 0.426 ± 0.043, unc 27.3)` (`2/3` seeds improved; `seed=101` hit `34.4% / 0.475` beating `4B base`, but RL variance tripled vs SFT).
+- **`1.7B cfta-only` (`SFT → GRPO v1`):** `13.3 ± 1.1% (rew 0.222 ± 0.025, unc 43.3)` → `10.7 ± 1.3% (rew 0.206 ± 0.023, unc 42.7)` (`1/3` seeds improved reward; capacity-limited below `1.7B base` `16.9%`).
+- **Synthesis:** Verifiable RL exhibits a sharp capacity threshold between `1.7B` and `4B` (**6/6 monotonic reward improvements at `4B`** vs `3/6` high-variance at `1.7B`), whereas SFT stays tight and reproducible across both scales.
+
+### Operational Incidents Logged & Resolved (HonestFramework Record)
+1. **Unsloth GRPO `--grpo-bs 16 --grpo-ga 1` ran 2.6× *slower* than `--grpo-bs 4 --grpo-ga 4` (`281–316 s/step` vs `109 s/step`) on H200:** Without FlashAttention-2 installed in the Unsloth venv, left-padded `bs=16` SDPA forced all 16 rollouts to decode to the longest 4,096-token tail and bypassed Unsloth's compiled block path. Caught at step 2/35 (~10 min lost), immediately reverted to `--grpo-bs 4 --grpo-ga 4`.
+2. **`[Errno 122] Disk quota exceeded` on `/workspace` (`122 GB / 140 GB` pod volume) during `1.7B combined seed=202` GRPO-v2:** Caused by accumulated Phase 1/2 merged checkpoints, `venv_vllm_qwen4`, `uv-cache`, and intermediate trainer checkpoints. Resolved cleanly by pruning finished Phase 1/2 staging artifacts and intermediate trainer `checkpoints/` while preserving 100% of `summary.json`, `results.jsonl`, and final LoRA `adapter/` weights (`122 GB → 47 GB`), then resuming cleanly to `182/182` + `24/24` completion.
+3. **`Qwen/Qwen4-35B-A3B` unsupported in stable `vllm 0.35.0` & 113.7 GB BF16 footprint:** Resolved via isolated `venv_vllm_qwen4` (`vllm 0.35.0rc1.dev997` nightly + `tiktoken`) and staging weights in `/dev/shm` (`131 GiB` RAM disk) via `scripts/cloud/eval_qwen4_bf16.sh`.

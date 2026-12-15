@@ -1,11 +1,13 @@
 """Generate publication-quality multi-seed benchmark_v2 (90-task) charts.
 
 Reads `docs/cloud_v2_results.json` (and `docs/frontier_v2_results.json`) and renders:
-  1. multiseed_v2_scoreboard.png  — 5-seed pass@1 (+/- std) vs pass@5 dumbbell chart
-                                    across all 20 checkpoints + 8k -> 16k lift panel.
-  2. scaling_and_quantization.png — Same-family Qwen3 log-parameter scaling curve
-                                    (1.7B -> 4B -> 8B -> 14B -> 32B) with specialized
-                                    SLM overlays + BF16 vs 4-bit & frontier v2 ladder.
+  1. multiseed_v2_scoreboard.png    — 5-seed pass@1 (+/- std) vs pass@5 dumbbell chart
+                                      across all 20 checkpoints + 8k -> 16k lift panel.
+  2. scaling_and_quantization.png   — Same-family Qwen3 log-parameter scaling curve
+                                      (1.7B -> 4B -> 8B -> 14B -> 32B) with specialized
+                                      SLM overlays + BF16 vs 4-bit & frontier v2 ladder.
+  3. train_multiseed_replication.png — 3-seed independent training replication (SFT -> GRPO)
+                                       across all 4 headline arms (Pass Rate & Verifier Reward).
 """
 
 from __future__ import annotations
@@ -517,6 +519,112 @@ def plot_scaling_and_quantization(
     plt.close(fig)
 
 
+def plot_train_multiseed_replication(
+    cloud_groups: list[dict[str, Any]],
+    out_path: Path,
+) -> None:
+    """Two-panel paired SFT -> GRPO 3-seed replication chart (Pass Rate & Mean Reward)."""
+    idx = _index_groups(cloud_groups)
+    arms = [
+        ("4B combined\n(GRPO v2)", "qwen3-4b", "combined", "grpo-v2", PALETTE["4b"]),
+        ("4B cftl-only\n(GRPO v1)", "qwen3-4b", "cftl-only", "grpo", "#6D28D9"),
+        ("1.7B combined\n(GRPO v2)", "qwen3-1.7b", "combined", "grpo-v2", PALETTE["1.7b"]),
+        ("1.7B cfta-only\n(GRPO v1)", "qwen3-1.7b", "cfta-only", "grpo", "#0369A1"),
+    ]
+    # Check all 4 arms have train_multiseed groups.
+    present = []
+    for lbl, mk, arm, gstage, col in arms:
+        g_sft = idx.get(("train_multiseed", mk, arm, "sft", 8192))
+        g_grpo = idx.get(("train_multiseed", mk, arm, gstage, 8192))
+        if g_sft and g_grpo:
+            present.append((lbl, g_sft, g_grpo, col, mk))
+    if not present:
+        return
+
+    base_4b = idx.get(("eval_multiseed", "qwen3-4b", "base", "base", 8192))
+    base_17b = idx.get(("eval_multiseed", "qwen3-1.7b", "base", "base", 8192))
+    q14 = idx.get(("eval_multiseed", "qwen3-14b", "base", "base", 8192))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.4), gridspec_kw={"wspace": 0.25})
+    fig.patch.set_facecolor("#FFFFFF")
+    fig.subplots_adjust(left=0.075, right=0.965, top=0.81, bottom=0.20)
+
+    x = np.arange(len(present))
+    w = 0.34
+
+    for ax, metric_key, scale, ylabel, title, ylim, fmt in (
+        (ax1, "overall_pass_rate", 100.0, "Pass Rate on benchmark_v2 (%, 90 Tasks)", "Pass Rate Across 3 Training Seeds (101, 202, 303)", (0, 64), "{:.1f}%"),
+        (ax2, "overall_mean_reward", 1.0, "Mean Mechanical Verifier Reward [0–1]", "Verifier Reward Across 3 Training Seeds (6/6 4B Gains)", (0, 0.74), "{:.3f}"),
+    ):
+        _style_ax(ax, grid_axis="y")
+        sft_means = [s[metric_key]["mean"] * scale for _, s, _, _, _ in present]
+        sft_sds = [s[metric_key]["std"] * scale for _, s, _, _, _ in present]
+        grpo_means = [g[metric_key]["mean"] * scale for _, _, g, _, _ in present]
+        grpo_sds = [g[metric_key]["std"] * scale for _, _, g, _, _ in present]
+        cols = [c for _, _, _, c, _ in present]
+
+        ax.bar(x - w / 2, sft_means, width=w, color="#94A3B8", alpha=0.88, yerr=sft_sds,
+               error_kw={"ecolor": "#334155", "elinewidth": 1.3, "capsize": 4.0}, zorder=3, label="SFT (3 seeds, mean ± SD)")
+        ax.bar(x + w / 2, grpo_means, width=w, color=cols, alpha=0.92, yerr=grpo_sds,
+               error_kw={"ecolor": "#0F172A", "elinewidth": 1.3, "capsize": 4.0}, zorder=3, label="GRPO (3 seeds, mean ± SD)")
+
+        # Reference horizontal lines (1.7B base is labeled in legend to avoid crowding short cfta-only bars)
+        if base_4b:
+            v4 = base_4b[metric_key]["mean"] * scale
+            ax.axhline(v4, color=PALETTE["4b"], linestyle=":", linewidth=1.2, alpha=0.75, zorder=2)
+            ax.text(len(present) - 0.52, v4 + ylim[1] * 0.012, f"4B base ({fmt.format(v4)})",
+                    ha="right", va="bottom", fontsize=7.8, color=PALETTE["4b"],
+                    bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 0.6, "alpha": 0.85}, zorder=4)
+        if base_17b:
+            v17 = base_17b[metric_key]["mean"] * scale
+            ax.axhline(v17, color=PALETTE["1.7b"], linestyle=":", linewidth=1.3, alpha=0.8, zorder=2)
+        if q14:
+            v14 = q14[metric_key]["mean"] * scale
+            ax.axhline(v14, color="#059669", linestyle="--", linewidth=1.2, alpha=0.75, zorder=2)
+            ax.text(len(present) - 0.52, v14 + ylim[1] * 0.012, f"Qwen3-14B zero-shot ({fmt.format(v14)})",
+                    ha="right", va="bottom", fontsize=7.8, fontweight="bold", color="#059669",
+                    bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 0.6, "alpha": 0.85}, zorder=4)
+
+        # Value & delta annotations above bars (with subtle white backing so reference lines never collide)
+        txt_bbox = {"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 0.9, "alpha": 0.88}
+        for i, (sm, ss, gm, gs) in enumerate(zip(sft_means, sft_sds, grpo_means, grpo_sds)):
+            ax.text(i - w / 2, sm + ss + ylim[1] * 0.014, fmt.format(sm), ha="center", va="bottom",
+                    fontsize=8.0, color="#475569", bbox=txt_bbox, zorder=5)
+            delta = gm - sm
+            sign = "+" if delta >= 0 else ""
+            d_col = "#047857" if delta > 0 else "#B91C1C"
+            ax.text(i + w / 2, gm + gs + ylim[1] * 0.014, f"{fmt.format(gm)}\n({sign}{fmt.format(delta)})",
+                    ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=d_col, bbox=txt_bbox, zorder=5)
+
+        ax.set_xticks(x)
+        ax.set_xticklabels([lbl for lbl, _, _, _, _ in present], fontsize=8.8, fontweight="bold")
+        ax.set_ylim(*ylim)
+        ax.set_ylabel(ylabel, fontsize=9.2, fontweight="bold", color=PALETTE["accent"])
+        ax.set_title(title, fontsize=10.6, fontweight="bold", color=PALETTE["accent"], pad=10)
+
+    leg = [
+        plt.Rectangle((0, 0), 1, 1, color="#94A3B8", alpha=0.88, label="SFT (3 independent seeds, mean ± SD)"),
+        plt.Rectangle((0, 0), 1, 1, color=PALETTE["4b"], alpha=0.92, label="4B GRPO (6/6 seeds beat SFT reward)"),
+        plt.Rectangle((0, 0), 1, 1, color=PALETTE["1.7b"], alpha=0.92, label="1.7B GRPO (capacity-limited: 3/6 beat SFT)"),
+        plt.Line2D([0], [0], color=PALETTE["1.7b"], linestyle=":", linewidth=1.5,
+                   label="1.7B base (16.9% pass / 0.203 rew)"),
+    ]
+    fig.legend(handles=leg, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.018), ncol=2, fontsize=8.4)
+
+    fig.suptitle(
+        "Phase 3: 3-Seed Independent Training Replication (SFT → GRPO, 24 Cloud Runs on benchmark_v2)",
+        fontsize=13.2, fontweight="bold", color=PALETTE["accent"], y=0.955,
+    )
+    fig.text(
+        0.5, 0.892,
+        "SFT is low-variance across both scales, while verifiable GRPO shows a sharp capacity threshold: 6/6 monotonic reward gains at 4B (0.602 > Qwen3-14B's 0.570) vs high variance at 1.7B.",
+        ha="center", fontsize=8.9, color=PALETTE["muted"],
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+
+
 def generate_cloud_v2_charts(
     cloud_json: Path,
     frontier_v2_json: Path,
@@ -530,9 +638,11 @@ def generate_cloud_v2_charts(
     )
     out1 = assets_dir / "multiseed_v2_scoreboard.png"
     out2 = assets_dir / "scaling_and_quantization.png"
+    out3 = assets_dir / "train_multiseed_replication.png"
     plot_multiseed_v2_scoreboard(cloud_groups, frontier_rows, out1)
     plot_scaling_and_quantization(cloud_groups, frontier_rows, out2)
-    return [out1, out2]
+    plot_train_multiseed_replication(cloud_groups, out3)
+    return [out1, out2, out3]
 
 
 def main(argv: list[str] | None = None) -> int:
