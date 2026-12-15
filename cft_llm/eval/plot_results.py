@@ -729,11 +729,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runs-dir", default=str(DEFAULT_WORK_DIR / "runs" / "eval"))
     parser.add_argument("--results-json", default=str(repo_root / "docs" / "results.json"))
     parser.add_argument("--frontier-json", default=str(repo_root / "docs" / "frontier_results.json"))
+    parser.add_argument("--cloud-v2-json", default=str(repo_root / "docs" / "cloud_v2_results.json"))
+    parser.add_argument("--frontier-v2-json", default=str(repo_root / "docs" / "frontier_v2_results.json"))
     parser.add_argument("--assets-dir", default=str(repo_root / "docs" / "assets"))
     args = parser.parse_args(argv)
 
     results_path = Path(args.results_json)
     frontier_path = Path(args.frontier_json)
+    cloud_v2_path = Path(args.cloud_v2_json)
+    frontier_v2_path = Path(args.frontier_v2_json)
     assets_dir = Path(args.assets_dir)
 
     if args.sync_from_runs:
@@ -754,6 +758,11 @@ def main(argv: list[str] | None = None) -> int:
         if frontier_rows:
             plot_frontier_comparison(rows, frontier_rows, assets_dir / "frontier_comparison.png")
             n_charts += 1
+    if cloud_v2_path.exists():
+        from .plot_cloud_v2 import generate_cloud_v2_charts
+
+        outs = generate_cloud_v2_charts(cloud_v2_path, frontier_v2_path, assets_dir)
+        n_charts += len(outs)
     print(f"Generated {n_charts} charts from {len(rows)} local runs into {assets_dir}")
     return 0
 
