@@ -24,6 +24,39 @@ import tarfile
 from typing import Any
 
 from ..authority import DEFAULT_WORK_DIR, MODELS
+from ..verify.scoring import VerificationVerdict
+
+
+def score_completion_with_cap(
+    *,
+    task: Any,
+    auth: Any,
+    raw_completion: str,
+    heldout_hashes: frozenset[str],
+    gen_tokens: int,
+    max_new_tokens: int,
+    finish_reason: str | None = None,
+) -> VerificationVerdict:
+    """Score a generated completion while refusing length-truncated unclosed thoughts.
+
+    Guards against tokenizers/engines (e.g. Qwen4 with skip_special_tokens=True)
+    stripping <think>/</think> delimiters and letting extract_program scrape draft
+    code blocks out of a reasoning trace truncated at max_new_tokens.
+    """
+    hit_cap = finish_reason == "length" or (max_new_tokens > 0 and gen_tokens >= max_new_tokens)
+    if hit_cap and "</think>" not in raw_completion.lower():
+        return VerificationVerdict(
+            family=task.family,
+            language=task.language,
+            passed=False,
+            reward=0.0,
+            failure_code="unclosed-think",
+            failure_detail=(
+                f"Hit token cap ({gen_tokens}/{max_new_tokens}, finish_reason={finish_reason!r}) "
+                "without closing </think>."
+            ),
+        )
+    return task.score_fn(auth, raw_completion, heldout_hashes)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOCAL_RESULTS_JSON = REPO_ROOT / "docs" / "results.json"
@@ -312,6 +345,18 @@ def aggregate_eval_summaries(summary_paths: list[Path]) -> dict[str, Any]:
         unclosed = [r["scores"]["failure_codes"].get("unclosed-think", 0) for r in runs]
         pass_at_k = _compute_pass_at_k_from_jsonl(paths) if len(paths) > 1 else None
 
+        per_seed = [
+            {
+                "seed": r.get("seed"),
+                "pass_rate": r["scores"]["overall"]["pass_rate"],
+                "mean_reward": r["scores"]["overall"]["mean_reward"],
+                "cftl_pass_rate": r["scores"]["by_language"]["cftl"]["pass_rate"],
+                "cfta_pass_rate": r["scores"]["by_language"]["cfta"]["pass_rate"],
+                "unclosed_think": r["scores"]["failure_codes"].get("unclosed-think", 0),
+            }
+            for r in runs
+        ]
+
         rows.append(
             {
                 "phase": phase,
@@ -332,6 +377,7 @@ def aggregate_eval_summaries(summary_paths: list[Path]) -> dict[str, Any]:
                 "v1_subset_pass_rate": _mean_std(v1_pr) if v1_pr else None,
                 "v2_new_subset_pass_rate": _mean_std(v2n_pr) if v2n_pr else None,
                 "unclosed_think_count": _mean_std([float(u) for u in unclosed]),
+                "per_seed": per_seed,
                 "pass_at_k": pass_at_k,
             }
         )

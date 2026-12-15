@@ -437,3 +437,25 @@ Executed the full multi-seed evaluation, context-cap extension, same-family scal
 
 ### Billing Audit Correction (2026-12-15)
 - **Corrected total cloud spend: `$79.01` (not `~$74.01`).** Re-auditing the RunPod balance checkpoints (`$49.9992` initial + `$10.00` + **`$15.00`** + `$10.00` = **`$85.00`** total credits loaded, minus **`$5.9905`** remaining after pod termination) gives **`$79.01`** exact spend, matching `20.71` billed hours at `$3.815/hr` (`2026-12-14T20:49:16Z` to `2026-12-15T17:36:31Z`, `20h 47m` wall time minus `~4.5` min container pull/boot). The earlier `~$74.01` figure had miscounted the second top-up (`+$15.00`) as `+$10.00`.
+
+
+## 2026-12-15 — Adversarial Audit Retractions, Re-Scoring, & Regression Fixes
+
+Two independent read-only adversarial verifier audits of the v1 paper and raw `results.jsonl` artifacts surfaced four genuine bugs/falsifications that are recorded openly here (per HonestFramework discipline, prior entries are never silently edited):
+
+1. **RETRACTION — `Qwen4-35B-A3B` BF16 `+9.8 / +11.1 pp` 4-bit quantization loss & `+10.0 pp` MoE-over-32B claims:**
+   - *Root cause:* `cft_llm/eval/runner_vllm.py` used default `skip_special_tokens=True` and did not check `finish_reason == "length"`. On the 6 `qwen4-35b-a3b-bf16` runs (and *only* those 6 out of 182 cloud runs), Qwen4's special `<think>`/`</think>` tokens were stripped (`0/540`), so `extract_program()` never triggered `unclosed-think` (`0.0` reported) and scraped draft code blocks from truncated CoT (`39.4/90` cap-hits at 8k, `27/90` at 16k).
+   - *Honest re-scoring (`gen_tokens >= max_new_tokens => unclosed-think = 0.0`, original raw files preserved as `*.raw_before_audit.*`):*
+     - **8k (5 seeds):** BF16 drops `60.9 ± 3.3%` → **`50.4 ± 3.2%`** (`44, 49, 48, 43, 43 / 90`; `pass@3=63.0%`, `pass@5=66.7%`, `rew=0.519`, `unc=39.4`), matching local 4-bit `UD-Q4_K_XL` (`51.1%`, `rew=0.531`, `unc=36`) within `-0.7 pp`. **Zero quantization loss at 8k.**
+     - **16k (`seed=42`):** BF16 drops `73.3% (66/90)` → **`64.4%` (`58/90`, `rew=0.659`, `.cftl 29/45`, `.cfta 29/45`, `unc=27`)**, only `+2.2 pp` (`+2` tasks, single seed) above 4-bit `UD-Q4_K_XL` (`62.2%`, `0.642`) and `+1.1 pp` above dense `Qwen3-32B` (`63.3%`, `0.688` rew).
+   - *Code fix:* Patched `runner_vllm.py` (`skip_special_tokens=False` + `score_completion_with_cap` refusing cap-hit completions without `</think>`) with regression tests in `tests/test_eval_vllm_cap.py`, and re-aggregated `docs/cloud_v2_results.json` (now also storing `per_seed` records for all 56 groups).
+2. **Phase 3 (`train_multiseed`) SFT truncation & pass-rate audit:**
+   - `scripts/run_cloud_replication.sh` omitted `--max-seq-length`, silently falling back to `sft.py` default `6144` (truncating `23.2%` of `cfta-only`, `14.9%` of `combined`, and `7.3%` of `cftl-only` SFT traces; now patched to `--max-seq-length 8192`).
+   - Phase 3 evaluated each trained checkpoint on **1 sampled eval seed** (`--seeds "$SEED"`, `T=0.6`), confounding training-seed and inference-seed variance. On binary pass rate, 4B GRPO split **`2/6` up, `2/6` tied, `2/6` down** (`1/3` up on each 4B arm, `p > 0.70`; `1.7B combined` went `2/3` up); the `6/6` monotonic gain holds strictly on **partial-credit verifier reward** (pooled `p = 0.012`, per-arm `p > 0.10`).
+3. **Unsolvable `micro`-family reward bug (`cft_llm/train/rewards.py`):**
+   - `15–20%` of GRPO v2 and STaR prompts (`micro` family) had no open-ended family scorer and fell through to exact-match against DeepSeek-R1's single arbitrary solution (`0/92` passes on 4B STaR). Recorded as a permanent known limitation of v1 RL runs.
+4. **Additional audit fixes & `verify/run.sh --require-all`:**
+   - Added `structure_hash` collision checks against `train_hashes` and `v1_heldout` in `cft_llm/benchmark/freeze_v2.py` (0 actual collisions found in `benchmark_v2`).
+   - Corrected local `4B combined` GRPO v2 `UNSLOTH_LORA_BASE_INT8=0` VRAM savings arithmetic (`12.40 GiB` cap vs `9,457 MiB` = `3.16–3.19 GiB`, not `3.7 GiB`).
+   - Logged 8/8 `verify/run.sh --require-all` gate pass below.
+- **Full 8/8 Mechanical Verification Gate (`verify/run.sh --require-all`, run `20261215-120517-3848ce8`):** `passed 8, failed 0, skipped 0, cached 0` (`authority`, `unit` including `tests/test_eval_vllm_cap.py`, `controls`, `controls-spec`, `controls-leak`, `benchmark`, `benchmark-v2` with `structure_hash` refusal, and `ml-gpu` Triton CUDA probe).

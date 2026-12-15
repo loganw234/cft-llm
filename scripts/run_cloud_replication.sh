@@ -206,6 +206,7 @@ if [ "$PHASE" = "all" ] || [ "$PHASE" = "train-multiseed" ]; then
         "$PYTHON" -m cft_llm.train.sft \
           --model "$MKEY" --arm "$ARM" \
           --dataset "$DATASET_DIR/$ARM/sft.jsonl" \
+          --max-seq-length 8192 \
           --epochs 2.0 --batch-size 4 --grad-accum 2 --lr 2e-4 \
           --seed "$SEED" --vram-fraction "$VRAM_FRAC" \
           --out-dir "$SFT_DIR" > "$SFT_DIR/train.log" 2>&1

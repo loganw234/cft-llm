@@ -506,13 +506,13 @@ def plot_scaling_and_quantization(
     ax2.legend(handles=leg_r, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.125), ncol=2, fontsize=8.0)
 
     fig.suptitle(
-        "Parameter Scaling, 4-Bit Quantization Loss, and Frontier Positioning (benchmark_v2)",
-        fontsize=13.6, fontweight="bold", color=PALETTE["accent"], y=0.955,
+        "Parameter Scaling, BF16 vs. 4-Bit Parity, and Frontier Positioning (benchmark_v2)",
+        fontsize=13.4, fontweight="bold", color=PALETTE["accent"], y=0.955,
     )
     fig.text(
         0.5, 0.898,
-        "Left: specialization buys ~2.4–3.5× effective parameter scaling inside Qwen3. Right: Qwen4-35B-A3B loses ~10–11 pp under 4-bit GGUF quantization vs BF16.",
-        ha="center", fontsize=9.0, color=PALETTE["muted"],
+        "Left: specialization buys ~2.1–2.9× pass@1 scaling inside Qwen3. Right: after cap-hit audit, 4-bit Qwen4-35B-A3B matches BF16 at 8k and trails by 2.2 pp at 16k.",
+        ha="center", fontsize=8.9, color=PALETTE["muted"],
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=200)
@@ -617,8 +617,8 @@ def plot_train_multiseed_replication(
     )
     fig.text(
         0.5, 0.892,
-        "SFT is low-variance across both scales, while verifiable GRPO shows a sharp capacity threshold: 6/6 monotonic reward gains at 4B (0.602 > Qwen3-14B's 0.570) vs high variance at 1.7B.",
-        ha="center", fontsize=8.9, color=PALETTE["muted"],
+        "SFT is low-variance across both scales; GRPO lifts verifier reward on 6/6 4B runs (pass rate: 2/6 up, 2/6 tie, 2/6 down; 1 eval seed/ckpt) vs 3/6 at 1.7B.",
+        ha="center", fontsize=8.8, color=PALETTE["muted"],
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=200)

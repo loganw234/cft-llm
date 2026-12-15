@@ -107,25 +107,25 @@ To crush single-seed variance (`±9.1 pp → ±2.0–4.8 pp`), we froze a 90-tas
 - **Phase 1 — All 20 local checkpoints × 5 seeds (`450` trials/model = `9,000` completions)** at `8,192` cap → tight `pass@1 ± SD` and exact unbiased `pass@3` / `pass@5`
 - **Phase 2 + Extension — Full `16,384`-token thinking-cap sweep** across all 20 checkpoints (`seed 42`) + 3-seed replication on the top 7 headline checkpoints (`4B combined GRPO-v2` hits **`47.0 ± 4.6%`**, **`pass@3 = 72.2%`**, **`explore pass@3 = 94.4%`**!)
 - **5-point same-family `Qwen3` zero-shot scaling ladder** (`1.7B → 4B → 8B → 14B → 32B`, 5 seeds @ 8k + 1 @ 16k)
-- **Unquantized `Qwen/Qwen4-35B-A3B` BF16** (5 seeds @ 8k + 1 @ 16k) directly beside local 4-bit `UD-Q4_K_XL` and all 7 frontier/external baselines ([docs/frontier_v2_results.json](docs/frontier_v2_results.json))
-- **Phase 3 — 4-arm × 3-seed independent end-to-end training replication** (`seeds 101, 202, 303`, `24` fresh `SFT → GRPO` training + eval runs from scratch)
+- **Unquantized `Qwen/Qwen4-35B-A3B` BF16** (5 seeds @ 8k + 1 @ 16k, cap-hit audited) directly beside local 4-bit `UD-Q4_K_XL` and all 7 frontier/external baselines ([docs/frontier_v2_results.json](docs/frontier_v2_results.json))
+- **Phase 3 — 4-arm × 3-seed independent end-to-end training replication** (`seeds 101, 202, 303`, `24` fresh `SFT → GRPO` training + eval runs; `max_seq=6144` SFT, 1 eval seed/checkpoint)
 
 ![Multi-Seed benchmark_v2 Scoreboard & 16k Thinking-Cap Lift](docs/assets/multiseed_v2_scoreboard.png)
 
-![Same-Family Qwen3 Scaling Curve, 4-Bit Quantization Loss & Frontier Ladder](docs/assets/scaling_and_quantization.png)
+![Same-Family Qwen3 Scaling Curve, BF16 vs. 4-Bit Parity & Frontier Ladder](docs/assets/scaling_and_quantization.png)
 
 ##### Phase 3: 3-Seed Independent Training Replication (`SFT → GRPO`, `seeds 101, 202, 303`, `8k` Cap)
 
 ![Phase 3 3-Seed Independent Training Replication](docs/assets/train_multiseed_replication.png)
 
-| Arm (`3` Independent Training Seeds) | SFT Pass Rate (`± SD`) | GRPO Pass Rate (`± SD`) | SFT Mean Reward | GRPO Mean Reward | Seeds Improved (Reward) | Unclosed-Think (`SFT → GRPO`) |
+| Arm (`3` Independent Training Seeds) | SFT Pass Rate (`± SD`) | GRPO Pass Rate (`± SD`) | SFT Mean Reward | GRPO Mean Reward | Seeds Up (`Pass / Rew`) | Unclosed-Think (`SFT → GRPO`) |
 |---|---:|---:|---:|---:|---:|---:|
-| **`4B combined` (`SFT → GRPO v2`)** | `45.6 ± 4.0%` | **`47.4 ± 4.6%`** (`+1.9 pp`) | `0.553 ± 0.032` | **`0.602 ± 0.034`** (`+0.048`) | **3/3** | `25.0 → 19.3` (`-5.7`) |
-| **`4B cftl-only` (`SFT → GRPO v1`)** | `37.4 ± 4.2%` | **`38.1 ± 2.3%`** (`+0.7 pp`) | `0.401 ± 0.029` | **`0.432 ± 0.008`** (`+0.031`) | **3/3** | `35.3 → 33.7` (`-1.7`) |
-| **`1.7B combined` (`SFT → GRPO v2`)** | `31.5 ± 1.3%` | `30.7 ± 3.9%` (`-0.7 pp`) | `0.428 ± 0.016` | `0.426 ± 0.043` (`-0.002`) | `2/3` | `27.7 → 27.3` (`-0.3`) |
-| **`1.7B cfta-only` (`SFT → GRPO v1`)** | `13.3 ± 1.1%` | `10.7 ± 1.3%` (`-2.6 pp`) | `0.222 ± 0.025` | `0.206 ± 0.023` (`-0.016`) | `1/3` | `43.3 → 42.7` (`-0.7`) |
+| **`4B combined` (`SFT → GRPO v2`)** | `45.6 ± 4.0%` | **`47.4 ± 4.6%`** (`+1.9 pp`) | `0.553 ± 0.032` | **`0.602 ± 0.034`** (`+0.048`) | `1/3` / **3/3** | `25.0 → 19.3` (`-5.7`) |
+| **`4B cftl-only` (`SFT → GRPO v1`)** | `37.4 ± 4.2%` | **`38.1 ± 2.3%`** (`+0.7 pp`) | `0.401 ± 0.029` | **`0.432 ± 0.008`** (`+0.031`) | `1/3` / **3/3** | `35.3 → 33.7` (`-1.7`) |
+| **`1.7B combined` (`SFT → GRPO v2`)** | `31.5 ± 1.3%` | `30.7 ± 3.9%` (`-0.7 pp`) | `0.428 ± 0.016` | `0.426 ± 0.043` (`-0.002`) | `2/3` / `2/3` | `27.7 → 27.3` (`-0.3`) |
+| **`1.7B cfta-only` (`SFT → GRPO v1`)** | `13.3 ± 1.1%` | `10.7 ± 1.3%` (`-2.6 pp`) | `0.222 ± 0.025` | `0.206 ± 0.023` (`-0.016`) | `0/3` / `1/3` | `43.3 → 42.7` (`-0.7`) |
 
-> **Sharp capacity threshold for verifiable RL:** SFT is low-variance across both scales, while on-policy GRPO crosses a sharp stability boundary between `1.7B` and `4B` — achieving **6/6 monotonic reward gains at `4B`** (with `4B combined GRPO-v2` reaching `0.602 ± 0.034`, beating zero-shot `Qwen3-14B`'s `0.570`, and `4B cftl-only GRPO-v1` cutting reward SD 3.6×) vs. high seed variance at `1.7B` (`3/6` reward gains).
+> **Reward stability vs. binary pass variance:** SFT is low-variance across both scales. Across 6 paired 4B training runs, GRPO improved partial-credit verifier reward on **6/6** runs (pooled `p = 0.012`), whereas binary pass rate split **2/6 up, 2/6 tied, 2/6 down** (`p = 0.57`, with 1 eval seed per checkpoint). See [docs/LEDGER.md](docs/LEDGER.md) for the full adversarial audit notes (`max_seq=6144` truncation and `micro`-family reward bug).
 
 | External / Frontier Model | Uncapped Native | Strict `<= 8,192` Cutoff | `v1` (30) / `v2_new` (60) Native | `.cftl` / `.cfta` (45 / 45) | Avg / Max Tok (`>8k`) |
 |---|---:|---:|---:|---:|---:|
@@ -133,13 +133,13 @@ To crush single-seed variance (`±9.1 pp → ±2.0–4.8 pp`), we froze a 90-tas
 | **`Gemini 4 Hydrogen (High)`** (`flash`) | **87/90 (96.7%)** (`0.976`) | **57/90 (63.3%)** (`0.637`) | 29/30 / 58/60 | 43/45 / 44/45 | 8,547 / 33,892 (`32`) |
 | **`Gemini 4 Hydrogen (XHigh)`** (`pro`) | **87/90 (96.7%)** (`0.966`) | **18/90 (20.0%)** (`0.200`) | 28/30 / 59/60 | 44/45 / 43/45 | 34,521 / 105,434 (`72`) |
 | **`DeepSeek-Reasoner`** (`64k` cap) | **85/90 (94.4%)** (`0.967`) | **75/90 (83.3%)** (`0.839`) | **30/30 (100%)** / 55/60 | 40/45 / **45/45** | 3,940 / 27,976 (`14`) |
-| **`Qwen4-35B-A3B` (BF16, H200)** | **66/90 (73.3%)** (`0.765`, `16k`) | **60.9 ± 3.3%** (`p@5=83.3%`, 5s) | 21/30 / 45/60 | 33/45 / 33/45 (`16k`) | BF16 (+9.8 / +11.1 pp vs Q4!) |
+| **`Qwen4-35B-A3B` (BF16, H200, audited)** | **58/90 (64.4%)** (`0.659`, `16k`) | **50.4 ± 3.2%** (`p@5=66.7%`, 5s) | 20/30 / 38/60 | 29/45 / 29/45 (`16k`) | Parity with Q4 @ 8k; `+2.2 pp` @ 16k |
 | **`Qwen3-32B` (BF16, H200)** | **57/90 (63.3%)** (`0.688`, `16k`) | **61.6 ± 1.0%** (`p@5=81.1%`, 5s) | — | 35/45 / 22/45 (`16k`) | Dense Qwen3 scaling anchor |
 | **`Qwen4-35B-A3B`** (local `UD-Q4_K_XL`, `16k`) | **56/90 (62.2%)** (`0.642`) | **46/90 (51.1%)** (`0.531`) | 19/30 / 37/60 | 26/45 / 30/45 | 7,437 / 16,384 (`36`) |
 | **`Qwen3-14B` (BF16, H200)** | **49/90 (54.4%)** (`0.620`, `16k`) | **52.0 ± 3.7%** (`p@5=72.2%`, 5s) | — | 32/45 / 17/45 (`16k`) | Dense Qwen3 scaling anchor |
 | **`DeepSeek-Chat`** (`8k` cap) | **48/90 (53.3%)** (`0.631`) | **48/90 (53.3%)** (`0.631`) | 20/30 / 28/60 | 27/45 / 21/45 | 340 / 8,192 (`0`) |
 | **`Gemini 3.5 Flash-Lite`** | **44/90 (48.9%)** (`0.596`) | **44/90 (48.9%)** (`0.596`) | 16/30 / 28/60 | 32/45 / 12/45 | 447 / 3,319 (`0`) |
-| *`Qwen3-4B / combined` (STaR / GRPO-v2, ours)* | ***47.0 ± 4.6%** (`p@3=72.2%`, `16k` 3s)* | ***47.4 ± 4.6%** (3-seed GRPO-v2, `0.602` rew)* | *beats `Qwen3-8B` (+8.9 pp)* | *beats `14B` on rew & `p@5` (`73.3%`)* | *~3.0–3.5× effective param scaling* |
+| *`Qwen3-4B / combined` (Phase 1 STaR, ours)* | *`43.7 ± 5.6%` (`16k` 3s)* | ***47.1 ± 4.8%** (`p@5=70.0%`, `0.578` rew)* | *beats `Qwen3-8B` (+8.6 pp)* | *`70.2%` / `24.0%`* | *~2.8–2.9× effective `pass@1` scaling* |
 
 All 7 charts are generated strictly from [docs/results.json](docs/results.json), [docs/frontier_results.json](docs/frontier_results.json), [docs/cloud_v2_results.json](docs/cloud_v2_results.json), and [docs/frontier_v2_results.json](docs/frontier_v2_results.json) (synced from verifier `summary.json` outputs):
 

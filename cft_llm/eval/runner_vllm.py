@@ -43,6 +43,7 @@ from ..benchmark import (
 from ..benchmark.freeze import MANIFEST_PATH
 from ..benchmark.freeze_v2 import MANIFEST_V2_PATH
 from ..prompts import PROMPT_VERSION, prompt_bundle_sha256
+from .cloud_helper import score_completion_with_cap
 
 
 def _git_head_short(repo_root: Path) -> str:
@@ -210,6 +211,9 @@ def _eval_one_group(
                 sp_kwargs: dict[str, Any] = {
                     "max_tokens": args.max_new_tokens,
                     "seed": seed + t_idx,
+                    # Preserve special tokens like <think> / </think> (e.g. Qwen4) so
+                    # unclosed-think detection can never be silently defeated.
+                    "skip_special_tokens": False,
                 }
                 if args.temperature > 0:
                     sp_kwargs.update(
@@ -260,9 +264,18 @@ def _eval_one_group(
                 raw_completion = comp.text
                 gen_tokens = len(comp.token_ids)
                 prompt_tokens = len(out.prompt_token_ids)
+                finish_reason = getattr(comp, "finish_reason", None)
                 seed_gen_toks += gen_tokens
 
-                verdict = task.score_fn(auth, raw_completion, heldout_hashes)
+                verdict = score_completion_with_cap(
+                    task=task,
+                    auth=auth,
+                    raw_completion=raw_completion,
+                    heldout_hashes=heldout_hashes,
+                    gen_tokens=gen_tokens,
+                    max_new_tokens=args.max_new_tokens,
+                    finish_reason=finish_reason,
+                )
                 records.append(
                     {
                         "task_id": task.task_id,
@@ -279,6 +292,7 @@ def _eval_one_group(
                         "metrics": verdict.metrics,
                         "prompt_tokens": prompt_tokens,
                         "gen_tokens": gen_tokens,
+                        "finish_reason": finish_reason,
                         "raw_completion": raw_completion,
                     }
                 )

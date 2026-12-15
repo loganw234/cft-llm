@@ -99,6 +99,10 @@ def compute_frozen_manifest_v2() -> dict[str, object]:
                     leaks.append(f"{task.task_id}: duplicate canonical_hash within v2_new")
                 v2_ref_hashes.add(verdict.canonical_hash)
             if struct_hash:
+                if struct_hash in train_hashes:
+                    leaks.append(f"{task.task_id}: structure_hash collides with packaged training corpus")
+                if struct_hash in v1_heldout:
+                    leaks.append(f"{task.task_id}: structure_hash collides with v1 heldout/programs")
                 v2_struct_hashes.add(struct_hash)
 
         rec = task.spec_fingerprint()
