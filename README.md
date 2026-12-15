@@ -193,6 +193,7 @@ python -m cft_llm.data.build_datasets \
 
 ## Records
 
+- **[Paper — *What specialization buys*](docs/cft-llm.pdf)** — 25-page StoryDocs monograph pinned to `fea1609` (all figures, tables, and prose checks recomputed mechanically).
 - [AGENTS.md](AGENTS.md) — front door, local machine layout, and environment bite-list.
 - [docs/LEDGER.md](docs/LEDGER.md) — append-only, dated record of environment checks, verifier runs, dataset builds, local & cloud training/eval results, and logged incidents.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — 3-chapter CFT research program (`cft-llm` v1 → `cft-lmbench` Semantic Shift benchmark → `cft-scratch` domain-native SLM).
