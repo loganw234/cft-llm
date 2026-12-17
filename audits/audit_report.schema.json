@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/loganw234/cft-llm/audits/audit_report.schema.json",
+  "title": "cft-llm Frontier Model Adversarial Audit Report Frontmatter",
+  "description": "Strict schema validating the YAML frontmatter of a single-file Markdown audit report (*.audit.md) submitted for the cft-llm RO-Crate 1.2 publication package.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "audit_id",
+    "audit_date",
+    "auditor",
+    "target",
+    "overall_verdict",
+    "reproducibility_verdict",
+    "dimension_ratings",
+    "mechanical_checks",
+    "claim_verifications",
+    "findings",
+    "disclosures"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "audit_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{3,95}$",
+      "description": "Unique lowercase slug identifying this audit (e.g. 2026-12-18-claude-opus-4-6-01)."
+    },
+    "audit_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2}))?$",
+      "description": "ISO-8601 date or timestamp when the audit was completed."
+    },
+    "auditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_name",
+        "model_id",
+        "provider",
+        "harness",
+        "execution_capabilities"
+      ],
+      "properties": {
+        "model_name": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Human-readable frontier model name (e.g. 'Claude Opus 4.6', 'GPT-5.4')."
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Exact API, checkpoint, or platform model identifier."
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Model provider organization (e.g. 'Anthropic', 'OpenAI', 'Google', 'DeepSeek')."
+        },
+        "reasoning_effort": {
+          "type": ["string", "null"],
+          "description": "Reasoning/thinking effort setting if applicable (e.g. 'high', 'xhigh', 'max', null)."
+        },
+        "harness": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Tooling/harness used to run the audit (e.g. 'Claude Code CLI', 'Codex CLI', 'Antigravity', 'Direct API')."
+        },
+        "operator": {
+          "type": ["string", "null"],
+          "description": "Optional identifier for the human or automation invoking the auditor."
+        },
+        "execution_capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "had_shell_access",
+            "had_gpu_access",
+            "had_network_access",
+            "crate_profile_audited"
+          ],
+          "properties": {
+            "had_shell_access": {
+              "type": "boolean"
+            },
+            "had_gpu_access": {
+              "type": "boolean"
+            },
+            "had_network_access": {
+              "type": "boolean"
+            },
+            "crate_profile_audited": {
+              "type": "string",
+              "enum": ["full", "audit"]
+            }
+          }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crate_name",
+        "crate_version",
+        "audited_payload_sha256",
+        "audited_core_sha256",
+        "cft_llm_commit",
+        "cft_fp256_commit",
+        "paper_sha256"
+      ],
+      "properties": {
+        "crate_name": {
+          "type": "string",
+          "const": "cft-llm"
+        },
+        "crate_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audited_payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Exact payload_manifest_sha256 from payload_manifest.json at the top level of the audited RO-Crate."
+        },
+        "audited_core_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Exact core_experiment_sha256 from payload_manifest.json (profile-invariant across audit and full crates built from the same commit)."
+        },
+        "cft_llm_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "cft_fp256_commit": {
+          "type": "string",
+          "const": "6196267e59ca32a8128d7285ab7ff6b220fb3726"
+        },
+        "paper_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of source/cft-llm/docs/cft-llm.pdf."
+        }
+      }
+    },
+    "overall_verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "PASS_WITH_CAVEATS",
+        "NEEDS_REVISION",
+        "FAIL"
+      ]
+    },
+    "reproducibility_verdict": {
+      "type": "string",
+      "enum": [
+        "REPRODUCED_FULL_GPU",
+        "REPRODUCED_OFFLINE",
+        "PARTIALLY_REPRODUCED",
+        "STATIC_INSPECTION_ONLY",
+        "FAILED_TO_REPRODUCE"
+      ]
+    },
+    "dimension_ratings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority_and_verifier_integrity",
+        "data_hygiene_and_anti_leakage",
+        "experimental_design_and_statistics",
+        "raw_transcript_to_summary_consistency",
+        "paper_and_readme_claim_alignment",
+        "training_and_eval_code_correctness",
+        "reproducibility_and_packaging",
+        "honest_framework_compliance"
+      ],
+      "properties": {
+        "authority_and_verifier_integrity": { "$ref": "#/$defs/dimensionRating" },
+        "data_hygiene_and_anti_leakage": { "$ref": "#/$defs/dimensionRating" },
+        "experimental_design_and_statistics": { "$ref": "#/$defs/dimensionRating" },
+        "raw_transcript_to_summary_consistency": { "$ref": "#/$defs/dimensionRating" },
+        "paper_and_readme_claim_alignment": { "$ref": "#/$defs/dimensionRating" },
+        "training_and_eval_code_correctness": { "$ref": "#/$defs/dimensionRating" },
+        "reproducibility_and_packaging": { "$ref": "#/$defs/dimensionRating" },
+        "honest_framework_compliance": { "$ref": "#/$defs/dimensionRating" }
+      }
+    },
+    "mechanical_checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_id",
+          "command",
+          "status",
+          "exit_code",
+          "observed_summary"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,40}$"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "SKIPPED_NO_SHELL",
+              "SKIPPED_NO_GPU",
+              "SKIPPED_NO_ADAPTERS"
+            ]
+          },
+          "exit_code": {
+            "type": ["integer", "null"]
+          },
+          "observed_summary": {
+            "type": "string",
+            "minLength": 5
+          }
+        }
+      }
+    },
+    "claim_verifications": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "claim_summary",
+          "status",
+          "verification_method",
+          "evidence_paths",
+          "notes"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^C-[0-9]{2,3}$"
+          },
+          "claim_summary": {
+            "type": "string",
+            "minLength": 5
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUPPORTED",
+              "PARTIALLY_SUPPORTED",
+              "REFUTED",
+              "UNVERIFIABLE"
+            ]
+          },
+          "verification_method": {
+            "type": "string",
+            "enum": [
+              "MECHANICAL_RECOMPUTATION",
+              "CODE_AND_ARTIFACT_INSPECTION",
+              "PARTIAL_SPOT_CHECK",
+              "NOT_VERIFIED"
+            ]
+          },
+          "evidence_paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finding_id",
+          "severity",
+          "category",
+          "title",
+          "status",
+          "evidence_paths",
+          "description",
+          "recommended_fix"
+        ],
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "pattern": "^F-[0-9]{2,3}$"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["CRITICAL", "MAJOR", "MODERATE", "MINOR", "INFO"]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "correctness",
+              "statistics",
+              "leakage",
+              "reproducibility",
+              "claim_alignment",
+              "documentation",
+              "code_quality",
+              "packaging",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ACKNOWLEDGED_LIMITATION",
+              "FIXED_IN_CRATE",
+              "FALSE_POSITIVE_RULED_OUT"
+            ]
+          },
+          "evidence_paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": {
+            "type": "string",
+            "minLength": 15
+          },
+          "recommended_fix": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      }
+    },
+    "disclosures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unverified_areas",
+        "potential_biases_or_conflicts",
+        "confidence"
+      ],
+      "properties": {
+        "unverified_areas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "potential_biases_or_conflicts": {
+          "type": "string",
+          "minLength": 4
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dimensionRating": {
+      "type": "string",
+      "enum": ["PASS", "PASS_WITH_CAVEATS", "FAIL", "NOT_ASSESSED"]
+    }
+  }
+}

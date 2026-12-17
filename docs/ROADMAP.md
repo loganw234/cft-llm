@@ -8,8 +8,8 @@ A three-part research sequence anchored to the pinned [cft-fp256](https://github
 - **Key measurements:**
   - Full 20-checkpoint matrix × 5 seeds (`pass@1 ± SD`, `pass@3`, `pass@5`) + `16,384`-token thinking-cap sweep on frozen 90-task `benchmark_v2`
   - 3-seed independent training replication across 4 headline arms
-  - 5-point same-family `Qwen3` zero-shot scaling ladder (`1.7B → 4B → 8B → 14B → 32B`) measuring effective parameter scaling (`~2.4–3.5×`)
-  - Unquantized BF16 vs 4-bit `UD-Q4_K_XL` comparison on `Qwen4-35B-A3B` (`+9.8 / +11.1 pp` quantization cost) + 7 frontier/external baselines
+  - 5-point same-family `Qwen3` zero-shot scaling ladder (`1.7B → 4B → 8B → 14B → 32B`) measuring effective parameter scaling (`~2.1–2.9×` on `pass@1`)
+  - Unquantized BF16 vs 4-bit `UD-Q4_K_XL` parity audit on `Qwen4-35B-A3B` (`50.4 ± 3.2%` vs `51.1%` at `8k`; `64.4%` vs `62.2%` at `16k`) + 7 frontier/external baselines
   - Formal paper in `StoryDocs/projects/cft-llm/` pinned to the final v1 commit
 
 ## Chapter 2 — `cft-lmbench` *(separate repo, next)*

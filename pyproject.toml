@@ -24,6 +24,11 @@ plots = [
     "matplotlib>=3.8",
     "numpy>=1.26",
 ]
+rocrate = [
+    "pyyaml>=6.0",
+    "jsonschema>=4.20",
+    "roc-validator>=0.14",
+]
 
 [tool.setuptools.packages.find]
 include = ["cft_llm*"]

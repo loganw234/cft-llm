@@ -33,7 +33,7 @@ export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 ONLY=""; SKIP=""; REQUIRE_ALL=0; LIST=0; RESUME=""; FRESH=0; BUDGET=""
 
 # Named cuts (validated against derived STAGELIST below).
-BUDGET_QUICK=authority,unit,controls,controls-spec,controls-leak
+BUDGET_QUICK=authority,unit,controls,controls-spec,controls-leak,controls-crate
 BUDGET_FULL=""
 
 die () { echo "FATAL: $*" >&2; exit 2; }
@@ -71,7 +71,7 @@ STAGELIST="${STAGELIST% }"
 if [ "$LIST" = 1 ]; then
   while IFS=$'\t' read -r _nm _ds; do
     if [ -z "$ONLY" ] || in_list "$_nm" "$ONLY"; then _mk="*"; else _mk=" "; fi
-    printf '%s %-14s%s\n' "$_mk" "$_nm" "$_ds"
+    printf '%s %-16s%s\n' "$_mk" "$_nm" "$_ds"
   done < <(grep -E '^stage [a-z0-9-]+ "' "$SELF" \
       | sed -E 's/^stage ([a-z0-9-]+) +"([^"]*)".*/\1\t\2/')
   echo
@@ -249,6 +249,29 @@ try:
 except DataLeakageError as e:
     print('Refused as expected:', e.code, e)
     sys.exit(1 if e.code == 'data-leakage-detected' else 0)
+except Exception as e:
+    print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
+    sys.exit(0)"
+
+MUST_FAIL=1
+stage controls-crate "tampered RO-Crate payload MUST be refused by manifest integrity code" -- \
+  "$PYTHON" -c "import sys, tempfile; from pathlib import Path; from cft_llm.rocrate.manifest import build_crate_manifest, build_payload_manifest, verify_manifests, write_crate_manifest, write_payload_manifest; from cft_llm.rocrate.schema import CrateIntegrityError
+try:
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        f = root / 'payload.txt'
+        f.write_text('clean\n', encoding='utf-8')
+        pm = build_payload_manifest(root, crate_version='1.0.0', crate_profile='audit', cft_llm_commit='a'*40, cft_fp256_commit='6196267e59ca32a8128d7285ab7ff6b220fb3726')
+        write_payload_manifest(root, pm)
+        cm = build_crate_manifest(root, payload_manifest=pm, registered_audits=[])
+        write_crate_manifest(root, cm)
+        f.write_text('TAMPERED\n', encoding='utf-8')
+        verify_manifests(root)
+    print('BUG: tampered RO-Crate payload was accepted')
+    sys.exit(0)
+except CrateIntegrityError as e:
+    print('Refused as expected:', e.code, e)
+    sys.exit(1 if e.code == 'crate-manifest-mismatch' else 0)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
     sys.exit(0)"

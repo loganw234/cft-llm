@@ -164,6 +164,8 @@ cft_llm/
   data/                 # Procedural + DeepSeek verified generators, matched split builder
   eval/                 # Local HF & H200 vLLM evaluators, cloud packager/aggregator, chart generators
   train/                # Unsloth SFT, Verifiable GRPO (v1 & SFT-KL v2), STaR/RFT, mechanical rewards
+  rocrate/              # RO-Crate 1.2 packager, two-tier manifests, audit validator & HTML preview
+audits/                 # Frontier-model adversarial audit protocol, YAML+MD template, JSON Schema & reports
 data/                   # Packaged 4,689-example verified corpus + v2_matched manifest
 docs/                   # Paper PDF (cft-llm.pdf), append-only LEDGER.md, ROADMAP.md, JSON records & PNG charts
 scripts/                # Reproducible shell entrypoints (env setup, data gen, eval, SFT, GRPO, plots)
@@ -198,6 +200,7 @@ python -m cft_llm.data.build_datasets \
 
 - **[Paper — *What specialization buys*](docs/cft-llm.pdf)** — 25-page StoryDocs monograph pinned to `fea1609` (all figures, tables, and prose checks recomputed mechanically).
 - **[Release `v1.0.0`](https://github.com/loganw234/cft-llm/releases/tag/v1.0.0)** — archived 42 LoRA adapters (18 local + 24 Phase 3 cloud), all 182 H200 `benchmark_v2` eval transcripts, local/frontier evals, paper PDF, and `SHA256SUMS.txt`.
+- **[RO-Crate 1.2 & Multi-Model Audit Kit](audits/README.md)** — reproducible RO-Crate 1.2 packager (`bash scripts/build_rocrate.sh`), adversarial audit protocol ([`audits/AUDITOR_INSTRUCTIONS.md`](audits/AUDITOR_INSTRUCTIONS.md)), single-file YAML+Markdown audit template ([`audits/AUDIT_TEMPLATE.md`](audits/AUDIT_TEMPLATE.md)), and JSON Schema validator ([`audits/audit_report.schema.json`](audits/audit_report.schema.json)).
 - [AGENTS.md](AGENTS.md) — front door, local machine layout, and environment bite-list.
 - [docs/LEDGER.md](docs/LEDGER.md) — append-only, dated record of environment checks, verifier runs, dataset builds, local & cloud training/eval results, and logged incidents.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — 3-chapter CFT research program (`cft-llm` v1 → `cft-lmbench` Semantic Shift benchmark → `cft-scratch` domain-native SLM).

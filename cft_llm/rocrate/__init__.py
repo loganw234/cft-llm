@@ -1,0 +1,71 @@
+"""RO-Crate 1.2 packaging, cryptographic manifest verification, and multi-model audit ingestion."""
+
+from .audits import (
+    ParsedAuditReport,
+    discover_audit_reports,
+    parse_and_validate_audit,
+)
+from .builder import (
+    build_crate,
+    register_audits,
+    run_roc_validator,
+    validate_crate,
+    zip_crate,
+)
+from .manifest import (
+    build_crate_manifest,
+    build_payload_manifest,
+    scan_for_leaks,
+    sha256_file,
+    verify_manifests,
+)
+from .schema import (
+    AuthorMetadata,
+    AuditError,
+    AuditEvidenceRefError,
+    AuditFrontmatterError,
+    AuditPayloadDriftError,
+    AuditPlaceholderError,
+    AuditSchemaError,
+    AuditSectionError,
+    CrateArtifactMissingError,
+    CrateError,
+    CrateIntegrityError,
+    CrateSecretLeakError,
+    CrateValidationError,
+    RO_CRATE_CONTEXT,
+    RO_CRATE_SPEC_URI,
+    RO_CRATE_VERSION,
+)
+
+__all__ = [
+    "AuthorMetadata",
+    "AuditError",
+    "AuditEvidenceRefError",
+    "AuditFrontmatterError",
+    "AuditPayloadDriftError",
+    "AuditPlaceholderError",
+    "AuditSchemaError",
+    "AuditSectionError",
+    "CrateArtifactMissingError",
+    "CrateError",
+    "CrateIntegrityError",
+    "CrateSecretLeakError",
+    "CrateValidationError",
+    "ParsedAuditReport",
+    "RO_CRATE_CONTEXT",
+    "RO_CRATE_SPEC_URI",
+    "RO_CRATE_VERSION",
+    "build_crate",
+    "build_crate_manifest",
+    "build_payload_manifest",
+    "discover_audit_reports",
+    "parse_and_validate_audit",
+    "register_audits",
+    "run_roc_validator",
+    "scan_for_leaks",
+    "sha256_file",
+    "validate_crate",
+    "verify_manifests",
+    "zip_crate",
+]
