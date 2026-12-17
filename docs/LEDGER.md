@@ -459,3 +459,30 @@ Two independent read-only adversarial verifier audits of the v1 paper and raw `r
    - Corrected local `4B combined` GRPO v2 `UNSLOTH_LORA_BASE_INT8=0` VRAM savings arithmetic (`12.40 GiB` cap vs `9,457 MiB` = `3.16–3.19 GiB`, not `3.7 GiB`).
    - Logged 8/8 `verify/run.sh --require-all` gate pass below.
 - **Full 8/8 Mechanical Verification Gate (`verify/run.sh --require-all`, run `20261215-120517-3848ce8`):** `passed 8, failed 0, skipped 0, cached 0` (`authority`, `unit` including `tests/test_eval_vllm_cap.py`, `controls`, `controls-spec`, `controls-leak`, `benchmark`, `benchmark-v2` with `structure_hash` refusal, and `ml-gpu` Triton CUDA probe).
+
+
+## 2026-12-17 — RO-Crate 1.2 Reproducible Packaging & Multi-Model Frontier Audit Kit
+
+Implemented strict RO-Crate 1.2 packaging (`cft_llm/rocrate/`), frontier-model adversarial audit protocol and machine-validated single-file YAML+Markdown template (`audits/`), 12 pytest tests with 8 planted-fault negative controls (`tests/test_rocrate.py`), and a permanent `controls-crate` negative control stage in `verify/run.sh` (commit `d333629aa6c859fbb4370eecc21b6e4ece4dad92`):
+
+- **Design & Cryptographic Integrity:**
+  - Two-tier manifests (`payload_manifest.json` + `crate_manifest.json`): `payload_manifest_sha256` freezes the full experiment payload of a given crate, while `core_experiment_sha256` hashes all profile-invariant, git-independent experiment files (including `artifacts/models/SHA256SUMS.txt` binding all 42 LoRA adapters) so frontier-model audits performed on the lightweight 123 MB `audit` crate transfer cryptographically verified into the 3.8 GB `full` publication crate without re-auditing.
+  - Adding multiple frontier-model `*.audit.md` reports into `audits/reports/` and sealing them via `python -m cft_llm.rocrate register-audits <crate> --zip` registers Schema.org `Review`, `Rating`, `AssessAction`, `SoftwareApplication`, and `File` entities in `ro-crate-metadata.json` and regenerates `ro-crate-preview.html` (with a cross-model claim consensus matrix over `C-01`–`C-10`) without ever invalidating earlier models' payload pins.
+  - Also fixed a stale pre-retraction line in `docs/ROADMAP.md` (`+9.8 / +11.1 pp` Qwen4 quantization claim → audited `50.4 ± 3.2%` vs `51.1%` parity) caught during pre-packaging inspection.
+- **Catches caught & fixed mechanically during packaging (kept per HonestFramework §6):**
+  1. `load_authority()` inside `build_crate` generated `__pycache__` inside `source/cft-fp256/python/cft_golden/`; immediately refused by `scan_for_leaks` (`crate-cache-leak`) and fixed via `_no_bytecode()` (`sys.dont_write_bytecode = True`).
+  2. `tests/test_rocrate.py` contained a literal dummy `sk-...` string caught by `scan_for_leaks` (`crate-secret-leak`); changed test fixture to assemble the dummy token dynamically and added a non-`.env` content-pattern test.
+  3. `Path.with_suffix(".zip")` truncated `.0-audit` / `.0-full` into `cft-llm-v1.0.zip`; fixed to `root.parent / f"{root.name}.zip"` with regression assertion.
+  4. `zip_crate()` initially omitted empty directories (`.git/refs/heads`), causing `git rev-parse HEAD` to fail after unzipping `cft-llm-v1.0.0-audit.zip`; fixed to preserve empty directory entries and verified offline auto-discovery (`authority` + all 4 negative controls passed with `CFT_FP256_DIR` unset).
+  5. `tarfile.open(..., "w:gz")` embedded wall-clock `mtime` in training-log tarball headers, making `audit` and `full` `core_experiment_sha256` differ; fixed via `gzip.GzipFile(..., mtime=0)` + `info.mtime = 0` and added an automated cross-profile equality check in `scripts/build_rocrate.sh`.
+- **Full 9/9 Mechanical Verification Gate (`verify/run.sh --require-all`, run `20261217-154800-d333629`):** `passed 9, failed 0, skipped 0, cached 0` (`authority`, `unit` including 12/12 `tests/test_rocrate.py`, `controls`, `controls-spec`, `controls-leak`, `controls-crate`, `benchmark`, `benchmark-v2`, `ml-gpu` Triton CUDA probe; note live sibling `../cft-fp256` had advanced to `f4c4f7ab`, so gate ran explicitly against `CFT_FP256_DIR=/root/cft-llm-work/cft-fp256-pinned` at `6196267e`).
+- **Built & Validated RO-Crate 1.2 Candidate Bundles (Author: Logan W., ORCID `0009-0004-5019-6491`, pinned to `d333629aa6c859fbb4370eecc21b6e4ece4dad92`, `roc-validator 0.14.0` `ro-crate-1.2`: 0 REQUIRED issues, 0 non-exempt RECOMMENDED issues):**
+  - **Shared `core_experiment_sha256` (exact cross-profile match):** `15f198cc22fa70d1bf9ad1f5d4e944ae3283e52727cbdd5ae1bc5c88b933d469`
+  - **Audit profile (`/root/cft-llm-work/ro-crate/cft-llm-v1.0.0-audit` + `.zip`, `123 MB`, `3,323` payload files):**
+    - `payload_manifest_sha256`: `48c74f5bc28197d2954a5a92c277c7c1f97bd1cdd9d9c736b2a5d6ab4922756b`
+    - `crate_manifest_sha256`: `636fc241160cb4742bd17e88d5e8458d1d7be5a77c51db48716c23fd601fd9cf`
+    - `.zip` SHA-256: `edd4263ba24c7f09ced185bd28449779112e91a3db723c58626c59f558871776`
+  - **Full publication profile (`/root/cft-llm-work/ro-crate/cft-llm-v1.0.0-full` + `.zip`, `3.8 GB`, `3,326` payload files incl. all 42 LoRA adapters):**
+    - `payload_manifest_sha256`: `cc458c9f59c13b67bb2092abb368be657a5993d480cd66f577f793675f801884`
+    - `crate_manifest_sha256`: `996215bc043dc98bd67d32160963d2641cdb358c003d222f25f215527537ed9a`
+    - `.zip` SHA-256: `12d0e33664cdfa15188bd5ca94db42aa3be49fb1ac3987b9cbfb0eecafa267d5`
