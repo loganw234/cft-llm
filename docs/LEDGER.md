@@ -509,3 +509,17 @@ First external adversarial audit (`2026-12-17-gpt-6-01`, Codex / GPT-6) against 
   - `F-08`: Removed shell exit-code inversion (`MUST_FAIL=1`) from `verify/run.sh`; negative controls now assert exact refusal codes inside Python and fail loudly under `PYTHON=/bin/false`.
   - `F-11` & `F-13`: Updated `eval/runner.py` (`skip_special_tokens=False`, `finish_reason`, `score_completion_with_cap`, `--suite v2.1`), added mechanical `micro`-idiom verifiers for all 32 `.cftl`/`.cfta` micro templates in `rewards.py`, and added `--historical-6144` flag in `scripts/run_cloud_replication.sh`.
   - Added 11 regression & negative-control tests in `tests/test_audit_remediation.py` (`11/11` passing).
+- **Clean-Extraction Catch (`verify/run.sh` `unsloth_compiled_cache` side effect, kept per HonestFramework §6):**
+  - End-to-end clean-extraction testing on unpacked `v1.0.1-audit.zip` caught `need_py_mod unsloth` in `verify/run.sh` running `import unsloth` at top level even during `--budget quick`, creating `unsloth_compiled_cache/` inside the unpacked crate and tripping `crate-cache-leak` on post-reproduction `validate.sh`. Fixed at commit `762aca785071831b8111faf11725d3abe7e6104b` by switching `need_py_mod` to side-effect-free `importlib.util.find_spec` and running every stage inside an isolated temp directory cleaned on exit.
+- **Full 9/9 Mechanical Verification Gate (`verify/run.sh --require-all`, run `20261217-172224-762aca7`):** `passed 9, failed 0, skipped 0, cached 0` (including all 59 pytest tests across `tests/test_audit_remediation.py` and `tests/test_rocrate.py`, all 4 exact-refusal-code negative controls, `benchmark_v1`, `benchmark_v2`, and `ml-gpu` Triton CUDA probe).
+- **Built & Clean-Extraction-Verified Round 2 RO-Crate 1.2 Candidate Bundles (`v1.0.1`, pinned to `762aca785071831b8111faf11725d3abe7e6104b`, `roc-validator 0.14.0` `ro-crate-1.2`: 0 REQUIRED issues, 0 non-exempt RECOMMENDED issues):**
+  - **Shared `core_experiment_sha256` (exact cross-profile match):** `91cc25ee25c2d05dfcc639eba0eedc292644c5a2f7aed26ded2da809e74608cf`
+  - **Audit profile (`/root/cft-llm-work/ro-crate/cft-llm-v1.0.1-audit` + `.zip`, `123 MB`, `3,338` payload files):**
+    - `payload_manifest_sha256`: `0818af48455e2fef147ba4db9c3938fa23bb337180b41638b00ff2b00515cec2`
+    - `crate_manifest_sha256`: `8a49b33e904be0d9578a1c96d652d6d9d02fb4bc7e61206768a371ac846ac1a2`
+    - `.zip` SHA-256: `691dd3b593fd972b073ebc82e3f3ef741c02697b0a4c82077d5dcbfb62f244d9`
+    - **End-to-end clean-extraction `REPRODUCE.md` verification on unpacked `.zip`:** PASSED all 9 steps (`validate.sh` before/after identical `crate_manifest_sha256`, 6/6 quick gate with sibling auto-discovery, `freeze --check`, `freeze_v2 --check --recompute-corpus-hashes`, 6/6 byte-exact `v2_matched` splits, sanitized `cloud_v2_results.json` & `stats_summary.json` byte-exact, 7/7 PNG plots regenerated externally, 144 deduplicated lockfile packages, 0 crate mutations).
+  - **Full publication profile (`/root/cft-llm-work/ro-crate/cft-llm-v1.0.1-full` + `.zip`, `3.8 GB`, `3,341` payload files incl. all 42 LoRA adapters):**
+    - `payload_manifest_sha256`: `2f120967fe604c8b413be5f5a7f04b8324f6ee832e722824994d84fe9179e0e1`
+    - `crate_manifest_sha256`: `166fd5dabc51fb331c1dc3ba3f3d827176afcccdc30f8225236544551605ae96`
+    - `.zip` SHA-256: `d508e9f10d49324a7aa4e7c1a02fd5b0d8d95d3777e65177dc10cb441658f38e`
