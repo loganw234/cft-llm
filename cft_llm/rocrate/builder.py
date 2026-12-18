@@ -577,9 +577,15 @@ W="$(mktemp -d)"
 export PYTHONDONTWRITEBYTECODE=1
 
 # Verify Tier-1 payload manifest, Tier-2 sealed manifest, secret-leak scan,
-# all registered frontier-model audit reports, and RO-Crate 1.2 SHACL rules:
+# all registered frontier-model audit reports, and RO-Crate 1.2 SHACL rules
+# (100% offline using the SHA-256-pinned vendored RO-Crate 1.2 JSON-LD context,
+#  sha256=27a661f6082735563d9f83145a63876cbe0c0b78624332d3ca05053253eb0d41;
+#  4 independent-researcher/external-org RECOMMENDED checks are explicitly exempted:
+#  ro-crate-1.2_80.2, 80.3, 89.0, 90.1):
 bash validate.sh
 # (equivalent to: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate validate .)
+# (note: `.git/index` stat caches are excluded from manifests so read-only `git status` never breaks the seal;
+#  use `GIT_OPTIONAL_LOCKS=0 git ...` if inspecting git metadata without touching disk.)
 ```
 
 ## 2. Verify Authority Pin, Unit Tests, Negative Controls & Benchmarks (Offline, CPU)
@@ -1671,13 +1677,88 @@ def _build_rocrate_metadata(
     }
 
 
+# Official RO-Crate 1.2 JSON-LD context vendored for 100% offline validation (Round 2 F-03):
+# Source: https://w3id.org/ro/crate/1.2/context
+#         (ResearchObject/ro-crate@acc972ded9a0c2550fc3da957a1ffd1e61c6cece docs/_specification/1.2/context.jsonld)
+VENDORED_RO_CRATE_CONTEXT_PATH = Path(__file__).resolve().parent / "ro_crate_1_2_context.jsonld"
+VENDORED_RO_CRATE_CONTEXT_SHA256 = "27a661f6082735563d9f83145a63876cbe0c0b78624332d3ca05053253eb0d41"
+
+
+@contextmanager
+def _vendored_rocrate_1_2_context():
+    """Serve ONLY `https://w3id.org/ro/crate/1.2/context` from the SHA-256-pinned vendored file."""
+    if not VENDORED_RO_CRATE_CONTEXT_PATH.is_file():
+        yield
+        return
+    raw_bytes = VENDORED_RO_CRATE_CONTEXT_PATH.read_bytes()
+    actual_sha = sha256_file(VENDORED_RO_CRATE_CONTEXT_PATH)
+    if actual_sha != VENDORED_RO_CRATE_CONTEXT_SHA256:
+        raise CrateValidationError(
+            f"Vendored RO-Crate 1.2 context SHA-256 mismatch: {actual_sha} != {VENDORED_RO_CRATE_CONTEXT_SHA256}",
+            code="rocrate-context-corrupt",
+        )
+    parsed_doc = json.loads(raw_bytes.decode("utf-8"))
+    target_urls = {RO_CRATE_CONTEXT, RO_CRATE_CONTEXT.rstrip("/") + "/"}
+
+    import requests
+    from rdflib.plugins.shared.jsonld import context as jsonld_context
+    from rdflib.plugins.shared.jsonld import util as jsonld_util
+    from rocrate_validator.utils import document_loader as rv_doc_loader
+    from rocrate_validator.utils.http import HttpRequester
+
+    orig_fetch = rv_doc_loader._fetch_json_ld
+    orig_util_s2j = jsonld_util.source_to_json
+    orig_ctx_s2j = jsonld_context.source_to_json
+    base_rdflib_s2j = rv_doc_loader._original_source_to_json
+    orig_http_getattr = HttpRequester.__getattr__
+
+    def _local_fetch(url: str) -> Any:
+        if isinstance(url, str) and url in target_urls:
+            return parsed_doc
+        return orig_fetch(url)
+
+    def _local_s2j(source: Any, fragment_id: Any = None, extract_all_scripts: bool = False):
+        if isinstance(source, str) and source in target_urls:
+            return parsed_doc, None
+        return base_rdflib_s2j(source, fragment_id, extract_all_scripts)
+
+    def _local_http_getattr(self: Any, name: str):
+        orig_callable = orig_http_getattr(self, name)
+        if name.lower() not in {"get", "head"}:
+            return orig_callable
+
+        def _wrapped(url: str, *args: Any, **kwargs: Any):
+            if isinstance(url, str) and url in target_urls:
+                resp = requests.Response()
+                resp.status_code = 200
+                resp._content = raw_bytes if name.lower() == "get" else b""
+                resp.url = url
+                resp.headers["Content-Type"] = "application/ld+json"
+                return resp
+            return orig_callable(url, *args, **kwargs)
+
+        return _wrapped
+
+    rv_doc_loader._fetch_json_ld = _local_fetch
+    jsonld_util.source_to_json = _local_s2j
+    jsonld_context.source_to_json = _local_s2j
+    HttpRequester.__getattr__ = _local_http_getattr  # type: ignore[method-assign]
+    try:
+        yield
+    finally:
+        rv_doc_loader._fetch_json_ld = orig_fetch
+        jsonld_util.source_to_json = orig_util_s2j
+        jsonld_context.source_to_json = orig_ctx_s2j
+        HttpRequester.__getattr__ = orig_http_getattr  # type: ignore[method-assign]
+
+
 def run_roc_validator(
     crate_dir: Path,
     *,
     strict_recommended: bool = True,
     check_remote_urls: bool = False,
 ) -> dict[str, Any]:
-    """Validate crate_dir against official `roc-validator` `ro-crate-1.2` profile."""
+    """Validate crate_dir against official `roc-validator` `ro-crate-1.2` profile (100% offline)."""
     try:
         from rocrate_validator import models, services
     except ImportError as exc:
@@ -1693,7 +1774,11 @@ def run_roc_validator(
         requirement_severity=severity,
         skip_availability_check=not check_remote_urls,
     )
-    result = services.validate(settings)
+    if check_remote_urls:
+        result = services.validate(settings)
+    else:
+        with _vendored_rocrate_1_2_context():
+            result = services.validate(settings)
 
     required_issues = []
     recommended_issues = []
@@ -1717,6 +1802,8 @@ def run_roc_validator(
 
     summary = {
         "profile": "ro-crate-1.2",
+        "offline_context_vendored": not check_remote_urls,
+        "vendored_context_sha256": VENDORED_RO_CRATE_CONTEXT_SHA256 if not check_remote_urls else None,
         "required_issues": required_issues,
         "recommended_issues": non_exempt_recommended,
         "exempt_recommended_advisories": exempt_recommended,

@@ -105,6 +105,16 @@ ADAPTER_TAR_PREFIXES: frozenset[str] = frozenset(
 )
 
 
+def is_volatile_git_stat_cache(rel_posix: str) -> bool:
+    """Return True for git's local stat cache (`.git/index`), which `git status` rewrites (Round 2 F-08).
+
+    Every tracked file in `source/` plus `.git/HEAD`, `.git/objects/`, `.git/refs/`,
+    and `.git/config` remains individually hashed in both Tier-1 and Tier-2 manifests;
+    only `.git/index` is excluded so read-only `git status` never breaks the crate seal.
+    """
+    return rel_posix == ".git/index" or rel_posix.endswith("/.git/index")
+
+
 def is_seal_layer_path(rel_posix: str) -> bool:
     if rel_posix in SEAL_LAYER_TOP_FILES:
         return True
@@ -197,7 +207,7 @@ def build_payload_manifest(
     total_bytes = 0
 
     for rel, path in _iter_crate_files(crate_dir):
-        if is_seal_layer_path(rel):
+        if is_seal_layer_path(rel) or is_volatile_git_stat_cache(rel):
             continue
         digest = sha256_file(path)
         size = path.stat().st_size
@@ -243,7 +253,7 @@ def build_crate_manifest(
     total_bytes = 0
 
     for rel, path in _iter_crate_files(crate_dir):
-        if rel == "crate_manifest.json":
+        if rel == "crate_manifest.json" or is_volatile_git_stat_cache(rel):
             continue
         digest = sha256_file(path)
         size = path.stat().st_size
@@ -307,7 +317,9 @@ def verify_manifests(crate_dir: Path) -> dict[str, Any]:
 
     # 1. Verify Tier-1 payload manifest
     actual_payload_files = {
-        rel: p for rel, p in _iter_crate_files(root) if not is_seal_layer_path(rel)
+        rel: p
+        for rel, p in _iter_crate_files(root)
+        if not is_seal_layer_path(rel) and not is_volatile_git_stat_cache(rel)
     }
     expected_payload = payload_m.get("files", {})
     missing_payload = sorted(set(expected_payload) - set(actual_payload_files))
@@ -351,7 +363,9 @@ def verify_manifests(crate_dir: Path) -> dict[str, Any]:
 
     # 2. Verify Tier-2 crate seal manifest
     actual_all_files = {
-        rel: p for rel, p in _iter_crate_files(root) if rel != "crate_manifest.json"
+        rel: p
+        for rel, p in _iter_crate_files(root)
+        if rel != "crate_manifest.json" and not is_volatile_git_stat_cache(rel)
     }
     expected_all = crate_m.get("files", {})
     missing_all = sorted(set(expected_all) - set(actual_all_files))

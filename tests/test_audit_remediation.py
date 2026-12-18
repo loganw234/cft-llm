@@ -1,4 +1,4 @@
-"""Regression & planted-fault negative-control tests for Round 1 audit findings (F-01..F-14)."""
+"""Regression & planted-fault negative-control tests for Round 1 & Round 2 audit findings."""
 
 from __future__ import annotations
 
@@ -452,3 +452,381 @@ def test_f13_micro_scorer_rewards_valid_fresh_idiom_and_rejects_missing_idiom() 
     r_cftl_bad, c_cftl_bad = scorer.score(bad_cftl, rec_cftl)
     assert r_cftl_good == 1.0 and c_cftl_good == "ok"
     assert r_cftl_bad < 1.0 and c_cftl_bad == "requirement-missing-cyclic"
+
+
+# ---------------------------------------------------------------------------
+# Round 2 F-02: setact/actall preamble bypass defeat & predication tracking
+# ---------------------------------------------------------------------------
+
+
+def test_r2_f02_setact_actall_preamble_defeated_and_true_predication_preserved() -> None:
+    auth = load_authority()
+    v21_tasks = {t.task_id: t for t in build_benchmark_v2_1()}
+    heldout = load_heldout_hashes_v2()
+
+    # Exact Claude Opus 5.5 adversarial construction: `setact r0; actall` preamble
+    # before dead writes to r7 (which is immediately overwritten before deposit).
+    def _make_preamble_dead_padded(fmt: str = "fp64", deposits: int = 1) -> str:
+        dep_lines = "deposit r7\n" if deposits == 1 else "deposit r7\ndeposit r4\n"
+        return (
+            "```cfta\n"
+            f".format {fmt}\n"
+            f".deposits {deposits}\n"
+            "setact r0\n"
+            "actall\n"
+            "repeat 2\n"
+            "fma r7, r0, r1, r2\n"
+            "recip_seed r7, r0\n"
+            "rsqrt_seed r7, r0\n"
+            "augadd r7, r0, r1\n"
+            "augerr r7, r0, r1\n"
+            "cmplt r7, r0, r1\n"
+            "select r7, r0, r1, r7\n"
+            "min r7, r0, r1\n"
+            "ixor r7, r0, r1\n"
+            "stl r7, 0\n"
+            "ldl r7, 0\n"
+            "stx r7, r8\n"
+            "ldx r7, r8\n"
+            "endrep\n"
+            "mul r7, r0, r0\n"
+            "mul r4, r1, r1\n"
+            "mul r5, r2, r2\n"
+            "add r7, r7, r4\n"
+            "add r7, r7, r5\n"
+            f"{dep_lines}"
+            "halt\n"
+            "```"
+        )
+
+    preamble_dead_padded = _make_preamble_dead_padded("fp64", 1)
+    # Prove the adversarial program actually assembles cleanly (never passes test via asm-error!)
+    raw_src = preamble_dead_padded.split("```cfta\n", 1)[1].rsplit("\n```", 1)[0]
+    chk_adv, prog_adv = verify_cfta(auth, raw_src)
+    assert chk_adv.assemble_ok and prog_adv is not None, f"Test fixture failed to assemble: {chk_adv}"
+
+    cfta_explore = [t for t in v21_tasks.values() if t.family == "explore" and t.language == "cfta"]
+    assert len(cfta_explore) == 9
+    for t in cfta_explore:
+        v = t.score_fn(auth, preamble_dead_padded, heldout)
+        assert not v.passed, f"setact/actall dead-code bypass slipped past {t.task_id}!"
+
+    # Even with matching .format and .deposits 2, all 8 opcode-requiring Explore tasks must refuse
+    # specifically with requirement-missing-live-op!
+    fmt_by_task = {
+        "v2_cfta_explore_fp128_kernel": "fp128",
+        "v2_cfta_explore_fp32_compact": "fp32",
+    }
+    opcode_explore_ids = [t.task_id for t in cfta_explore if t.task_id != "v2_cfta_explore_multi_deposit_2d"]
+    assert len(opcode_explore_ids) == 8
+    for tid in opcode_explore_ids:
+        prog_str = _make_preamble_dead_padded(fmt_by_task.get(tid, "fp64"), 2)
+        v = v21_tasks[tid].score_fn(auth, prog_str, heldout)
+        assert not v.passed, f"setact/actall dead-code bypass slipped past {tid}!"
+        assert v.failure_code == "requirement-missing-live-op", f"{tid} gave {v.failure_code}: {v.failure_detail}"
+
+    # FMA-required spec task: unfused mul+add computing exact 0.2x^4 - (1/3)x^3 + 0.5x^2 - x + 2
+    # with a dead fma behind `setact r0; actall` must assemble, match oracle, and fail requirement-missing-live-op
+    unfused_horner4 = (
+        "```cfta\n"
+        ".format fp64\n"
+        ".deposits 1\n"
+        ".const C4 = 0.2\n"
+        ".const C3 = -0.333333333333333333333\n"
+        ".const C2 = 0.5\n"
+        ".const C1 = -1.0\n"
+        ".const C0 = 2.0\n"
+        "setact r0\n"
+        "actall\n"
+        "fma r3, r0, r1, r2\n"
+        "mul r3, C4, r0\n"
+        "add r3, r3, C3\n"
+        "mul r3, r3, r0\n"
+        "add r3, r3, C2\n"
+        "mul r3, r3, r0\n"
+        "add r3, r3, C1\n"
+        "mul r3, r3, r0\n"
+        "add r3, r3, C0\n"
+        "deposit r3\n"
+        "halt\n"
+        "```"
+    )
+    chk_h, _ = verify_cfta(auth, unfused_horner4.split("```cfta\n", 1)[1].rsplit("\n```", 1)[0])
+    assert chk_h.assemble_ok, f"Unfused horner fixture failed to assemble: {chk_h}"
+    v_horner = v21_tasks["shared_spec_horner4_cfta"].score_fn(auth, unfused_horner4, heldout)
+    assert not v_horner.passed
+    assert v_horner.failure_code == "requirement-missing-live-op"
+
+    # Positive control: genuine active predication preserves both pre-setact init and predicated write
+    real_pred = (
+        ".format fp64\n"
+        ".deposits 1\n"
+        "mul r3, r0, r0\n"
+        "setact r1\n"
+        "fma r3, r0, r2, r3\n"
+        "actall\n"
+        "deposit r3\n"
+        "halt\n"
+    )
+    _chk, prog_pred = verify_cfta(auth, real_pred)
+    assert prog_pred is not None
+    live_ops, _, _ = analyze_cfta_live_opcodes(auth, prog_pred)
+    assert {"mul", "setact", "fma", "deposit"}.issubset(live_ops)
+
+    # Genuine Collatz reference with active setact predication still passes v2.1
+    v_collatz = v21_tasks["cfta_spec_collatz_8steps_fp64"].score_fn(
+        auth, REFERENCE_SOLUTIONS_V2_1["cfta_spec_collatz_8steps_fp64"], heldout
+    )
+    assert v_collatz.passed, f"Collatz predication reference regressed: {v_collatz}"
+
+
+# ---------------------------------------------------------------------------
+# Round 2 F-03: 100% Offline RO-Crate 1.2 validation via vendored context
+# ---------------------------------------------------------------------------
+
+
+def test_r2_f03_roc_validator_runs_offline_with_sockets_blocked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import importlib.util
+    import socket
+    import urllib.request
+
+    if importlib.util.find_spec("rocrate_validator") is None:
+        pytest.skip("roc-validator not installed")
+
+    from cft_llm.rocrate.builder import (
+        VENDORED_RO_CRATE_CONTEXT_SHA256,
+        run_roc_validator,
+    )
+    import importlib.util as _ilu
+
+    spec = _ilu.spec_from_file_location("test_rocrate_helper", Path(__file__).with_name("test_rocrate.py"))
+    assert spec and spec.loader
+    tr_mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(tr_mod)
+
+    crate = tr_mod._build_fixture_crate(tmp_path)
+
+    def _deny_network(*_args, **_kwargs):
+        raise OSError("network disabled in offline test")
+
+    monkeypatch.setattr(socket, "create_connection", _deny_network)
+    monkeypatch.setattr(urllib.request, "urlopen", _deny_network)
+
+    res = run_roc_validator(crate, strict_recommended=True)
+    assert res["passed_required"] is True
+    assert res["passed_recommended"] is True
+    assert res["offline_context_vendored"] is True
+    assert res["vendored_context_sha256"] == VENDORED_RO_CRATE_CONTEXT_SHA256
+
+
+# ---------------------------------------------------------------------------
+# Round 2 F-05: Pure non-hybrid v2.1 rescore on failing cancellation rows
+# ---------------------------------------------------------------------------
+
+
+def test_r2_f05_rescore_v2_1_updates_failing_cancellation_rows(tmp_path: Path) -> None:
+    from cft_llm.benchmark.rescore_v2_1 import HARDENED_ORACLE_TASKS, _rescore_cloud_archive
+
+    assert HARDENED_ORACLE_TASKS == {
+        "cfta_goal_compensated_sum3",
+        "v2_cfta_goal_compensated_lin3",
+    }
+
+    # Build a synthetic 1-run cloud archive containing a v2.0-failing sum3 completion
+    # that passed 2/4 lanes under v2.0 (reward ~ 0.60) but only 2/9 lanes under v2.1 (lower partial credit).
+    raw_dir = tmp_path / "cloud_runs" / "eval_multiseed" / "qwen3-4b__base__base__seed42"
+    raw_dir.mkdir(parents=True)
+    # Program outputs r0 + r1 + r2 naively: loses cancellation lanes but gets exact small-sum lanes
+    naive_sum3 = (
+        "<think>add them</think>\n"
+        "```cfta\n.format fp64\n.deposits 1\nadd r3, r0, r1\nadd r3, r3, r2\ndeposit r3\nhalt\n```"
+    )
+    # Under v2.0, suppose recorded reward was a dummy 0.7777 (distinct from true v2.1 partial credit)
+    row = {
+        "task_id": "cfta_goal_compensated_sum3",
+        "language": "cfta",
+        "family": "goal",
+        "slice_name": "cfta-native",
+        "source": "v1",
+        "passed": False,
+        "reward": 0.7777,
+        "failure_code": "oracle-mismatch",
+        "gen_tokens": 64,
+        "raw_completion": naive_sum3,
+    }
+    (raw_dir / "results.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    (raw_dir / "summary.json").write_text(
+        json.dumps(
+            {
+                "model_key": "qwen3-4b",
+                "arm": "base",
+                "stage": "base",
+                "suite": "v2",
+                "seed": 42,
+                "gen_kwargs": {"max_new_tokens": 8192, "seed": 42},
+                "scores": {"overall": {"n": 1, "passed": 0, "pass_rate": 0.0, "mean_reward": 0.7777}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    tar_path = tmp_path / "cloud.tar.gz"
+    with tarfile.open(tar_path, "w:gz") as tf:
+        tf.add(tmp_path / "cloud_runs", arcname="cloud_runs")
+
+    out_cloud = tmp_path / "cloud_v2_1.json"
+    delta = _rescore_cloud_archive(tar_path, out_cloud, workers=1)
+    assert delta["total_rows"] == 1
+    assert delta["total_v2_0_passes"] == 0
+    assert delta["total_v2_1_passes"] == 0
+    agg = json.loads(out_cloud.read_text(encoding="utf-8"))
+    assert agg["benchmark_version"] == "v2.1"
+    g = agg["groups"][0]
+    # Pure v2.1 partial credit must replace the stale v2.0 0.7777 reward on the failing cancellation row!
+    assert g["overall_mean_reward"]["mean"] != 0.7777
+    assert 0.0 < g["overall_mean_reward"]["mean"] < 0.7777
+
+
+# ---------------------------------------------------------------------------
+# Round 2 F-07: verify/run.sh refuses PYTHON=/bin/true & binds receipt metadata
+# ---------------------------------------------------------------------------
+
+
+def test_r2_f07_verify_run_sh_refuses_bin_true_and_binds_receipt_metadata(tmp_path: Path) -> None:
+    if os.name == "nt":
+        pytest.skip("bash verify/run.sh test runs on Linux/WSL")
+    import sys
+
+    # Inert PYTHON=/bin/true MUST fail (positive liveness probe + stage sentinel)
+    env_true = dict(os.environ)
+    env_true["PYTHON"] = "/bin/true"
+    env_true["STATEROOT"] = str(tmp_path / "runs_true")
+    proc_true = subprocess.run(
+        ["bash", str(REPO_ROOT / "verify" / "run.sh"), "--only", "controls"],
+        env=env_true,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_true.returncode != 0, "Inert PYTHON=/bin/true must FAIL verify/run.sh!"
+
+    # Real interpreter emits commit-bound stages.jsonl metadata & controls-leak nonce
+    state_ok = tmp_path / "runs_ok"
+    env_ok = dict(os.environ)
+    env_ok["PYTHON"] = sys.executable
+    env_ok["STATEROOT"] = str(state_ok)
+    proc_ok = subprocess.run(
+        ["bash", str(REPO_ROOT / "verify" / "run.sh"), "--only", "controls-leak"],
+        env=env_ok,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_ok.returncode == 0, f"controls-leak failed: {proc_ok.stdout}\n{proc_ok.stderr}"
+    run_dirs = [p for p in state_ok.iterdir() if p.is_dir()]
+    assert len(run_dirs) == 1
+    stages_lines = (run_dirs[0] / "stages.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(stages_lines) == 1
+    rec = json.loads(stages_lines[0])
+    assert rec["stage"] == "controls-leak"
+    assert rec["verdict"] == "ok"
+    assert rec["run_id"] == run_dirs[0].name
+    assert len(rec["commit"]) == 40
+    assert rec["python"] == sys.executable
+    assert rec["python_version"]
+
+
+# ---------------------------------------------------------------------------
+# Round 2 F-08: Volatile .git/index excluded from manifests while .git/HEAD stays sealed
+# ---------------------------------------------------------------------------
+
+
+def test_r2_f08_git_index_mutation_does_not_break_seal_but_head_mutation_does(tmp_path: Path) -> None:
+    from cft_llm.rocrate.manifest import (
+        build_payload_manifest,
+        verify_manifests,
+        write_payload_manifest,
+    )
+    from cft_llm.rocrate.builder import _write_seal_layer
+    from cft_llm.rocrate.schema import AuthorMetadata, CrateIntegrityError
+    from cft_llm.authority import CFT_FP256_COMMIT
+    import importlib.util as _ilu
+
+    spec = _ilu.spec_from_file_location("test_rocrate_helper", Path(__file__).with_name("test_rocrate.py"))
+    assert spec and spec.loader
+    tr_mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(tr_mod)
+
+    crate = tr_mod._build_fixture_crate(tmp_path)
+    # Add realistic .git/HEAD + .git/index files and re-seal payload/crate manifests
+    for repo_name in ("cft-llm", "cft-fp256"):
+        gdir = crate / "source" / repo_name / ".git"
+        gdir.mkdir(parents=True, exist_ok=True)
+        (gdir / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+        (gdir / "index").write_bytes(b"DIRC\x00\x00\x00\x02initial-index-bytes")
+
+    pm_old = json.loads((crate / "payload_manifest.json").read_text(encoding="utf-8"))
+    pm = build_payload_manifest(
+        crate,
+        crate_version="1.0.0",
+        crate_profile="audit",
+        cft_llm_commit=pm_old["cft_llm_commit"],
+        cft_fp256_commit=CFT_FP256_COMMIT,
+    )
+    pm["metadata"] = pm_old["metadata"]
+    write_payload_manifest(crate, pm)
+    _write_seal_layer(
+        crate_dir=crate,
+        crate_version="1.0.0",
+        crate_profile="audit",
+        date_published="2026-12-17",
+        author=AuthorMetadata(),
+        doi=None,
+        payload_manifest=pm,
+        include_adapters=False,
+        sha256_sums={},
+        external_adapter_sizes={},
+        audits=[],
+    )
+
+    assert "source/cft-llm/.git/index" not in pm["files"]
+    assert "source/cft-fp256/.git/index" not in pm["files"]
+    assert "source/cft-llm/.git/HEAD" in pm["files"]
+    assert "source/cft-fp256/.git/HEAD" in pm["files"]
+
+    # Simulating `git status` refreshing stat-cache in .git/index MUST NOT break the seal
+    (crate / "source" / "cft-llm" / ".git" / "index").write_bytes(b"DIRC\x00\x00\x00\x02refreshed-stat-cache")
+    (crate / "source" / "cft-fp256" / ".git" / "index").write_bytes(b"DIRC\x00\x00\x00\x02refreshed-stat-cache")
+    verify_manifests(crate)
+
+    # Tampering with .git/HEAD MUST STILL fail loudly
+    (crate / "source" / "cft-llm" / ".git" / "HEAD").write_text("deadbeef\n", encoding="utf-8")
+    with pytest.raises(CrateIntegrityError) as ei:
+        verify_manifests(crate)
+    assert ei.value.code == "crate-manifest-mismatch"
+
+
+# ---------------------------------------------------------------------------
+# Round 2 F-10: Exact Fraction oracles at extreme magnitudes (~2^900 / 1e271)
+# ---------------------------------------------------------------------------
+
+
+def test_r2_f10_exact_fraction_oracles_at_extreme_magnitudes() -> None:
+    import mpmath
+    from cft_llm.benchmark.suite import _oracle_comp_sum3
+    from cft_llm.benchmark.suite_v2 import _oracle_comp_lin3
+
+    big = 2**900  # ~8.45e270: completely swamps fixed mpmath.workdps(100)!
+    with mpmath.workdps(85):
+        # 2*big + (-2*big + 3) + 2*1 = 5 exactly
+        got_lin3 = _oracle_comp_lin3(Fraction(big), Fraction(-2 * big + 3), Fraction(1))
+        assert got_lin3 == [mpmath.mpf(5)]
+
+        # big + (-big) + 7/4 = 1.75 exactly
+        got_sum3 = _oracle_comp_sum3(Fraction(big), Fraction(-big), Fraction(7, 4))
+        assert got_sum3 == [mpmath.mpf("1.75")]
+
+        # Also works when passed exact decimal string representations
+        got_lin3_str = _oracle_comp_lin3("1e250", "-2e250", "3.5")
+        assert got_lin3_str == [mpmath.mpf(7)]

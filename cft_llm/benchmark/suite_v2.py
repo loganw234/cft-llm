@@ -17,6 +17,7 @@ packaged training traces and `cft-fp256/programs/`.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -347,10 +348,18 @@ def _oracle_tanh(a, _b, _c):
         return [mpmath.tanh(mpmath.mpf(a))]
 
 
+def _as_exact_fraction(val) -> Fraction:
+    if isinstance(val, (Fraction, int, float)):
+        return Fraction(val)
+    return Fraction(Decimal(str(val).strip()))
+
+
 def _oracle_comp_lin3(a, b, c):
+    """Exact Fraction oracle for 2*(a+b+c)-b (zero precision loss at any finite fp64 magnitude, F-10)."""
+    fa, fb, fc = _as_exact_fraction(a), _as_exact_fraction(b), _as_exact_fraction(c)
+    exact = 2 * (fa + fb + fc) - fb
     with mpmath.workdps(100):
-        a, b, c = mpmath.mpf(a), mpmath.mpf(b), mpmath.mpf(c)
-        return [2 * (a + b + c) - b]
+        return [mpmath.mpf(exact.numerator) / mpmath.mpf(exact.denominator)]
 
 
 def _oracle_sqrt(a, _b, _c):

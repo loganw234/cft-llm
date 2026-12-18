@@ -19,6 +19,7 @@ from typing import Any
 
 import matplotlib
 matplotlib.use("Agg")
+matplotlib.rcdefaults()
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import matplotlib.ticker as mticker

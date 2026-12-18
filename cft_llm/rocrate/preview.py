@@ -368,7 +368,7 @@ audited_core_sha256:    {_h(core_sha)}</code></pre>
     <pre><code>W="$(mktemp -d)"
 export PYTHONDONTWRITEBYTECODE=1
 
-# 1. Verify cryptographic manifests, RO-Crate 1.2 schema, and registered audits
+# 1. Verify cryptographic manifests, offline RO-Crate 1.2 schema (vendored context), and registered audits
 bash validate.sh
 
 # 2. Run authority pin, pytest suite, and all 4 planted-fault negative controls offline
@@ -392,7 +392,7 @@ PYTHONPATH=source/cft-llm python3 -B -m cft_llm.data.build_datasets \\
     <h2>Primary Crate Contents</h2>
     <ul>
       <li><a href="REPRODUCE.md"><code>REPRODUCE.md</code></a> &amp; <a href="validate.sh"><code>validate.sh</code></a> — End-to-end read-only offline &amp; GPU reproduction guide</li>
-      <li><a href="source/cft-llm/docs/cft-llm.pdf"><code>source/cft-llm/docs/cft-llm.pdf</code></a> — 25-page monograph (<em>What specialization buys</em>; see Round 1 remediation notes for companion errata)</li>
+      <li><a href="source/cft-llm/docs/cft-llm.pdf"><code>source/cft-llm/docs/cft-llm.pdf</code></a> — Monograph (<em>What specialization buys</em>; see <code>audits/archive/</code> for prior-round audit reports &amp; remediation notes)</li>
       <li><a href="source/cft-llm/README.md"><code>source/cft-llm/README.md</code></a> &amp; <a href="source/cft-llm/docs/LEDGER.md"><code>source/cft-llm/docs/LEDGER.md</code></a> — Project summary &amp; append-only experiment ledger</li>
       <li><a href="source/cft-llm/docs/v2_0_vs_v2_1_delta.json"><code>docs/v2_0_vs_v2_1_delta.json</code></a> &amp; <a href="source/cft-llm/docs/stats_summary.json"><code>docs/stats_summary.json</code></a> — Audited <code>benchmark_v2.1</code> rescoring delta &amp; exact statistical tests</li>
       <li><a href="source/cft-llm/"><code>source/cft-llm/</code></a> &amp; <a href="source/cft-fp256/"><code>source/cft-fp256/</code></a> — Pinned experiment codebase + pinned formal verifier authority</li>

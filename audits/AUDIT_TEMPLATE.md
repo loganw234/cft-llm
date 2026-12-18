@@ -18,7 +18,7 @@ auditor:
 
 target:
   crate_name: "cft-llm"
-  crate_version: "1.0.0"
+  crate_version: "<REPLACE_crate_version_FROM_payload_manifest.json>"
   # Copy BOTH payload_manifest_sha256 and core_experiment_sha256 verbatim from payload_manifest.json.
   audited_payload_sha256: "<REPLACE_64_HEX_FROM_payload_manifest.json>"
   audited_core_sha256: "<REPLACE_64_HEX_core_experiment_sha256_FROM_payload_manifest.json>"
@@ -50,17 +50,17 @@ dimension_ratings:
 # Record every mechanical command you ran (or honestly mark SKIPPED_NO_SHELL / SKIPPED_NO_GPU).
 mechanical_checks:
   - check_id: "MC-01-MANIFEST"
-    command: "python -m cft_llm.rocrate validate ."
+    command: "bash validate.sh"
     status: "<REPLACE_PASS | FAIL | SKIPPED_NO_SHELL>"
     exit_code: null
     observed_summary: "<REPLACE_concrete observed output>"
   - check_id: "MC-02-VERIFY-GATE"
-    command: "bash source/cft-llm/verify/run.sh --budget quick"
+    command: "STATEROOT=\"$W/verify-runs\" bash source/cft-llm/verify/run.sh --budget quick"
     status: "<REPLACE_PASS | FAIL | SKIPPED_NO_SHELL>"
     exit_code: null
     observed_summary: "<REPLACE_concrete observed output including stage counts>"
   - check_id: "MC-03-BENCHMARK-FREEZE"
-    command: "python -m cft_llm.benchmark.freeze --check && python -m cft_llm.benchmark.freeze_v2 --check"
+    command: "PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze --check && PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze_v2 --check --recompute-corpus-hashes"
     status: "<REPLACE_PASS | FAIL | SKIPPED_NO_SHELL>"
     exit_code: null
     observed_summary: "<REPLACE_concrete observed output>"
@@ -103,7 +103,7 @@ claim_verifications:
     notes: "<REPLACE_concrete verification evidence>"
 
   - claim_id: "C-03"
-    claim_summary: "5-seed benchmark_v2 headline scaling (~2.1-2.9x pass@1): 4B combined STaR (47.1+/-4.8%, pass@5 70.0%) beats zero-shot Qwen3-8B (38.5+/-3.0%, pass@5 55.6%); 4B combined GRPO v2 reaches 73.3% pass@5 matching Qwen3-14B (72.2%)."
+    claim_summary: "5-seed benchmark_v2 headline scaling (~2.1-2.9x pass@1): 4B combined STaR (212/450 = 47.1+/-4.8%, pass@5 70.0%) beats zero-shot Qwen3-8B (173/450 = 38.4+/-3.0%, pass@5 55.6%) by +8.7 pp; 4B combined GRPO v2 reaches 73.3% pass@5 matching Qwen3-14B (72.2%)."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:
@@ -112,16 +112,17 @@ claim_verifications:
     notes: "<REPLACE_recomputed numbers and statistical verification>"
 
   - claim_id: "C-04"
-    claim_summary: "At 8k cap, 4B combined post-SFT methods (STaR/GRPO-v1/SFT/GRPO-v2) sit within sampling noise (p > 0.25); unanchored beta=0.0 narrows pass@5 while SFT-KL beta=0.04 preserves 73.3% pass@5 and posts largest 16k lift (47.0+/-4.6%)."
+    claim_summary: "At 8k cap, no pairwise pass@1 difference among 4B combined post-SFT methods (STaR/GRPO-v1/SFT/GRPO-v2) reaches p < 0.05 (min unadjusted paired t p = 0.061, Holm-adjusted p >= 0.366); directionally, unanchored beta=0.0 narrows pass@5 while SFT-KL beta=0.04 preserves 73.3% pass@5 and posts largest 16k lift (47.0+/-4.6%)."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:
       - "source/cft-llm/docs/cloud_v2_results.json"
+      - "source/cft-llm/docs/stats_summary.json"
       - "source/cft-llm/cft_llm/train/grpo.py"
     notes: "<REPLACE_recomputed p-values, pass@k checks, and KL-anchoring code audit>"
 
   - claim_id: "C-05"
-    claim_summary: "Asymmetric cross-abstraction transfer & combined synergy: .cftl-only collapses .cfta (0.0-3.6%); 4B .cfta-only hits 33.3% .cfta while retaining 44.0% .cftl; 50/50 combined resolves forgetting at both scales."
+    claim_summary: "Asymmetric cross-abstraction transfer & combined synergy: .cftl-only collapses .cfta (0.0-3.6%); 4B .cfta-only hits #1 .cfta among trained arms (33.3%) with partial .cftl retention (44.0% vs 48.9% 4B base); 50/50 combined resolves forgetting at both scales."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:
@@ -130,13 +131,14 @@ claim_verifications:
     notes: "<REPLACE_verified per-language numbers across both scales>"
 
   - claim_id: "C-06"
-    claim_summary: "Doubling thinking cap to 16k yields zero lift for 4B base (33.0% vs 33.8% despite cutting timeouts 17.4 -> 3.3), demonstrating a capability ceiling rather than token truncation."
+    claim_summary: "Doubling thinking cap to 16k yields zero lift for Qwen3-4B base on matched seeds 42-44 (96/270 = 35.6% -> 89/270 = 33.0%, McNemar p = 0.382, despite cutting timeouts 15.0 -> 3.33/seed), demonstrating a Qwen3-4B capability ceiling (contrasting with zero-shot Qwen4-35B-A3B BF16, which lifts 44/90 -> 58/90, p = 0.0094)."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:
       - "source/cft-llm/docs/cloud_v2_results.json"
+      - "source/cft-llm/docs/stats_summary.json"
       - "artifacts/evals/cloud-eval-v2-182-runs.tar.gz"
-    notes: "<REPLACE_verified 8k vs 16k 4B base metrics>"
+    notes: "<REPLACE_verified 8k vs 16k 4B base and Qwen4 BF16 metrics>"
 
   - claim_id: "C-07"
     claim_summary: "Phase 3 3-seed training replication shows 6/6 monotonic 4B verifier-reward gain (pooled p=0.012) while binary pass rate splits 2/6 up / 2/6 tied / 2/6 down; max_seq=6144 truncation and 1-eval-seed confound are honestly disclosed."
@@ -159,7 +161,7 @@ claim_verifications:
     notes: "<REPLACE_verified raw_before_audit vs rescored files and code guard>"
 
   - claim_id: "C-09"
-    claim_summary: "Frontier zero-shot baselines (360 Gemini v2 transcripts, DeepSeek, local Qwen4) were scored fairly with 0 disallowed tool calls and both strict <=8,192-token and uncapped native scores reported."
+    claim_summary: "Frontier zero-shot baselines (360 Gemini v2 transcripts, DeepSeek, local Qwen4) were scored fairly with attested zero disallowed tool calls (tool_audit_disqualified: [] in summaries; raw API tool-event streams not archived) and both strict <=8,192-token and native/max-cap scores reported."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:

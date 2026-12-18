@@ -10,6 +10,8 @@ PYTHON="${PYTHON:-$WORK_DIR/venv/bin/python}"
 
 export PYTHONPATH="$REPO_DIR${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE="${PYTHONDONTWRITEBYTECODE:-1}"
+# Isolate from host site matplotlibrc so PNGs reproduce byte-identically (Round 2 F-09)
+unset MATPLOTLIBRC || true
 
 EXTRA_ARGS=()
 if [ -n "${ASSETS_DIR:-}" ]; then

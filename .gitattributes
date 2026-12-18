@@ -8,3 +8,4 @@
 *.jsonl text eol=lf
 *.cftl text eol=lf
 *.cfta text eol=lf
+*.jsonld -text

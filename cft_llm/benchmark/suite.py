@@ -17,6 +17,7 @@ HonestFramework §§1, 3, 6:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from fractions import Fraction
 import hashlib
 import json
@@ -224,6 +225,16 @@ def _oracle_scratch_reverse_sum(a, b, _c):
 # ======================================================================
 # Benchmark task registry (single source of truth: build_benchmark())
 # ======================================================================
+
+def _oracle_comp_sum3(a, b, c):
+    """Exact Fraction oracle for a + b + c (zero precision loss at any finite fp64 magnitude, F-10)."""
+    def _f(v):
+        return Fraction(v) if isinstance(v, (Fraction, int, float)) else Fraction(Decimal(str(v).strip()))
+
+    exact = _f(a) + _f(b) + _f(c)
+    with mpmath.workdps(100):
+        return [mpmath.mpf(exact.numerator) / mpmath.mpf(exact.denominator)]
+
 
 def build_benchmark() -> tuple[BenchmarkTask, ...]:
     """Construct the frozen 30-task held-out benchmark suite."""
@@ -880,7 +891,7 @@ def build_benchmark() -> tuple[BenchmarkTask, ...]:
         a_inputs=["1e16", "-1e16", Fraction(1, 3), "1e20"],
         b_inputs=[Fraction(1), Fraction(1), Fraction(1, 7), Fraction(5)],
         c_inputs=["-1e16", "1e16", Fraction(-1, 3), "-1e20"],
-        oracle_fn=lambda a, b, c: [mpmath.mpf(a) + mpmath.mpf(b) + mpmath.mpf(c)],
+        oracle_fn=_oracle_comp_sum3,
         expected_fmt="fp64",
         expected_deposits=1,
         rel_tol=1e-13,

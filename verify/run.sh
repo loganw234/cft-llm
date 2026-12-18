@@ -129,18 +129,30 @@ mkdir -p "$RUNDIR"
 STAGE_TMP="$(mktemp -d)"
 trap 'rm -rf "$STAGE_TMP"' EXIT
 JSONL="$RUNDIR/stages.jsonl"
+FULL_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo "$COMMIT")"
+
+# Positive interpreter liveness probe (Round 2 F-07: blocks inert PYTHON=/bin/true and /bin/false)
+PY_PROBE="$("$PYTHON" -c "import sys; print(f'CFT_PY_OK {sys.version.split()[0]}')" 2>/dev/null || true)"
+case "$PY_PROBE" in
+  "CFT_PY_OK "*) PY_VERSION="${PY_PROBE#CFT_PY_OK }" ;;
+  *) die "PYTHON=$PYTHON failed positive interpreter liveness probe (got: '$PY_PROBE')" ;;
+esac
+RUN_NONCE="$("$PYTHON" -c "import secrets; print(secrets.token_hex(8))")"
 
 PASSED=0; FAILED=0; SKIPPED=0; CACHED=0
 note () { echo "   $*"; }
 
 echo "== run $RUNID"
-echo "   commit $COMMIT, python $PYTHON"
+echo "   commit $COMMIT ($FULL_COMMIT), python $PYTHON ($PY_VERSION)"
 echo "   state in $RUNDIR"
 [ -n "$BUDGET" ] && echo "   budget $BUDGET"
 
+STAGE_EXPECT_TOKEN=""
+
 stage() {
   local name=$1 desc=$2; shift 3
-  local t0 t1 rc verdict reason=""
+  local t0 t1 rc verdict reason="" expect_tok="$STAGE_EXPECT_TOKEN"
+  STAGE_EXPECT_TOKEN=""
 
   if [ -n "$ONLY" ] && ! in_list "$name" "$ONLY"; then
     return 0
@@ -148,7 +160,7 @@ stage() {
   if [ -f "$RUNDIR/$name.ok" ]; then
     CACHED=$((CACHED+1))
     note "$(printf '%-16s %-7s %s' "$name" "ok" "(passed earlier in this run)")"
-    echo "{\"stage\":\"$name\",\"verdict\":\"ok-cached\"}" >> "$JSONL"
+    echo "{\"run_id\":\"$RUNID\",\"commit\":\"$FULL_COMMIT\",\"python\":\"$PYTHON\",\"python_version\":\"$PY_VERSION\",\"stage\":\"$name\",\"verdict\":\"ok-cached\"}" >> "$JSONL"
     return 0
   fi
   if in_list "$name" "$SKIP"; then
@@ -159,7 +171,7 @@ stage() {
   if [ "${verdict:-}" = SKIP ]; then
     SKIPPED=$((SKIPPED+1))
     note "$(printf '%-16s %-7s %s' "$name" "SKIP" "$reason")"
-    echo "{\"stage\":\"$name\",\"verdict\":\"skip\",\"reason\":\"$reason\"}" >> "$JSONL"
+    echo "{\"run_id\":\"$RUNID\",\"commit\":\"$FULL_COMMIT\",\"python\":\"$PYTHON\",\"python_version\":\"$PY_VERSION\",\"stage\":\"$name\",\"verdict\":\"skip\",\"reason\":\"$reason\"}" >> "$JSONL"
     [ "$REQUIRE_ALL" = 1 ] && FAILED=$((FAILED+1))
     STAGE_SKIP_REASON=""
     return 0
@@ -170,16 +182,25 @@ stage() {
   rc=$?
   t1=$(date +%s)
 
+  if [ "$rc" -eq 0 ] && [ ! -s "$RUNDIR/$name.log" ]; then
+    echo "FAIL: stage $name exited 0 with empty output (possible inert interpreter)" >> "$RUNDIR/$name.log"
+    rc=97
+  fi
+  if [ "$rc" -eq 0 ] && [ -n "$expect_tok" ] && ! grep -qF "$expect_tok" "$RUNDIR/$name.log"; then
+    echo "FAIL: stage $name exited 0 without expected positive token '$expect_tok'" >> "$RUNDIR/$name.log"
+    rc=98
+  fi
+
   if [ "$rc" -eq 0 ]; then
     : > "$RUNDIR/$name.ok"
     PASSED=$((PASSED+1))
     note "$(printf '%-16s %-7s %ss  %s' "$name" "ok" "$((t1-t0))" "$desc")"
-    echo "{\"stage\":\"$name\",\"verdict\":\"ok\",\"seconds\":$((t1-t0))}" >> "$JSONL"
+    echo "{\"run_id\":\"$RUNID\",\"commit\":\"$FULL_COMMIT\",\"python\":\"$PYTHON\",\"python_version\":\"$PY_VERSION\",\"stage\":\"$name\",\"verdict\":\"ok\",\"seconds\":$((t1-t0))}" >> "$JSONL"
   else
     : > "$RUNDIR/$name.fail"
     FAILED=$((FAILED+1))
     note "$(printf '%-16s %-7s rc=%s  see %s' "$name" "FAIL" "$rc" "$RUNDIR/$name.log")"
-    echo "{\"stage\":\"$name\",\"verdict\":\"fail\",\"rc\":$rc}" >> "$JSONL"
+    echo "{\"run_id\":\"$RUNID\",\"commit\":\"$FULL_COMMIT\",\"python\":\"$PYTHON\",\"python_version\":\"$PY_VERSION\",\"stage\":\"$name\",\"verdict\":\"fail\",\"rc\":$rc}" >> "$JSONL"
   fi
 }
 
@@ -197,10 +218,10 @@ stage authority "pinned cft-fp256 commit, lang version, and core imports" -- \
 stage unit "pytest suite including authority negative controls" -- \
   "$PYTHON" -m pytest -q "$ROOT/tests"
 
-# §3: permanent negative controls against real detectors (F-08 fix: NO shell
-# exit-code inversion — each control exits 0 ONLY after catching its exact
-# expected refusal code, so an inert interpreter like PYTHON=/bin/false or an
-# unexpected crash ALWAYS fails loudly).
+# §3: permanent negative controls against real detectors (Round 1 F-08 + Round 2 F-07:
+# NO shell exit-code inversion AND positive per-run nonce token verified in log, so
+# neither PYTHON=/bin/false nor PYTHON=/bin/true can ever produce a passing receipt).
+STAGE_EXPECT_TOKEN="CONTROL_VERIFIED controls $RUN_NONCE"
 stage controls "negative control: sabotaged authority commit pin refused by code" -- \
   "$PYTHON" -c "import sys; from cft_llm.authority import AuthorityDriftError, load_authority
 try:
@@ -209,11 +230,15 @@ try:
     sys.exit(1)
 except AuthorityDriftError as e:
     print('Refused as expected:', e.code, e)
-    sys.exit(0 if e.code == 'authority-commit-drift' else 1)
+    if e.code == 'authority-commit-drift':
+        print('CONTROL_VERIFIED controls $RUN_NONCE')
+        sys.exit(0)
+    sys.exit(1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
     sys.exit(1)"
 
+STAGE_EXPECT_TOKEN="CONTROL_VERIFIED controls-spec $RUN_NONCE"
 stage controls-spec "negative control: sign-flipped Lorenz-63 fails textbook spec oracle" -- \
   "$PYTHON" -c "import sys; from fractions import Fraction; import mpmath; from cft_llm.authority import load_authority; from cft_llm.verify import CftlSpecTask, score_cftl_spec
 try:
@@ -222,27 +247,45 @@ try:
     ref = lambda s, n: [mpmath.mpf('1.012565749731786'), mpmath.mpf('1.259920008819660'), mpmath.mpf('0.984891042159918')]
     v = score_cftl_spec(auth, src, CftlSpecTask('plant', 1, [[Fraction(1), Fraction(1), Fraction(1)]], ref, rel_tol=1e-9))
     print(v)
-    sys.exit(0 if (not v.passed and v.failure_code == 'oracle-mismatch') else 1)
+    if (not v.passed and v.failure_code == 'oracle-mismatch'):
+        print('CONTROL_VERIFIED controls-spec $RUN_NONCE')
+        sys.exit(0)
+    sys.exit(1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
     sys.exit(1)"
 
+STAGE_EXPECT_TOKEN="CONTROL_VERIFIED controls-leak $RUN_NONCE"
 stage controls-leak "negative control: planted held-out hash in training pool refused by code" -- \
   "$PYTHON" -c "import sys, tempfile; from pathlib import Path; from cft_llm.benchmark import load_heldout_hashes_v2; from cft_llm.data.build_datasets import DataLeakageError, build_arm_datasets
 try:
-    h = next(iter(load_heldout_hashes_v2()))
-    poison = [{'id': 'p1', 'language': 'cftl', 'canonical_hash': h, 'messages': []}]
-    with tempfile.TemporaryDirectory() as td:
-        build_arm_datasets(poison, [], Path(td), n_sft=2, n_grpo=2)
-    print('BUG: leaked held-out hash was accepted')
+    h = sorted(load_heldout_hashes_v2())[0]
+    caught = 0
+    # 1. Planted .cftl canonical_hash collision
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            build_arm_datasets([{'id': 'p1', 'language': 'cftl', 'canonical_hash': h, 'messages': []}], [], Path(td), n_sft=2, n_grpo=2)
+    except DataLeakageError as e:
+        if e.code == 'data-leakage-detected':
+            caught += 1
+    # 2. Planted .cfta structure_hash collision
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            build_arm_datasets([], [{'id': 'p2', 'language': 'cfta', 'canonical_hash': '0'*64, 'structure_hash': h, 'messages': []}], Path(td), n_sft=2, n_grpo=2)
+    except DataLeakageError as e:
+        if e.code == 'data-leakage-detected':
+            caught += 1
+    if caught == 2:
+        print('Refused both cftl canonical_hash and cfta structure_hash leaks:', h[:16])
+        print('CONTROL_VERIFIED controls-leak $RUN_NONCE')
+        sys.exit(0)
+    print('BUG: leaked held-out hash was accepted; caught=', caught)
     sys.exit(1)
-except DataLeakageError as e:
-    print('Refused as expected:', e.code, e)
-    sys.exit(0 if e.code == 'data-leakage-detected' else 1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
     sys.exit(1)"
 
+STAGE_EXPECT_TOKEN="CONTROL_VERIFIED controls-crate $RUN_NONCE"
 stage controls-crate "negative control: tampered RO-Crate payload refused by integrity code" -- \
   "$PYTHON" -c "import sys, tempfile; from pathlib import Path; from cft_llm.rocrate.manifest import build_crate_manifest, build_payload_manifest, verify_manifests, write_crate_manifest, write_payload_manifest; from cft_llm.rocrate.schema import CrateIntegrityError
 try:
@@ -260,7 +303,10 @@ try:
     sys.exit(1)
 except CrateIntegrityError as e:
     print('Refused as expected:', e.code, e)
-    sys.exit(0 if e.code == 'crate-manifest-mismatch' else 1)
+    if e.code == 'crate-manifest-mismatch':
+        print('CONTROL_VERIFIED controls-crate $RUN_NONCE')
+        sys.exit(0)
+    sys.exit(1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
     sys.exit(1)"

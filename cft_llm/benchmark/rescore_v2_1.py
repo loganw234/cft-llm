@@ -120,6 +120,11 @@ def _summarize_rows(records: list[dict[str, Any]], *, v1_ids: set[str]) -> dict[
     return out
 
 
+HARDENED_ORACLE_TASKS: frozenset[str] = frozenset(
+    {"cfta_goal_compensated_sum3", "v2_cfta_goal_compensated_lin3"}
+)
+
+
 def _rescore_cloud_archive(
     cloud_tar: Path,
     out_cloud_json: Path,
@@ -159,10 +164,13 @@ def _rescore_cloud_archive(
             loaded_runs.append((sp, rp, summary, max_tok, rows))
             for row in rows:
                 total_rows += 1
+                tid = row["task_id"]
                 if row.get("passed"):
-                    tid = row["task_id"]
                     total_v2_0_pass += 1
                     per_task_flips[tid]["v2_0_passes"] += 1
+                # Rescore all v2.0 passes PLUS all rows (including v2.0 failures) on the two
+                # lane-hardened cancellation tasks so v2.1 rewards are 100% pure non-hybrid (F-05).
+                if row.get("passed") or tid in HARDENED_ORACLE_TASKS:
                     raw_comp = row.get("raw_completion", "")
                     gen_tok = int(row.get("gen_tokens", 0))
                     fr = row.get("finish_reason")
@@ -193,8 +201,9 @@ def _rescore_cloud_archive(
         for sp, rp, summary, max_tok, rows in loaded_runs:
             new_rows: list[dict[str, Any]] = []
             for row in rows:
-                if row.get("passed"):
-                    tid = row["task_id"]
+                tid = row["task_id"]
+                was_passed = bool(row.get("passed"))
+                if was_passed or tid in HARDENED_ORACLE_TASKS:
                     ck = _row_cache_key(
                         tid,
                         row.get("raw_completion", ""),
@@ -212,7 +221,7 @@ def _rescore_cloud_archive(
                     if passed:
                         total_v2_1_pass += 1
                         per_task_flips[tid]["v2_1_passes"] += 1
-                    else:
+                    elif was_passed:
                         per_task_flips[tid]["flipped_fail_codes"][fcode or "unknown"] += 1
                     new_rows.append(new_row)
                 else:
@@ -334,9 +343,10 @@ def _rescore_frontier_archive(
             rows = [json.loads(ln) for ln in rp.read_text(encoding="utf-8").splitlines() if ln.strip()]
             loaded_models.append((mkey, rows))
             for row in rows:
+                tid = row["task_id"]
                 if row.get("passed"):
-                    tid = row["task_id"]
                     per_task_flips[tid]["v2_0_passes"] += 1
+                if row.get("passed") or tid in HARDENED_ORACLE_TASKS:
                     raw_comp = row.get("raw_completion", "")
                     ck = _row_cache_key(tid, raw_comp, 0, 0, None, False)
                     if ck not in unique_jobs:
@@ -359,7 +369,8 @@ def _rescore_frontier_archive(
 
             for row in rows:
                 tid = row["task_id"]
-                if row.get("passed"):
+                was_passed = bool(row.get("passed"))
+                if was_passed or tid in HARDENED_ORACLE_TASKS:
                     ck = _row_cache_key(tid, row.get("raw_completion", ""), 0, 0, None, False)
                     passed, reward, fcode, fdetail = verdicts[ck]
                     nr = dict(row)
@@ -369,7 +380,7 @@ def _rescore_frontier_archive(
                     nr["failure_detail"] = fdetail
                     if passed:
                         per_task_flips[tid]["v2_1_passes"] += 1
-                    else:
+                    elif was_passed:
                         per_task_flips[tid]["flipped_fail_codes"][fcode or "unknown"] += 1
                 else:
                     nr = dict(row)

@@ -34,8 +34,8 @@ bash validate.sh
 # (equivalent to: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate validate .)
 ```
 Check:
-- `payload_manifest.json` and `crate_manifest.json` verify with 0 hash mismatches, 0 missing files, 0 untracked payload files.
-- `roc-validator --profile ro-crate-1.2` passes at `REQUIRED` and `RECOMMENDED` severity.
+- `payload_manifest.json` and `crate_manifest.json` verify with 0 hash mismatches, 0 missing files, 0 untracked payload files. (Volatile `.git/index` stat-cache files are excluded from manifests so read-only `git status` never breaks the seal; pass `GIT_OPTIONAL_LOCKS=0` if you want zero disk writes inside `.git/`.)
+- `roc-validator --profile ro-crate-1.2` runs **100% offline** via the SHA-256-pinned vendored RO-Crate 1.2 context (`cft_llm/rocrate/ro_crate_1_2_context.jsonld`, SHA-256 `27a661f6082735563d9f83145a63876cbe0c0b78624332d3ca05053253eb0d41`, from `ResearchObject/ro-crate@acc972de`) and passes at `REQUIRED` and `RECOMMENDED` severity with 4 explicitly documented `EXEMPT_RECOMMENDED_CHECKS` (`ro-crate-1.2_80.2`, `ro-crate-1.2_80.3` for independent author affiliation; `ro-crate-1.2_89.0`, `ro-crate-1.2_90.1` for local non-HTTP dataset/archive paths).
 - No secrets (`.env`, API keys, tokens) or stray caches leaked into the crate.
 
 ### Step B — Authority Pin, Unit Tests & Planted-Fault Negative Controls
@@ -46,7 +46,7 @@ STATEROOT="$W/verify-runs" bash source/cft-llm/verify/run.sh --budget quick
 Verify:
 - `source/cft-fp256` is at exact git commit `6196267e59ca32a8128d7285ab7ff6b220fb3726` (`lang` version `1.4`).
 - All pytest tests pass, including `tests/test_eval_vllm_cap.py`, `tests/test_benchmark_v2.py`, `tests/test_verifier_controls.py`, and `tests/test_rocrate.py`.
-- All 4 planted-fault negative controls (`controls`, `controls-spec`, `controls-leak`, `controls-crate`) catch their **exact expected refusal codes** inside Python (never via shell exit-code inversion).
+- All 4 planted-fault negative controls (`controls`, `controls-spec`, `controls-leak`, `controls-crate`) catch their **exact expected refusal codes** inside Python and emit per-run nonce sentinels (`CONTROL_VERIFIED <stage> <nonce>`) verified by `verify/run.sh` alongside an interpreter liveness probe (defeating both `PYTHON=/bin/false` and `PYTHON=/bin/true`).
 - Confirm `cft-llm` does NOT reimplement any `.cftl` or `.cfta` parser, compiler, or simulator.
 
 ### Step C — Frozen Benchmarks, Hardened `v2.1`, & Anti-Leakage Check
@@ -81,7 +81,7 @@ Unpack `artifacts/evals/cloud-eval-v2-182-runs.tar.gz` and `artifacts/evals/loca
 2. Spot-re-verify raw completions in `results.jsonl` directly through `cft_llm.benchmark.suite_v2` / `suite_v2_1` and `score_completion_with_cap` — especially:
    - The 6 `qwen4-35b-a3b-bf16` runs (comparing `*.raw_before_audit.*` vs rescored files).
    - High-scoring `4B combined` STaR / GRPO v1 / GRPO v2 runs.
-   - Frontier Gemini runs (confirming `tool_audit_disqualified_count == 0` and strict `<= 8,192` cutoff arithmetic).
+   - Frontier Gemini runs (confirming `tool_audit_disqualified: []` attestation and strict `<= 8,192` cutoff arithmetic; raw API tool-event streams and the external Gemini harness are not archived).
 3. Statistical claims against `source/cft-llm/docs/stats_summary.json`:
    - Pairwise comparisons among `4B combined` post-SFT methods (exact unadjusted paired `t` `p >= 0.061`, Holm-adjusted `p >= 0.366`, no pair `< 0.05`).
    - Exact McNemar pass@5 tests and matched-seed (`42..44`) 8k vs 16k comparisons.

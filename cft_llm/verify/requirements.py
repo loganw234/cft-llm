@@ -242,27 +242,65 @@ def analyze_cfta_live_opcodes(auth: Authority, img: Any) -> tuple[set[str], set[
             live_insns.add(i)
             needed_regs[i].update(reads_regs[i])
 
+    # Forward fixed-point pass computing whether active lane mask can be restricted
+    # (predicated by an active `setact` not yet cleared by `actall`, including across
+    # repeat loop back-edges when a loop body ends predicated). Fixes Round 2 F-02:
+    # `setact r0; actall` no longer suppresses downstream register kills.
+    is_predicated = [False] * n
+    pred_in = [False] * n
+    for _ in range(len(loop_ranges) + 2):
+        cur = False
+        for k in range(n):
+            if pred_in[k]:
+                cur = True
+            is_predicated[k] = cur
+            m = decoded[k]["mnemonic"]
+            if m == "setact":
+                cur = True
+            elif m == "actall":
+                cur = False
+        for lo, hi in loop_ranges:
+            if hi > lo + 1:
+                m_last = decoded[hi - 1]["mnemonic"]
+                end_pred = (
+                    True
+                    if m_last == "setact"
+                    else (False if m_last == "actall" else is_predicated[hi - 1])
+                )
+                if end_pred and not pred_in[lo + 1]:
+                    pred_in[lo + 1] = True
+
     changed = True
     while changed:
         changed = False
-        # Propagate setact/actall liveness if they guard any live instruction
-        active_setact = False
+        # Propagate setact liveness iff it guards at least one live instruction before actall
+        # (including loop-wrapped instructions ONLY when no actall precedes the loop end).
         for i in range(n):
             m = decoded[i]["mnemonic"]
             if m == "setact":
-                # Check if any live instruction executes after setact (or in same loop) before actall
                 guards_live = False
+                cleared_before_end = False
                 for j in range(i + 1, n):
                     if decoded[j]["mnemonic"] == "actall":
+                        cleared_before_end = True
                         break
                     if j in live_insns:
                         guards_live = True
                         break
-                if not guards_live:
-                    for j in in_same_loop_body[i]:
-                        if j in live_insns:
-                            guards_live = True
-                            break
+                if not guards_live and not cleared_before_end:
+                    # Only propagate backward around an enclosing loop if the setact stays active
+                    # past the loop's endrep (not cleared by an actall inside the loop).
+                    for lo, hi in loop_ranges:
+                        if lo < i < hi:
+                            if not any(decoded[k]["mnemonic"] == "actall" for k in range(i + 1, hi)):
+                                for j in range(lo + 1, i):
+                                    if decoded[j]["mnemonic"] == "actall":
+                                        break
+                                    if j in live_insns:
+                                        guards_live = True
+                                        break
+                            if guards_live:
+                                break
                 if guards_live and i not in live_insns:
                     live_insns.add(i)
                     needed_regs[i].update(reads_regs[i])
@@ -304,11 +342,10 @@ def analyze_cfta_live_opcodes(auth: Authority, img: Any) -> tuple[set[str], set[
                             live_insns.add(j)
                             needed_regs[j].update(reads_regs[j])
                             changed = True
-                        # If j is outside all loops containing i, it kills earlier defs on straight-line path
-                        if j not in in_same_loop_body[i]:
-                            # Still check if j is conditionally skipped by an earlier setact; conservatively stop only if no setact precedes j
-                            if not any(decoded[k]["mnemonic"] == "setact" for k in range(j)):
-                                break
+                        # If j is outside all loops containing i AND not predicated by an active setact,
+                        # j unconditionally overwrites `reg` and kills all earlier definitions.
+                        if j not in in_same_loop_body[i] and not is_predicated[j]:
+                            break
                 # 2. Loop-carried definitions inside any shared loop body
                 for j in in_same_loop_body[i]:
                     if j >= i and reg in writes_regs[j]:
