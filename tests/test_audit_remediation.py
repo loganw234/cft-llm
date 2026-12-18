@@ -1019,6 +1019,13 @@ def test_r3_f07_load_authority_refuses_dirty_working_tree(tmp_path: Path) -> Non
     clean_auth = load_authority(clone_dir)
     assert clean_auth.commit == auth.commit
 
+    # Stripping POSIX +x mode bits (as Python zipfile.extractall() or NTFS does)
+    # must NOT falsely trip AuthorityDirtyError
+    sh_script = clone_dir / "formal" / "run.sh"
+    if sh_script.is_file():
+        sh_script.chmod(0o644)
+        assert load_authority(clone_dir).commit == auth.commit
+
     # Uncommitted edit to authority source MUST raise AuthorityDirtyError (`authority-dirty-tree`)
     target = clone_dir / "python" / "cft_golden" / "softfloat.py"
     target.write_text(target.read_text(encoding="utf-8") + "\n# planted uncommitted edit\n", encoding="utf-8")

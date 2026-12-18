@@ -112,14 +112,20 @@ def read_git_head(repo_root: Path) -> str:
 
 
 def read_git_status_porcelain(repo_root: Path) -> str:
-    """Return `git status --porcelain` output without mutating `.git/index` locks."""
+    """Return `git status --porcelain` output without mutating `.git/index` locks.
+
+    Uses `-c core.fileMode=false` so POSIX executable-bit stripping from
+    `zipfile.ZipFile.extractall()` or Windows/NTFS unpacks of RO-Crate archives
+    does not trigger false dirty-tree refusals, while still catching every
+    content edit, deletion, symlink/type change, and untracked file.
+    """
     if not repo_root.is_dir():
         raise AuthorityMissingError(f"cft-fp256 directory not found: {repo_root}")
     env = dict(os.environ)
     env["GIT_OPTIONAL_LOCKS"] = "0"
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo_root), "status", "--porcelain"],
+            ["git", "-C", str(repo_root), "-c", "core.fileMode=false", "status", "--porcelain"],
             capture_output=True,
             text=True,
             check=False,
