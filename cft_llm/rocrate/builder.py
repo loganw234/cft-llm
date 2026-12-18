@@ -1327,7 +1327,7 @@ def _build_rocrate_metadata(
         file_entity(
             "artifacts/models/SHA256SUMS.txt",
             name="Release v1.0.0 Artifact SHA-256 Checksums",
-            description="Canonical SHA-256 digests for the v1.0.0 paper PDF, eval archives, and all 42 LoRA adapter tarballs.",
+            description="Canonical SHA-256 digests for the packaged v1.2 paper PDF, eval archives, and all 42 LoRA adapter tarballs.",
             encoding_format="text/plain",
         )
     )
