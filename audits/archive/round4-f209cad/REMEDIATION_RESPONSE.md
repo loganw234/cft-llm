@@ -2,7 +2,7 @@
 
 - **Archived Round 4 Audit Report (verbatim):** [`2026-12-18-gemini-carbon.audit.md`](2026-12-18-gemini-carbon.audit.md) (SHA-256 `a3a13b97beb6211ed2d1f2c20998356d7e55e18a2cfca93db3e770e7e592430b`)
 - **Round 4 Auditor / Verdict:** Google Gemini (`google-gemini-carbon`, `2026-12-18-gemini-01`, `2026-12-18`), verdict **`PASS_WITH_CAVEATS`**, reproducibility **`REPRODUCED_OFFLINE`**, recommendation **`GO FOR ARCHIVAL PUBLICATION`** (**0 CRITICAL**, **0 MAJOR**, **1 MODERATE** `F-01`, **2 OPEN MINOR** `F-02`–`F-03`, **3 ACKNOWLEDGED_LIMITATION MINOR** `F-04`–`F-06`, **2 INFO** `F-07`–`F-08`; **10/10 claims `SUPPORTED`**) on commit `f209cad` (`v1.0.3-audit`, `payload_manifest_sha256=aba1c579...1df1`, `core_experiment_sha256=b6ebdb19...bd06`).
-- **Disposition:** Although `v1.0.3` had zero blocking findings (`0 CRITICAL`, `0 MAJOR`), all **3 open findings (`F-01`–`F-03`)** plus the optional `F-04` reproducibility note have been independently reproduced, fixed in code, regenerated figures, updated `v2.1` sensitivity artifacts, StoryDocs `v1.3` manuscript, docs, and regression tests, and mechanically verified for **`v1.0.4`**.
+- **Disposition:** Although `v1.0.3` had zero blocking findings (`0 CRITICAL`, `0 MAJOR`), all **3 open findings (`F-01`–`F-03`)** plus the optional `F-04` reproducibility note have been independently reproduced, fixed in code/artifacts (`67467f5`), rebuilt StoryDocs `v1.3` manuscript (`docs/cft-llm.pdf`, 35 pages, `728,586` bytes, SHA-256 `b934206cb42c283b315e9f6babe56a0587e7cd00bbff8a9e58678bc4c19e0315`), regenerated figures, docs, and regression tests (`74/74` passing), and mechanically verified for **`v1.0.4`**.
 
 ---
 

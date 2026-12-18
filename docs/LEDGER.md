@@ -615,3 +615,12 @@ Archived the independent Round 4 external audit report from **Google Gemini (`go
 - **Repo PNG chart label alignment (`F-02`):** Updated `cft_llm/eval/plot_cloud_v2.py` to read single-rounded raw-row means from `docs/stats_summary.json["unrounded_group_means"]` (updating `Qwen3-8B` curve label `38.5% -> 38.4%`, `+8.6 pp -> +8.7 pp vs 8B base`, `matches 14B 72.2%: 66 vs 65, p=1.0`, and Phase 3 `1.7B combined GRPO v2` `0.428 -> 0.427 (-0.002)`, synced with `README.md`), and regenerated `docs/assets/*.png` via `scripts/make_plots.sh`.
 - **Documentation & reproducibility notes (`F-03`, `F-04`):** Fixed `cft_llm/train/sft.py` docstring (`"example-count-matched"`), aligned Python version wording (`Python 3.11+`, reference lockfile built on `3.12`) across `README.md`, `audits/AUDITOR_INSTRUCTIONS.md`, and `REPRODUCE.md` (`builder.py`), replaced the `v1.0.0` literal in `audits/AUDIT_TEMPLATE.md` H1 with `<REPLACE_crate_version>`, and added `env -u BASH_ENV` + Matplotlib/FreeType version notes to `REPRODUCE.md`.
 - **Regression tests & Full 9/9 Mechanical Verification Gate (`verify/run.sh --require-all`, run `20261218-060741-49204e0`):** Added `test_r4_f01_repeat1_and_unread_stl_slot_aliasing_defeated` and `test_r4_f02_plot_cloud_v2_labels_aligned` in `tests/test_audit_remediation.py`; `verify/run.sh --require-all` passed `9/9` (`passed 9, failed 0, skipped 0, cached 0`, **74/74** pytest tests passing). Ready for StoryDocs `v1.3` PDF rebuild and `v1.0.4` RO-Crate bundles.
+
+
+## 2026-12-18 — StoryDocs `v1.3` Monograph Rebuild (`67467f5` → `v1.0.4` Packaging Commit)
+
+Rebuilt `docs/cft-llm.pdf` from `StoryDocs/projects/cft-llm/` pinned directly to commit `67467f5` (superseding `v1.2` PDF `a5abf1e6...0170`, `v1.1` PDF `4f42b0e2...1244`, and `v1` PDF `d5b8b2d3...6e18`) to incorporate Round 4 remediation (`F-01`–`F-04`, `76/5,702` cloud `v2.1` flips, `74/74` tests, chronological Round 1–4 audit trail):
+
+- **Rebuilt PDF (`docs/cft-llm.pdf`, `v1.3`, 35 pages, `728,586` bytes):**
+  - `SHA-256`: `b934206cb42c283b315e9f6babe56a0587e7cd00bbff8a9e58678bc4c19e0315`
+  - **StoryDocs verification:** `storydocs figures --force` (6/6 vector figures regenerated at `67467f5`, `60` commits across 7 days), `storydocs check` (`no problems found`), `storydocs build --thumbs` (`0` errors, `0` warnings; visually spot-checked `p024`, `p030`, `p033`), and full-text `pymupdf` check (`0` stale strings).
