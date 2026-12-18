@@ -6,7 +6,7 @@ formal grammar (zero verbatim target-language syntax contamination) from
 [cft-fp256](https://github.com/loganw234/cft-fp256) yields models capable of
 generating valid, verified, and genuinely interesting programs.
 
-> **Read the audited 25-page paper:** [docs/cft-llm.pdf](docs/cft-llm.pdf) (*What specialization buys*, pinned to `fea1609`)  
+> **Read the v1 25-page paper:** [docs/cft-llm.pdf](docs/cft-llm.pdf) (*What specialization buys*, pinned to `fea1609`; see [Round 1 audit remediation](audits/archive/round1-d333629/REMEDIATION_RESPONSE.md) for companion post-audit errata and `benchmark_v2.1` rescoring)  
 > **Download all 42 LoRA adapters & 182 cloud eval archives:** [Release `v1.0.0`](https://github.com/loganw234/cft-llm/releases/tag/v1.0.0)
 
 Built on the verification principles of [HonestFramework](https://github.com/loganw234/HonestFramework):
@@ -22,18 +22,19 @@ mechanically against pinned `cft-fp256` (`cft_golden` + `cftc` at commit
 - **Base checkpoints (Apache-2.0, post-trained, thinking-capable):**
   - `Qwen/Qwen3-1.7B`
   - `Qwen/Qwen3-4B`
-- **Four arms per scale (compute/example-matched across trained arms):**
+- **Four arms per scale (example-count-matched across trained arms: `1,800` SFT + `300` GRPO per arm):**
   1. `base` — unmodified checkpoint with language spec system prompt (control)
   2. `cftl-only` — high-level dynamical systems language (`.cftl`, v1.4)
   3. `cfta-only` — low-level tile sequencer assembly (`.cfta`, idiomatic hand-structured kernels — zero `cftc`-compiled boilerplate)
   4. `combined` — exact 50/50 split of `.cftl` + `.cfta` from the same verified pools
+  *(Note: arms are matched on example count and step/epoch count, not raw token count — `cfta-only` SFT traces average `42.1%` more characters than `cftl-only` — and the frozen historical `v2_matched` GRPO pools share `4/300` `cftl-only`, `35/300` `cfta-only`, and `9/300` `combined` prompt strings with their SFT splits despite zero canonical-hash overlap; new builds support `--disjoint-prompts` for zero prompt reuse.)*
 - **Post-training regimes:** `base` → **SFT** (Unsloth LoRA, response-only loss) → **Verifiable GRPO v1** (`β=0.0`), **SFT-KL GRPO v2** (`β=0.04` anchored to merged SFT), and offline **STaR / rejection-sampled SFT** (all graded by exact `cft-fp256` mechanical rewards).
 - **Frozen 30-task benchmark (`15 .cftl` + `15 .cfta`, `max_new_tokens=8192`)** across three families and three abstraction slices (`shared`, `cftl-native`, `cfta-native`):
   1. **Spec → Program (16 tasks):** math/text specifications verified against independent `mpmath` / exact-rational oracles.
   2. **Goal / Optimization → Program (8 tasks):** execution-scored numerical goals (precision divergence `fp64` vs `fp256`, rounding divergence `rne` vs `rdn`, positive FTLE chaos, overflow/underflow safety, compensated cancellation, strict instruction budgets).
   3. **Open-ended Exploration (6 tasks):** purely mechanical validity, non-degeneracy, dynamical/algorithmic richness, and canonical-hash novelty.
 
-All 30 benchmark reference solutions and all programs in `cft-fp256/programs/` (`209` canonical/structural hashes total) are locked in [cft_llm/benchmark/heldout_hashes.json](cft_llm/benchmark/heldout_hashes.json) and mechanically refused (`DataLeakageError`) from every training pool.
+All 30 `benchmark_v1` reference solutions, all 60 `v2_new` reference solutions, and all programs in `cft-fp256/programs/` are locked in the unified v1+v2 held-out registries ([cft_llm/benchmark/heldout_hashes.json](cft_llm/benchmark/heldout_hashes.json) + [cft_llm/benchmark/benchmark_v2_manifest.json](cft_llm/benchmark/benchmark_v2_manifest.json)) and mechanically refused (`DataLeakageError`) from every training pool and trainer (`load_heldout_hashes_v2()`). Across all `16,380` cloud evaluation completions, `50/5,702` passing programs reused a canonical graph hash present in the training pool (`35` on a single open-ended `.cftl` template `ds_cftl_1797114365_00061`).
 
 ## Packaged Verified Dataset ([`data/`](data/README.md))
 
@@ -80,10 +81,10 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 
 > **Important methodological note:** Single-seed `N = 30` evaluation (`±9.1 pp` binomial SE at `p = 0.50`) proved useful for diagnosing failure modes and bugs, but too noisy to rank close post-training methods. On `v1` single-seed, `4B combined` STaR drew a cold `1/15` `.cfta` sample (`11/30 = 36.7%`) and `4B base` scored `14/30 (46.7%)`; when re-evaluated across **5 seeds on 90 tasks (`benchmark_v2`, 450 trials/model)** below, **`4B combined` STaR flipped to `#1` pass@1 (`47.1 ± 4.8%`, `0.578` reward, `24.0%` `.cfta`)** and `4B base` settled at `33.8 ± 4.2%` below every trained `4B` arm. All headline claims therefore rest on `benchmark_v2`:
 
-1. **Effective parameter scaling (`~2.1–2.9×` on `pass@1`):** Specialized `1.7B` (`31.8–32.0%`) approaches zero-shot `Qwen3-4B` (`33.8 ± 4.2%`, though trailing on `pass@5`); specialized `4B` (`4B combined STaR`: `47.1 ± 4.8%`, `pass@5 = 70.0%`, `0.578` reward) beats zero-shot `Qwen3-8B` (`38.5 ± 3.0%`, `pass@5 = 55.6%`) by **`+8.6 pp` on `pass@1`** and **`+14.4 pp` on `pass@5`**, while `4B combined GRPO v2` reaches **`73.3% pass@5`** (matching zero-shot `Qwen3-14B`'s `72.2%`).
-2. **Post-SFT methods sit close at `8k`; KL anchoring preserves diversity:** Across 5 seeds on `benchmark_v2`, pairwise `pass@1` differences among `4B combined` post-SFT regimes (`STaR 47.1%`, `GRPO v1 45.3%`, `SFT 44.0%`, `GRPO v2 42.4%`) lie within sampling noise (`p > 0.25`). Directionally, unanchored `β=0.0` GRPO v1 narrows `pass@5` (`71.1% → 65.6%`), while SFT-KL `β=0.04` GRPO v2 preserves diversity (`73.3% pass@5`) and posts the largest `16k` lift (`47.0 ± 4.6%`, `pass@3 = 72.2%`, `explore pass@3 = 94.4%`).
+1. **Effective parameter scaling (`~2.1–2.9×` on `pass@1`):** Specialized `1.7B` (`31.8–32.0%` v2.0 / `31.3%` v2.1) approaches zero-shot `Qwen3-4B` (`33.8 ± 4.2%` v2.0 / `32.9%` v2.1; on `pass@5`, `48.9%` vs. `57.8%`, exact McNemar `p = 0.115`); specialized `4B` (`4B combined STaR`: `47.1 ± 4.8%` v2.0 / `46.4%` v2.1, `pass@5 = 70.0%`, `0.578` reward) beats zero-shot `Qwen3-8B` (`38.5 ± 3.0%` v2.0 / `37.6%` v2.1, `pass@5 = 55.6%`) by **`+8.6 pp` on `pass@1`** (`+8.9 pp` under `v2.1`) and **`+14.4 pp` on `pass@5`**, while `4B combined GRPO v2` reaches **`73.3% pass@5`** (matching zero-shot `Qwen3-14B`'s `72.2%`).
+2. **Post-SFT methods sit close at `8k`; KL-anchored regime preserves diversity:** Across 5 seeds on `benchmark_v2`, no pairwise `pass@1` difference among `4B combined` post-SFT regimes (`STaR 47.1%`, `GRPO v1 45.3%`, `SFT 44.0%`, `GRPO v2 42.4%`) reaches `p < 0.05` ([docs/stats_summary.json](docs/stats_summary.json): minimum unadjusted paired `t` across all 6 pairs is `p = 0.061` for STaR vs. GRPO v2 and `p = 0.073` for GRPO v1 vs. GRPO v2; Holm-Bonferroni adjusted `p >= 0.366` across all 6 pairs — exploratory, not a formal equivalence claim). Directionally, unanchored `β=0.0` GRPO v1 narrows `pass@5` (`71.1% → 65.6%`), while the SFT-KL `β=0.04` GRPO v2 regime (which also varied LR, steps, prompt stratification, and conciseness bonus alongside KL) preserves diversity (`73.3% pass@5`, McNemar vs. GRPO v1 `p = 0.118`) and posts the largest `16k` lift (`47.0 ± 4.6%`, `pass@3 = 72.2%`, `explore pass@3 = 94.4%`).
 3. **Asymmetric cross-abstraction transfer & `combined` synergy:** Training only on `.cftl` drives `.cftl` up sharply (`72.9%` at `8k`, `77.8%` single-seed at `16k` on `4B`) while collapsing `.cfta` to `0.0–3.6%`. Training only on `.cfta` at `4B` reaches `#1` `.cfta` (`33.3%`) while retaining `44.0%` `.cftl` (upward retention), whereas `1.7B cfta-only` regresses below `1.7B base` (`12.4–15.1%` vs. `16.9%`). A 50/50 `combined` split resolves forgetting at both scales and delivers the highest overall reward (`0.429` at `1.7B`, `0.578–0.602` at `4B`).
-4. **Syntax compressed; remaining bottleneck is deliberation budget (`unclosed-think`):** On `v1`, `4B combined` GRPO v1 and v2 each had only `1` syntax/assembly error across 30 tasks (`11/15` misses on GRPO v1 were `unclosed-think` timeouts — passing `15/19 = 78.9%` when closing `</think>`). Doubling the budget to `16k` on `benchmark_v2` yields zero lift for `4B base` (`33.0%` vs. `33.8%` despite cutting timeouts `17.4 → 3.3`), proving base models are capability-limited rather than budget-limited.
+4. **Syntax compressed; remaining bottleneck is deliberation budget (`unclosed-think`):** On `v1`, `4B combined` GRPO v1 and v2 each had only `1` syntax/assembly error across 30 tasks (`11/15` misses on GRPO v1 were `unclosed-think` timeouts — passing `15/19 = 78.9%` when closing `</think>`). Doubling the budget to `16k` on `benchmark_v2` yields no lift for `4B base` on matched seeds `42–44` (`96/270 = 35.6%` → `89/270 = 33.0%`, exact McNemar `p = 0.382`, despite cutting timeouts `15.0 → 3.33` per seed), showing base models are capability-limited rather than budget-limited.
 
 ![Mechanical Failure Modes](docs/assets/failure_modes.png)
 
@@ -91,7 +92,7 @@ See [data/README.md](data/README.md) for schema, loading snippets, and reproduct
 
 ![Local SLMs vs Zero-Shot Frontier & External Models](docs/assets/frontier_comparison.png)
 
-To anchor our 1.7B and 4B specialization results, we evaluated 7 external/frontier models zero-shot (`pass@1`, `n=1`, zero tools, exact same frozen 30-task prompts and `cft-fp256` verifier). Because the Gemini workflow tiers ran with native unconstrained thinking budgets (and were not instructed to stay under `8,192` tokens), we report **both** a post-hoc `<= 8,192`-token truncation (`output_tokens > 8,192` counted as `unclosed-think`, across non-comparable tokenizers) and unconstrained native-budget scores side by side:
+To anchor our 1.7B and 4B specialization results, we evaluated 7 external/frontier models zero-shot (`pass@1`, `n=1`, zero tools as attested by recorded `tool_audit_disqualified_count == 0` summaries—raw API tool-event streams were not archived—using exact same frozen 30-task prompts and `cft-fp256` verifier). Because the Gemini workflow tiers ran with native unconstrained thinking budgets (and were not instructed to stay under `8,192` tokens), we report **both** a retrospective post-hoc `<= 8,192`-token filter (`output_tokens > 8,192` counted as `unclosed-think`, across non-comparable tokenizers; not a hard generation cap) and unconstrained native-budget scores side by side:
 
 | External / Frontier Model | Strict `<= 8,192` Tok (Matched Cap) | Unconstrained Native Budget | `.cftl` / `.cfta` (Native) | `spec` / `goal` / `explore` (Native) | Notes (`>8k` tok / Failures) |
 |---|---:|---:|---:|---:|---|
@@ -101,7 +102,7 @@ To anchor our 1.7B and 4B specialization results, we evaluated 7 external/fronti
 | **`gemini-3.5-flash-lite`** | **17/30 (56.7%)** (`0.721`) | **17/30 (56.7%)** (`0.721`) | 10/15 / 7/15 | 12/16 / 2/8 / 3/6 | `0/30 >8k` (avg `554`); 5 `oracle-mismatch`, 1 `asm-error` |
 | **`Qwen4-35B-A3B`** (`UD-Q4_K_XL` MoE) | **15/30 (50.0%)** (`0.541`) | — *(hard 8k cap)* | 8/15 / 7/15 | **14/16** / 1/8 / 0/6 | `13/30` `unclosed-think`, 2 `oracle-mismatch`, `0` syntax/asm |
 | *`Qwen3-4B / combined` (GRPO, local 4B)* | ***15/30 (50.0%)** (`0.554`)* | — *(hard 8k cap)* | *10/15 / 5/15* | *11/16 / 2/8 / 2/6* | *Ties `35B-A3B` on pass rate & beats it on mean reward (`0.554 > 0.541`)* |
-| **`gemini-4-neon-high`** (`inherit`) | **13/30 (43.3%)** (`0.433`) | **30/30 (100.0%)** (`1.000`) | 15/15 / 15/15 | 16/16 / 8/8 / 6/6 | `17/30 >8k` (avg `12.9k`, max `31.7k`) |
+| **`gemini-4-neon-high`** (`inherit`) | **13/30 (43.3%)** (`0.433`) | **30/30 (100.0%)** (`1.000`) | 15/15 / 15/15 | 16/16 / 8/8 / 6/6 | `17/30 >8k` (avg `13,358`, max `31,748`) |
 | **`gemini-4-hydrogen-tiered-xhigh`** (`pro`) | **7/30 (23.3%)** (`0.233`) | **29/30 (96.7%)** (`0.967`) | 14/15 / 15/15 | 16/16 / 7/8 / 6/6 | `23/30 >8k` (avg `32.2k`, max `90.3k`); 1 `irrational-constant` |
 
 #### Expanded `benchmark_v2` (90 Tasks = 30 Nested `v1` + 60 New `v2_new`, Multi-Seed H200 Cloud Rigor Pass)
@@ -110,7 +111,8 @@ To tighten statistical precision (cutting task-sampling binomial SE from `±9.1 
 - **Phase 1 — All 20 local checkpoints × 5 seeds (`450` trials/model = `9,000` completions)** at `8,192` cap → tight `pass@1 ± SD` and exact unbiased `pass@3` / `pass@5`
 - **Phase 2 + Extension — Full `16,384`-token thinking-cap sweep** across all 20 checkpoints (`seed 42`) + 3-seed replication on the top 7 headline checkpoints (`4B combined GRPO-v2` hits **`47.0 ± 4.6%`**, **`pass@3 = 72.2%`**, **`explore pass@3 = 94.4%`**!)
 - **5-point same-family `Qwen3` zero-shot scaling ladder** (`1.7B → 4B → 8B → 14B → 32B`, 5 seeds @ 8k + 1 @ 16k)
-- **Unquantized `Qwen/Qwen4-35B-A3B` BF16** (5 seeds @ 8k + 1 @ 16k, cap-hit audited) directly beside local 4-bit `UD-Q4_K_XL` and all 7 frontier/external baselines ([docs/frontier_v2_results.json](docs/frontier_v2_results.json))
+- **Unquantized `Qwen/Qwen4-35B-A3B` BF16** (5 seeds @ 8k + 1 @ 16k on H200 `vLLM`, cap-hit audited) observed beside local 4-bit `UD-Q4_K_XL` (`llama.cpp`, 1 seed — cross-engine observational comparison, not a controlled quantization ablation) and all 7 frontier/external baselines ([docs/frontier_v2_results.json](docs/frontier_v2_results.json))
+- **Audited `benchmark_v2.1` Sensitivity Rescore (Round 1 Audit `F-01` + `F-02`):** Preserving frozen `benchmark_v2` (`v2.0`) untouched, we hardened the 2 cancellation tasks (`cfta_goal_compensated_sum3`, `v2_cfta_goal_compensated_lin3`) with asymmetric/non-cancelling triples + repaired reference and enforced explicit prompt & live-opcode requirements across all Explore/Spec/Goal tasks in `benchmark_v2.1` ([docs/v2_0_vs_v2_1_delta.json](docs/v2_0_vs_v2_1_delta.json), [docs/cloud_v2_1_results.json](docs/cloud_v2_1_results.json), [docs/frontier_v2_1_results.json](docs/frontier_v2_1_results.json)). Re-verifying all `16,380` cloud completions flipped **`72/5,702` passes (`-1.26%`)** (`17` on `v2_cfta_goal_compensated_lin3`, `55` on prompt/live-opcode requirements; `0` on `cfta_goal_compensated_sum3`) and **`7` native frontier passes** (`Gemini 4 Neon 89/90`, `DeepSeek-Reasoner 85/90` unchanged). Every headline ranking and scaling conclusion holds (e.g., `4B combined STaR`: `47.1% → 46.4%`, `Qwen3-8B`: `38.5% → 37.6%`, `Qwen3-14B`: `52.0% → 50.4%`, `Qwen3-32B`: `61.6% → 59.3%`, `Qwen4-35B BF16`: `50.4% → 50.2%`).
 - **Phase 3 — 4-arm × 3-seed independent end-to-end training replication** (`seeds 101, 202, 303`, `24` fresh `SFT → GRPO` training + eval runs; `max_seq=6144` SFT, 1 eval seed/checkpoint)
 
 ![Multi-Seed benchmark_v2 Scoreboard & 16k Thinking-Cap Lift](docs/assets/multiseed_v2_scoreboard.png)
@@ -170,7 +172,7 @@ data/                   # Packaged 4,689-example verified corpus + v2_matched ma
 docs/                   # Paper PDF (cft-llm.pdf), append-only LEDGER.md, ROADMAP.md, JSON records & PNG charts
 scripts/                # Reproducible shell entrypoints (env setup, data gen, eval, SFT, GRPO, plots)
 tests/                  # Unit tests + planted-fault negative controls
-verify/run.sh           # Single-command verification runner (with MUST_FAIL controls)
+verify/run.sh           # Single-command verification runner (with exact refusal-code negative controls)
 ```
 
 ## Quickstart & Front-Door Verification

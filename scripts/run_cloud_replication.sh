@@ -24,20 +24,23 @@ GRPO_BS=4
 GRPO_GA=4
 EVAL_SEEDS="42 43 44 45 46"
 TRAIN_SEEDS="101 202 303"
+SFT_MAX_SEQ_LENGTH=8192
 VRAM_FRAC="0.92"
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --phase)       PHASE="$2"; shift 2;;
-    --tar)         TAR_PATH="$2"; shift 2;;
-    --work-dir)    WORK_DIR="$2"; shift 2;;
-    --bs-8k)       EVAL_BS_8K="$2"; shift 2;;
-    --bs-16k)      EVAL_BS_16K="$2"; shift 2;;
-    --grpo-bs)     GRPO_BS="$2"; shift 2;;
-    --grpo-ga)     GRPO_GA="$2"; shift 2;;
-    --eval-seeds)  EVAL_SEEDS="$2"; shift 2;;
-    --train-seeds) TRAIN_SEEDS="$2"; shift 2;;
-    *)             echo "Unknown option: $1" >&2; exit 2;;
+    --phase)              PHASE="$2"; shift 2;;
+    --tar)                TAR_PATH="$2"; shift 2;;
+    --work-dir)           WORK_DIR="$2"; shift 2;;
+    --bs-8k)              EVAL_BS_8K="$2"; shift 2;;
+    --bs-16k)             EVAL_BS_16K="$2"; shift 2;;
+    --grpo-bs)            GRPO_BS="$2"; shift 2;;
+    --grpo-ga)            GRPO_GA="$2"; shift 2;;
+    --eval-seeds)         EVAL_SEEDS="$2"; shift 2;;
+    --train-seeds)        TRAIN_SEEDS="$2"; shift 2;;
+    --sft-max-seq-length) SFT_MAX_SEQ_LENGTH="$2"; shift 2;;
+    --historical-6144)    SFT_MAX_SEQ_LENGTH=6144; shift 1;;
+    *)                    echo "Unknown option: $1" >&2; exit 2;;
   esac
 done
 
@@ -206,7 +209,7 @@ if [ "$PHASE" = "all" ] || [ "$PHASE" = "train-multiseed" ]; then
         "$PYTHON" -m cft_llm.train.sft \
           --model "$MKEY" --arm "$ARM" \
           --dataset "$DATASET_DIR/$ARM/sft.jsonl" \
-          --max-seq-length 8192 \
+          --max-seq-length "$SFT_MAX_SEQ_LENGTH" \
           --epochs 2.0 --batch-size 4 --grad-accum 2 --lr 2e-4 \
           --seed "$SEED" --vram-fraction "$VRAM_FRAC" \
           --out-dir "$SFT_DIR" > "$SFT_DIR/train.log" 2>&1

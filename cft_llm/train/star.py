@@ -36,11 +36,11 @@ import torch
 from trl import SFTConfig, SFTTrainer
 
 from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR, MODELS, load_authority
-from ..benchmark import load_heldout_hashes
+from ..benchmark import load_heldout_hashes_v2
 from ..data.build_datasets import DataLeakageError
 from ..eval.runner import _assert_all_cuda
 from .prompt_select import ref_assistant_chars, select_grpo_prompts
-from .rewards import GrpoRewardScorer
+from .rewards import GrpoRewardScorer, build_unique_record_map
 
 
 def _git_head(repo_root: Path) -> str:
@@ -121,10 +121,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lr", type=float, default=5e-5)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--vram-fraction", type=float, default=0.78)
+    parser.add_argument(
+        "--allow-duplicate-ids",
+        action="store_true",
+        help="Disambiguate colliding record IDs via content fingerprint instead of refusing.",
+    )
     args = parser.parse_args(argv)
 
     auth = load_authority()
-    heldout = load_heldout_hashes()
+    heldout = load_heldout_hashes_v2()
     dataset_path = Path(args.dataset)
     rows, data_sha = _load_and_verify_jsonl(dataset_path, heldout, "star-prompt")
     before = len(rows)
@@ -136,6 +141,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     if not rows:
         raise RuntimeError(f"star-empty-dataset: {dataset_path}")
+    _records_by_key, row_keys = build_unique_record_map(
+        rows, allow_disambiguate=args.allow_duplicate_ids
+    )
 
     model_id = MODELS.get(args.model, args.model)
     model_slug = args.model.replace("/", "_")
@@ -229,11 +237,13 @@ def main(argv: list[str] | None = None) -> int:
             new_ids = out_ids[off][padded_in_len:]
             eos_pos = (new_ids == eos_id).nonzero(as_tuple=False)
             if len(eos_pos) > 0:
-                gen_tok = int(eos_pos[0].item()) + 1
-                new_ids = new_ids[:gen_tok]
+                stop_idx = int(eos_pos[0].item())
+                gen_tok = stop_idx + 1
+                decode_ids = new_ids[:stop_idx]
             else:
                 gen_tok = int(new_ids.shape[0])
-            text = tokenizer.decode(new_ids, skip_special_tokens=True)
+                decode_ids = new_ids
+            text = tokenizer.decode(decode_ids, skip_special_tokens=False)
             rew, code = scorer.score(text, rows[p_idx])
             samples_by_prompt[p_idx].append((gen_tok, text, float(rew), code))
             if rew < 0.999:
@@ -255,11 +265,12 @@ def main(argv: list[str] | None = None) -> int:
     sample_peak_vram = int(torch.cuda.max_memory_allocated(0) // (1024 * 1024))
 
     for p_idx, rec in enumerate(rows):
+        rec_key = row_keys[p_idx]
         cand = samples_by_prompt.get(p_idx, [])
         passing = [c for c in cand if c[2] >= 0.999]
         per_prompt_hits.append(
             {
-                "id": rec["id"],
+                "id": rec_key,
                 "language": rec.get("language"),
                 "family": rec.get("family"),
                 "n_samples": len(cand),
@@ -281,8 +292,8 @@ def main(argv: list[str] | None = None) -> int:
             seen_texts.add(sig)
             accepted_rows.append(
                 {
-                    "id": f"star_{rec['id']}_{kept}",
-                    "source_prompt_id": rec["id"],
+                    "id": f"star_{rec_key}_{kept}",
+                    "source_prompt_id": rec_key,
                     "language": rec.get("language"),
                     "family": rec.get("family"),
                     "gen_tokens": gen_tok,

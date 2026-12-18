@@ -1,0 +1,8270 @@
+{
+  "schema_version": 1,
+  "n_groups": 56,
+  "n_total_summaries": 182,
+  "groups": [
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1667,
+        "max": 0.1667,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.232,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.232,
+        "max": 0.232,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.3333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3333,
+        "max": 0.3333,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.3934,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3934,
+        "max": 0.3934,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0707,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0707,
+        "max": 0.0707,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1667,
+        "max": 0.1667,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.1667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1667,
+        "max": 0.1667,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 3.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 3.0,
+        "max": 3.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1667,
+          "mean_reward": 0.232,
+          "cftl_pass_rate": 0.3333,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 3
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1333,
+        "max": 0.1333,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.2108,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2108,
+        "max": 0.2108,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1111,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1111,
+        "max": 0.1111,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.1289,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1289,
+        "max": 0.1289,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.1556,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1556,
+        "max": 0.1556,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2927,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2927,
+        "max": 0.2927,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1333,
+        "max": 0.1333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.1333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1333,
+        "max": 0.1333,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 37.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 37.0,
+        "max": 37.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1333,
+          "mean_reward": 0.2108,
+          "cftl_pass_rate": 0.1111,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 37
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1333,
+        "max": 0.1333,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.2215,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2215,
+        "max": 0.2215,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1556,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1556,
+        "max": 0.1556,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.1556,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1556,
+        "max": 0.1556,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.1111,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1111,
+        "max": 0.1111,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2874,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2874,
+        "max": 0.2874,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1,
+        "max": 0.1,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.15,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.15,
+        "max": 0.15,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 43.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 43.0,
+        "max": 43.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1333,
+          "mean_reward": 0.2215,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 43
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1667,
+        "max": 0.1667,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.2629,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2629,
+        "max": 0.2629,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1778,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1778,
+        "max": 0.1778,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.1978,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1978,
+        "max": 0.1978,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.1556,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1556,
+        "max": 0.1556,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.328,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.328,
+        "max": 0.328,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1333,
+        "max": 0.1333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.1833,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1833,
+        "max": 0.1833,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 39.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 39.0,
+        "max": 39.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1667,
+          "mean_reward": 0.2629,
+          "cftl_pass_rate": 0.1778,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 39
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3,
+        "max": 0.3,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.3295,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3295,
+        "max": 0.3295,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6,
+        "max": 0.6,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6589,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6589,
+        "max": 0.6589,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3333,
+        "max": 0.3333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.2833,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2833,
+        "max": 0.2833,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 43.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 43.0,
+        "max": 43.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3,
+          "mean_reward": 0.3295,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 43
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.2444,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2444,
+        "max": 0.2444,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.3033,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3033,
+        "max": 0.3033,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.4889,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4889,
+        "max": 0.4889,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5877,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5877,
+        "max": 0.5877,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0189,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0189,
+        "max": 0.0189,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.2333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2333,
+        "max": 0.2333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.25,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.25,
+        "max": 0.25,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 34.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 34.0,
+        "max": 34.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.2444,
+          "mean_reward": 0.3033,
+          "cftl_pass_rate": 0.4889,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 34
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.2889,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2889,
+        "max": 0.2889,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.3156,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3156,
+        "max": 0.3156,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5778,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5778,
+        "max": 0.5778,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6311,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6311,
+        "max": 0.6311,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3,
+        "max": 0.3,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.2833,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2833,
+        "max": 0.2833,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 35.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 35.0,
+        "max": 35.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.2889,
+          "mean_reward": 0.3156,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 35
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3222,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3222,
+        "max": 0.3222,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.426,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.426,
+        "max": 0.426,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5778,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5778,
+        "max": 0.5778,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.663,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.663,
+        "max": 0.663,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0667,
+        "max": 0.0667,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.1889,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1889,
+        "max": 0.1889,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3333,
+        "max": 0.3333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3167,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3167,
+        "max": 0.3167,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 29.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 29.0,
+        "max": 29.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.426,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 29
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.2889,
+        "std": 0.0484,
+        "se": 0.028,
+        "min": 0.2333,
+        "max": 0.3222,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.4164,
+        "std": 0.0447,
+        "se": 0.0258,
+        "min": 0.3659,
+        "max": 0.4512,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5111,
+        "std": 0.0588,
+        "se": 0.034,
+        "min": 0.4444,
+        "max": 0.5556,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5942,
+        "std": 0.0641,
+        "se": 0.037,
+        "min": 0.521,
+        "max": 0.6405,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0667,
+        "std": 0.0385,
+        "se": 0.0222,
+        "min": 0.0222,
+        "max": 0.0889,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2385,
+        "std": 0.0258,
+        "se": 0.0149,
+        "min": 0.2107,
+        "max": 0.2618,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3333,
+        "std": 0.0667,
+        "se": 0.0385,
+        "min": 0.2667,
+        "max": 0.4,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.2667,
+        "std": 0.05,
+        "se": 0.0289,
+        "min": 0.2167,
+        "max": 0.3167,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 22.0,
+        "std": 1.0,
+        "se": 0.5774,
+        "min": 21.0,
+        "max": 23.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.2333,
+          "mean_reward": 0.3659,
+          "cftl_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 21
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.432,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 23
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.4512,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 22
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.2889,
+          "pass@3": 0.4
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5111,
+            "pass@3": 0.6667
+          },
+          "cfta": {
+            "pass@1": 0.0667,
+            "pass@3": 0.1333
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4306,
+            "pass@3": 0.5417
+          },
+          "goal": {
+            "pass@1": 0.0278,
+            "pass@3": 0.0417
+          },
+          "explore": {
+            "pass@1": 0.2593,
+            "pass@3": 0.5
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3333,
+            "pass@3": 0.4333
+          },
+          "v2_new": {
+            "pass@1": 0.2667,
+            "pass@3": 0.3833
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.2556,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2556,
+        "max": 0.2556,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.3976,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3976,
+        "max": 0.3976,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.4667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4667,
+        "max": 0.4667,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5511,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5511,
+        "max": 0.5511,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0444,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0444,
+        "max": 0.0444,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.244,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.244,
+        "max": 0.244,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.2667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2667,
+        "max": 0.2667,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.25,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.25,
+        "max": 0.25,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 18.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 18.0,
+        "max": 18.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.2556,
+          "mean_reward": 0.3976,
+          "cftl_pass_rate": 0.4667,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 18
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "star",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3111,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3111,
+        "max": 0.3111,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.3995,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3995,
+        "max": 0.3995,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5333,
+        "max": 0.5333,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5844,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5844,
+        "max": 0.5844,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0889,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0889,
+        "max": 0.0889,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2147,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2147,
+        "max": 0.2147,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3,
+        "max": 0.3,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3167,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3167,
+        "max": 0.3167,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 31.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 31.0,
+        "max": 31.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.3995,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 31
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-14b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.5444,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5444,
+        "max": 0.5444,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.6197,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6197,
+        "max": 0.6197,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7111,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.7111,
+        "max": 0.7111,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7876,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.7876,
+        "max": 0.7876,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.3778,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3778,
+        "max": 0.3778,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4519,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4519,
+        "max": 0.4519,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.6333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6333,
+        "max": 0.6333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.5,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 3.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 3.0,
+        "max": 3.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.5444,
+          "mean_reward": 0.6197,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.3778,
+          "unclosed_think": 3
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-32b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.6,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6,
+        "max": 0.6,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.6714,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6714,
+        "max": 0.6714,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7778,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.7778,
+        "max": 0.7778,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.8461,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.8461,
+        "max": 0.8461,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.4222,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4222,
+        "max": 0.4222,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4967,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4967,
+        "max": 0.4967,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.6667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6667,
+        "max": 0.6667,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.5667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5667,
+        "max": 0.5667,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 3.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 3.0,
+        "max": 3.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.6,
+          "mean_reward": 0.6714,
+          "cftl_pass_rate": 0.7778,
+          "cfta_pass_rate": 0.4222,
+          "unclosed_think": 3
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3185,
+        "std": 0.0128,
+        "se": 0.0074,
+        "min": 0.3111,
+        "max": 0.3333,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.3935,
+        "std": 0.0089,
+        "se": 0.0051,
+        "min": 0.3849,
+        "max": 0.4027,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5259,
+        "std": 0.0257,
+        "se": 0.0148,
+        "min": 0.5111,
+        "max": 0.5556,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5881,
+        "std": 0.029,
+        "se": 0.0168,
+        "min": 0.5676,
+        "max": 0.6213,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.1111,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1111,
+        "max": 0.1111,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.199,
+        "std": 0.0136,
+        "se": 0.0078,
+        "min": 0.1841,
+        "max": 0.2107,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3889,
+        "std": 0.1018,
+        "se": 0.0588,
+        "min": 0.3,
+        "max": 0.5,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.2833,
+        "std": 0.0334,
+        "se": 0.0193,
+        "min": 0.25,
+        "max": 0.3167,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 3.3333,
+        "std": 1.1547,
+        "se": 0.6667,
+        "min": 2.0,
+        "max": 4.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3333,
+          "mean_reward": 0.4027,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 4
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.393,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 2
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.3849,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 4
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.3185,
+          "pass@3": 0.4222
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5259,
+            "pass@3": 0.6444
+          },
+          "cfta": {
+            "pass@1": 0.1111,
+            "pass@3": 0.2
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4444,
+            "pass@3": 0.5208
+          },
+          "goal": {
+            "pass@1": 0.1667,
+            "pass@3": 0.2917
+          },
+          "explore": {
+            "pass@1": 0.1852,
+            "pass@3": 0.3333
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3889,
+            "pass@3": 0.5333
+          },
+          "v2_new": {
+            "pass@1": 0.2833,
+            "pass@3": 0.3667
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "cfta-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3667,
+        "max": 0.3667,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.4916,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4916,
+        "max": 0.4916,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.4889,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4889,
+        "max": 0.4889,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.527,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.527,
+        "max": 0.527,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2444,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2444,
+        "max": 0.2444,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4562,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4562,
+        "max": 0.4562,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4333,
+        "max": 0.4333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3333,
+        "max": 0.3333,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 18.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 18.0,
+        "max": 18.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3667,
+          "mean_reward": 0.4916,
+          "cftl_pass_rate": 0.4889,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 18
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3444,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3444,
+        "max": 0.3444,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.4245,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4245,
+        "max": 0.4245,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.4222,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4222,
+        "max": 0.4222,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.4554,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4554,
+        "max": 0.4554,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2667,
+        "max": 0.2667,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.3936,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3936,
+        "max": 0.3936,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3,
+        "max": 0.3,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3667,
+        "max": 0.3667,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 36.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 36.0,
+        "max": 36.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.4245,
+          "cftl_pass_rate": 0.4222,
+          "cfta_pass_rate": 0.2667,
+          "unclosed_think": 36
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3815,
+        "std": 0.0279,
+        "se": 0.0161,
+        "min": 0.3556,
+        "max": 0.4111,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.4276,
+        "std": 0.013,
+        "se": 0.0075,
+        "min": 0.4133,
+        "max": 0.4389,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7407,
+        "std": 0.0559,
+        "se": 0.0323,
+        "min": 0.6889,
+        "max": 0.8,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7882,
+        "std": 0.026,
+        "se": 0.015,
+        "min": 0.7614,
+        "max": 0.8133,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0222,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0222,
+        "max": 0.0222,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0669,
+        "std": 0.0037,
+        "se": 0.0021,
+        "min": 0.0644,
+        "max": 0.0711,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4222,
+        "std": 0.0192,
+        "se": 0.0111,
+        "min": 0.4,
+        "max": 0.4333,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3611,
+        "std": 0.0419,
+        "se": 0.0242,
+        "min": 0.3167,
+        "max": 0.4,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 29.3333,
+        "std": 3.7859,
+        "se": 2.1858,
+        "min": 25.0,
+        "max": 32.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4133,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 31
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3778,
+          "mean_reward": 0.4305,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 25
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4111,
+          "mean_reward": 0.4389,
+          "cftl_pass_rate": 0.8,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 32
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.3815,
+          "pass@3": 0.4778
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.7407,
+            "pass@3": 0.8889
+          },
+          "cfta": {
+            "pass@1": 0.0222,
+            "pass@3": 0.0667
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4444,
+            "pass@3": 0.5
+          },
+          "goal": {
+            "pass@1": 0.2222,
+            "pass@3": 0.375
+          },
+          "explore": {
+            "pass@1": 0.4259,
+            "pass@3": 0.5556
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4222,
+            "pass@3": 0.5
+          },
+          "v2_new": {
+            "pass@1": 0.3611,
+            "pass@3": 0.4667
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4111,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4111,
+        "max": 0.4111,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.4475,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4475,
+        "max": 0.4475,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7778,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.7778,
+        "max": 0.7778,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.8284,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.8284,
+        "max": 0.8284,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0444,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0444,
+        "max": 0.0444,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0667,
+        "max": 0.0667,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.5,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3667,
+        "max": 0.3667,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 29.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 29.0,
+        "max": 29.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4111,
+          "mean_reward": 0.4475,
+          "cftl_pass_rate": 0.7778,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 29
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4444,
+        "std": 0.0193,
+        "se": 0.0111,
+        "min": 0.4333,
+        "max": 0.4667,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.5394,
+        "std": 0.0274,
+        "se": 0.0158,
+        "min": 0.515,
+        "max": 0.5691,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.637,
+        "std": 0.0128,
+        "se": 0.0074,
+        "min": 0.6222,
+        "max": 0.6444,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6834,
+        "std": 0.0169,
+        "se": 0.0097,
+        "min": 0.6639,
+        "max": 0.6938,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2518,
+        "std": 0.0513,
+        "se": 0.0296,
+        "min": 0.2222,
+        "max": 0.3111,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.3955,
+        "std": 0.0426,
+        "se": 0.0246,
+        "min": 0.3662,
+        "max": 0.4444,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4778,
+        "std": 0.0385,
+        "se": 0.0222,
+        "min": 0.4333,
+        "max": 0.5,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4278,
+        "std": 0.0255,
+        "se": 0.0147,
+        "min": 0.4,
+        "max": 0.45,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 25.0,
+        "std": 2.6458,
+        "se": 1.5275,
+        "min": 22.0,
+        "max": 27.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4333,
+          "mean_reward": 0.515,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.2222,
+          "unclosed_think": 27
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4333,
+          "mean_reward": 0.5341,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.2222,
+          "unclosed_think": 26
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4667,
+          "mean_reward": 0.5691,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.3111,
+          "unclosed_think": 22
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.4444,
+          "pass@3": 0.6444
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.637,
+            "pass@3": 0.7778
+          },
+          "cfta": {
+            "pass@1": 0.2519,
+            "pass@3": 0.5111
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5694,
+            "pass@3": 0.75
+          },
+          "goal": {
+            "pass@1": 0.1528,
+            "pass@3": 0.2917
+          },
+          "explore": {
+            "pass@1": 0.5,
+            "pass@3": 0.8333
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4778,
+            "pass@3": 0.7
+          },
+          "v2_new": {
+            "pass@1": 0.4278,
+            "pass@3": 0.6167
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4629,
+        "std": 0.0525,
+        "se": 0.0303,
+        "min": 0.4222,
+        "max": 0.5222,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.5722,
+        "std": 0.0285,
+        "se": 0.0165,
+        "min": 0.5395,
+        "max": 0.5919,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6445,
+        "std": 0.0588,
+        "se": 0.0339,
+        "min": 0.5778,
+        "max": 0.6889,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6861,
+        "std": 0.0641,
+        "se": 0.037,
+        "min": 0.6166,
+        "max": 0.7428,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2815,
+        "std": 0.0679,
+        "se": 0.0392,
+        "min": 0.2222,
+        "max": 0.3556,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4583,
+        "std": 0.0289,
+        "se": 0.0167,
+        "min": 0.4275,
+        "max": 0.4849,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.5,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4444,
+        "std": 0.0788,
+        "se": 0.0455,
+        "min": 0.3833,
+        "max": 0.5333,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 20.6667,
+        "std": 3.2146,
+        "se": 1.8559,
+        "min": 17.0,
+        "max": 23.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.5222,
+          "mean_reward": 0.5919,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.3556,
+          "unclosed_think": 22
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.5395,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.2667,
+          "unclosed_think": 23
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4444,
+          "mean_reward": 0.5851,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.2222,
+          "unclosed_think": 17
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.463,
+          "pass@3": 0.7222
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6444,
+            "pass@3": 0.8222
+          },
+          "cfta": {
+            "pass@1": 0.2815,
+            "pass@3": 0.6222
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5625,
+            "pass@3": 0.7708
+          },
+          "goal": {
+            "pass@1": 0.1944,
+            "pass@3": 0.4583
+          },
+          "explore": {
+            "pass@1": 0.5556,
+            "pass@3": 0.9444
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.5,
+            "pass@3": 0.7667
+          },
+          "v2_new": {
+            "pass@1": 0.4444,
+            "pass@3": 0.7
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4556,
+        "std": 0.0223,
+        "se": 0.0128,
+        "min": 0.4333,
+        "max": 0.4778,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.5731,
+        "std": 0.0224,
+        "se": 0.0129,
+        "min": 0.5567,
+        "max": 0.5986,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6667,
+        "std": 0.0445,
+        "se": 0.0257,
+        "min": 0.6222,
+        "max": 0.7111,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.722,
+        "std": 0.0597,
+        "se": 0.0345,
+        "min": 0.6678,
+        "max": 0.786,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2444,
+        "std": 0.077,
+        "se": 0.0444,
+        "min": 0.2,
+        "max": 0.3333,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4243,
+        "std": 0.0317,
+        "se": 0.0183,
+        "min": 0.4013,
+        "max": 0.4604,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4666,
+        "std": 0.0577,
+        "se": 0.0333,
+        "min": 0.4333,
+        "max": 0.5333,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.45,
+        "std": 0.0167,
+        "se": 0.0096,
+        "min": 0.4333,
+        "max": 0.4667,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 20.0,
+        "std": 3.6056,
+        "se": 2.0817,
+        "min": 16.0,
+        "max": 23.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4556,
+          "mean_reward": 0.5986,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 16
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.5641,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.3333,
+          "unclosed_think": 23
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4333,
+          "mean_reward": 0.5567,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 21
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.4556,
+          "pass@3": 0.6556
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6667,
+            "pass@3": 0.8444
+          },
+          "cfta": {
+            "pass@1": 0.2444,
+            "pass@3": 0.4667
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5347,
+            "pass@3": 0.6875
+          },
+          "goal": {
+            "pass@1": 0.2361,
+            "pass@3": 0.5
+          },
+          "explore": {
+            "pass@1": 0.537,
+            "pass@3": 0.7778
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4667,
+            "pass@3": 0.6667
+          },
+          "v2_new": {
+            "pass@1": 0.45,
+            "pass@3": 0.65
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "star",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.437,
+        "std": 0.0559,
+        "se": 0.0323,
+        "min": 0.3778,
+        "max": 0.4889,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.5586,
+        "std": 0.0628,
+        "se": 0.0363,
+        "min": 0.4894,
+        "max": 0.6121,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6519,
+        "std": 0.0641,
+        "se": 0.037,
+        "min": 0.5778,
+        "max": 0.6889,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7099,
+        "std": 0.0731,
+        "se": 0.0422,
+        "min": 0.6256,
+        "max": 0.7563,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2222,
+        "std": 0.0588,
+        "se": 0.0339,
+        "min": 0.1778,
+        "max": 0.2889,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4073,
+        "std": 0.0576,
+        "se": 0.0333,
+        "min": 0.3533,
+        "max": 0.468,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3889,
+        "std": 0.077,
+        "se": 0.0444,
+        "min": 0.3,
+        "max": 0.4333,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4611,
+        "std": 0.0509,
+        "se": 0.0294,
+        "min": 0.4167,
+        "max": 0.5167,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 22.3333,
+        "std": 3.2146,
+        "se": 1.8559,
+        "min": 20.0,
+        "max": 26.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4889,
+          "mean_reward": 0.6121,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.2889,
+          "unclosed_think": 20
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4444,
+          "mean_reward": 0.5743,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 21
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3778,
+          "mean_reward": 0.4894,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.1778,
+          "unclosed_think": 26
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.437,
+          "pass@3": 0.6333
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6519,
+            "pass@3": 0.7778
+          },
+          "cfta": {
+            "pass@1": 0.2222,
+            "pass@3": 0.4889
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5417,
+            "pass@3": 0.75
+          },
+          "goal": {
+            "pass@1": 0.1667,
+            "pass@3": 0.3333
+          },
+          "explore": {
+            "pass@1": 0.5185,
+            "pass@3": 0.7222
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3889,
+            "pass@3": 0.5333
+          },
+          "v2_new": {
+            "pass@1": 0.4611,
+            "pass@3": 0.6833
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen3-8b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3556,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3556,
+        "max": 0.3556,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.4257,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4257,
+        "max": 0.4257,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.5333,
+        "max": 0.5333,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6272,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6272,
+        "max": 0.6272,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.1778,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.1778,
+        "max": 0.1778,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2241,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.2241,
+        "max": 0.2241,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.4,
+        "max": 0.4,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3333,
+        "max": 0.3333,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 5.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 5.0,
+        "max": 5.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4257,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.1778,
+          "unclosed_think": 5
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_16k",
+      "model_key": "qwen4-35b-a3b-bf16",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 16384,
+      "seeds": [
+        42
+      ],
+      "n_seeds": 1,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.6444,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6444,
+        "max": 0.6444,
+        "n": 1
+      },
+      "overall_mean_reward": {
+        "mean": 0.6589,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6589,
+        "max": 0.6589,
+        "n": 1
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6,
+        "max": 0.6,
+        "n": 1
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6,
+        "max": 0.6,
+        "n": 1
+      },
+      "cfta_pass_rate": {
+        "mean": 0.6889,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6889,
+        "max": 0.6889,
+        "n": 1
+      },
+      "cfta_mean_reward": {
+        "mean": 0.7178,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.7178,
+        "max": 0.7178,
+        "n": 1
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.6333,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.6333,
+        "max": 0.6333,
+        "n": 1
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.65,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.65,
+        "max": 0.65,
+        "n": 1
+      },
+      "unclosed_think_count": {
+        "mean": 27.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 27.0,
+        "max": 27.0,
+        "n": 1
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.6444,
+          "mean_reward": 0.6589,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.6889,
+          "unclosed_think": 27
+        }
+      ],
+      "pass_at_k": null
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1689,
+        "std": 0.0182,
+        "se": 0.0082,
+        "min": 0.1556,
+        "max": 0.2,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.2029,
+        "std": 0.0219,
+        "se": 0.0098,
+        "min": 0.1894,
+        "max": 0.2415,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.3156,
+        "std": 0.0482,
+        "se": 0.0215,
+        "min": 0.2889,
+        "max": 0.4,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.3477,
+        "std": 0.0459,
+        "se": 0.0205,
+        "min": 0.3216,
+        "max": 0.429,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0222,
+        "std": 0.0222,
+        "se": 0.0099,
+        "min": 0.0,
+        "max": 0.0444,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0581,
+        "std": 0.0044,
+        "se": 0.002,
+        "min": 0.054,
+        "max": 0.0649,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1467,
+        "std": 0.038,
+        "se": 0.017,
+        "min": 0.1,
+        "max": 0.2,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.18,
+        "std": 0.0139,
+        "se": 0.0062,
+        "min": 0.1667,
+        "max": 0.2,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 30.4,
+        "std": 4.7223,
+        "se": 2.1119,
+        "min": 26.0,
+        "max": 37.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1667,
+          "mean_reward": 0.1933,
+          "cftl_pass_rate": 0.2889,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 30
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.1556,
+          "mean_reward": 0.1894,
+          "cftl_pass_rate": 0.2889,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 37
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.1556,
+          "mean_reward": 0.1989,
+          "cftl_pass_rate": 0.3111,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 26
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.2,
+          "mean_reward": 0.2415,
+          "cftl_pass_rate": 0.4,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 33
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.1667,
+          "mean_reward": 0.1915,
+          "cftl_pass_rate": 0.2889,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 26
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.1689,
+          "pass@3": 0.23,
+          "pass@5": 0.2556
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.3156,
+            "pass@3": 0.4111,
+            "pass@5": 0.4444
+          },
+          "cfta": {
+            "pass@1": 0.0222,
+            "pass@3": 0.0489,
+            "pass@5": 0.0667
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.2875,
+            "pass@3": 0.3667,
+            "pass@5": 0.3958
+          },
+          "goal": {
+            "pass@1": 0.0,
+            "pass@3": 0.0,
+            "pass@5": 0.0
+          },
+          "explore": {
+            "pass@1": 0.0778,
+            "pass@3": 0.1722,
+            "pass@5": 0.2222
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.1467,
+            "pass@3": 0.2533,
+            "pass@5": 0.3
+          },
+          "v2_new": {
+            "pass@1": 0.18,
+            "pass@3": 0.2183,
+            "pass@5": 0.2333
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1333,
+        "std": 0.0157,
+        "se": 0.007,
+        "min": 0.1111,
+        "max": 0.1444,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.2343,
+        "std": 0.0187,
+        "se": 0.0084,
+        "min": 0.2091,
+        "max": 0.2575,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1734,
+        "std": 0.0243,
+        "se": 0.0109,
+        "min": 0.1556,
+        "max": 0.2,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.189,
+        "std": 0.0241,
+        "se": 0.0108,
+        "min": 0.1644,
+        "max": 0.2184,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0933,
+        "std": 0.0397,
+        "se": 0.0178,
+        "min": 0.0444,
+        "max": 0.1333,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2795,
+        "std": 0.0322,
+        "se": 0.0144,
+        "min": 0.2373,
+        "max": 0.3129,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.12,
+        "std": 0.0605,
+        "se": 0.0271,
+        "min": 0.0667,
+        "max": 0.2,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.14,
+        "std": 0.0253,
+        "se": 0.0113,
+        "min": 0.1167,
+        "max": 0.1833,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 40.8,
+        "std": 3.4205,
+        "se": 1.5297,
+        "min": 37.0,
+        "max": 46.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1444,
+          "mean_reward": 0.2424,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.1333,
+          "unclosed_think": 40
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.1222,
+          "mean_reward": 0.2226,
+          "cftl_pass_rate": 0.2,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 37
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.1444,
+          "mean_reward": 0.2398,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.1333,
+          "unclosed_think": 46
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.1111,
+          "mean_reward": 0.2091,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 42
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.1444,
+          "mean_reward": 0.2575,
+          "cftl_pass_rate": 0.2,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 39
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.1333,
+          "pass@3": 0.25,
+          "pass@5": 0.3222
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.1733,
+            "pass@3": 0.2822,
+            "pass@5": 0.3333
+          },
+          "cfta": {
+            "pass@1": 0.0933,
+            "pass@3": 0.2178,
+            "pass@5": 0.3111
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.1833,
+            "pass@3": 0.3167,
+            "pass@5": 0.3958
+          },
+          "goal": {
+            "pass@1": 0.0167,
+            "pass@3": 0.05,
+            "pass@5": 0.0833
+          },
+          "explore": {
+            "pass@1": 0.1556,
+            "pass@3": 0.3389,
+            "pass@5": 0.4444
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.12,
+            "pass@3": 0.24,
+            "pass@5": 0.3333
+          },
+          "v2_new": {
+            "pass@1": 0.14,
+            "pass@3": 0.255,
+            "pass@5": 0.3167
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1444,
+        "std": 0.0283,
+        "se": 0.0127,
+        "min": 0.1111,
+        "max": 0.1778,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.2413,
+        "std": 0.0227,
+        "se": 0.0101,
+        "min": 0.2142,
+        "max": 0.2764,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1956,
+        "std": 0.0455,
+        "se": 0.0203,
+        "min": 0.1556,
+        "max": 0.2444,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.2174,
+        "std": 0.0353,
+        "se": 0.0158,
+        "min": 0.1867,
+        "max": 0.2556,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0933,
+        "std": 0.0428,
+        "se": 0.0191,
+        "min": 0.0444,
+        "max": 0.1556,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2652,
+        "std": 0.0318,
+        "se": 0.0142,
+        "min": 0.2224,
+        "max": 0.2972,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1267,
+        "std": 0.0723,
+        "se": 0.0323,
+        "min": 0.0333,
+        "max": 0.2,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.1533,
+        "std": 0.0558,
+        "se": 0.025,
+        "min": 0.0833,
+        "max": 0.2167,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 42.0,
+        "std": 4.2426,
+        "se": 1.8974,
+        "min": 36.0,
+        "max": 47.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1667,
+          "mean_reward": 0.244,
+          "cftl_pass_rate": 0.1778,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 47
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.1222,
+          "mean_reward": 0.2142,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 36
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.1111,
+          "mean_reward": 0.2327,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 41
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.1444,
+          "mean_reward": 0.239,
+          "cftl_pass_rate": 0.2444,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 41
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.1778,
+          "mean_reward": 0.2764,
+          "cftl_pass_rate": 0.2444,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 45
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.1444,
+          "pass@3": 0.2622,
+          "pass@5": 0.3111
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.1956,
+            "pass@3": 0.32,
+            "pass@5": 0.3556
+          },
+          "cfta": {
+            "pass@1": 0.0933,
+            "pass@3": 0.2044,
+            "pass@5": 0.2667
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.2042,
+            "pass@3": 0.35,
+            "pass@5": 0.3958
+          },
+          "goal": {
+            "pass@1": 0.0417,
+            "pass@3": 0.0667,
+            "pass@5": 0.0833
+          },
+          "explore": {
+            "pass@1": 0.1222,
+            "pass@3": 0.2889,
+            "pass@5": 0.3889
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.1267,
+            "pass@3": 0.24,
+            "pass@5": 0.3
+          },
+          "v2_new": {
+            "pass@1": 0.1533,
+            "pass@3": 0.2733,
+            "pass@5": 0.3167
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1222,
+        "std": 0.0222,
+        "se": 0.0099,
+        "min": 0.1,
+        "max": 0.1556,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.2188,
+        "std": 0.0339,
+        "se": 0.0152,
+        "min": 0.1887,
+        "max": 0.2727,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1689,
+        "std": 0.0199,
+        "se": 0.0089,
+        "min": 0.1556,
+        "max": 0.2,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.1831,
+        "std": 0.0253,
+        "se": 0.0113,
+        "min": 0.1556,
+        "max": 0.2222,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0755,
+        "std": 0.0337,
+        "se": 0.0151,
+        "min": 0.0444,
+        "max": 0.1111,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2545,
+        "std": 0.0584,
+        "se": 0.0261,
+        "min": 0.1907,
+        "max": 0.3231,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.08,
+        "std": 0.0182,
+        "se": 0.0082,
+        "min": 0.0667,
+        "max": 0.1,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.1434,
+        "std": 0.0384,
+        "se": 0.0172,
+        "min": 0.1167,
+        "max": 0.2,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 41.8,
+        "std": 2.7749,
+        "se": 1.241,
+        "min": 39.0,
+        "max": 46.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.1333,
+          "mean_reward": 0.2286,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 40
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.1111,
+          "mean_reward": 0.1887,
+          "cftl_pass_rate": 0.1778,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 46
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.1556,
+          "mean_reward": 0.2727,
+          "cftl_pass_rate": 0.2,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 39
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.1,
+          "mean_reward": 0.2105,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 41
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.1111,
+          "mean_reward": 0.1937,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 43
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.1222,
+          "pass@3": 0.2256,
+          "pass@5": 0.2889
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.1689,
+            "pass@3": 0.2622,
+            "pass@5": 0.3111
+          },
+          "cfta": {
+            "pass@1": 0.0756,
+            "pass@3": 0.1889,
+            "pass@5": 0.2667
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.1792,
+            "pass@3": 0.3146,
+            "pass@5": 0.4167
+          },
+          "goal": {
+            "pass@1": 0.0167,
+            "pass@3": 0.0375,
+            "pass@5": 0.0417
+          },
+          "explore": {
+            "pass@1": 0.1111,
+            "pass@3": 0.2389,
+            "pass@5": 0.2778
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.08,
+            "pass@3": 0.1567,
+            "pass@5": 0.2
+          },
+          "v2_new": {
+            "pass@1": 0.1433,
+            "pass@3": 0.26,
+            "pass@5": 0.3333
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.32,
+        "std": 0.0277,
+        "se": 0.0124,
+        "min": 0.3,
+        "max": 0.3667,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.3421,
+        "std": 0.0221,
+        "se": 0.0099,
+        "min": 0.3279,
+        "max": 0.38,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.64,
+        "std": 0.0553,
+        "se": 0.0247,
+        "min": 0.6,
+        "max": 0.7333,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6771,
+        "std": 0.0408,
+        "se": 0.0182,
+        "min": 0.6444,
+        "max": 0.7444,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0071,
+        "std": 0.0076,
+        "se": 0.0034,
+        "min": 0.0,
+        "max": 0.0156,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3133,
+        "std": 0.038,
+        "se": 0.017,
+        "min": 0.2667,
+        "max": 0.3667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3233,
+        "std": 0.0303,
+        "se": 0.0135,
+        "min": 0.2833,
+        "max": 0.3667,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 39.4,
+        "std": 3.3615,
+        "se": 1.5033,
+        "min": 34.0,
+        "max": 43.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.3294,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 43
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3667,
+          "mean_reward": 0.38,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 34
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.3433,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 39
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3,
+          "mean_reward": 0.33,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 41
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3,
+          "mean_reward": 0.3279,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 40
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.32,
+          "pass@3": 0.4111,
+          "pass@5": 0.4444
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.64,
+            "pass@3": 0.8222,
+            "pass@5": 0.8889
+          },
+          "cfta": {
+            "pass@1": 0.0,
+            "pass@3": 0.0,
+            "pass@5": 0.0
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4375,
+            "pass@3": 0.4875,
+            "pass@5": 0.5
+          },
+          "goal": {
+            "pass@1": 0.1083,
+            "pass@3": 0.2292,
+            "pass@5": 0.2917
+          },
+          "explore": {
+            "pass@1": 0.2889,
+            "pass@3": 0.45,
+            "pass@5": 0.5
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3133,
+            "pass@3": 0.4067,
+            "pass@5": 0.4333
+          },
+          "v2_new": {
+            "pass@1": 0.3233,
+            "pass@3": 0.4133,
+            "pass@5": 0.45
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.2711,
+        "std": 0.03,
+        "se": 0.0134,
+        "min": 0.2333,
+        "max": 0.3111,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.3088,
+        "std": 0.0303,
+        "se": 0.0135,
+        "min": 0.2733,
+        "max": 0.3439,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5333,
+        "std": 0.0544,
+        "se": 0.0243,
+        "min": 0.4667,
+        "max": 0.6,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5963,
+        "std": 0.0628,
+        "se": 0.0281,
+        "min": 0.5356,
+        "max": 0.6655,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0089,
+        "std": 0.0122,
+        "se": 0.0054,
+        "min": 0.0,
+        "max": 0.0222,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0213,
+        "std": 0.0112,
+        "se": 0.005,
+        "min": 0.0111,
+        "max": 0.0382,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.2933,
+        "std": 0.0149,
+        "se": 0.0067,
+        "min": 0.2667,
+        "max": 0.3,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.26,
+        "std": 0.0401,
+        "se": 0.018,
+        "min": 0.2167,
+        "max": 0.3167,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 38.6,
+        "std": 2.0736,
+        "se": 0.9274,
+        "min": 37.0,
+        "max": 42.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.2333,
+          "mean_reward": 0.2733,
+          "cftl_pass_rate": 0.4667,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 37
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.3439,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 38
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.2889,
+          "mean_reward": 0.337,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 39
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.2958,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 37
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.2556,
+          "mean_reward": 0.2942,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 42
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.2711,
+          "pass@3": 0.3522,
+          "pass@5": 0.3889
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5333,
+            "pass@3": 0.6778,
+            "pass@5": 0.7333
+          },
+          "cfta": {
+            "pass@1": 0.0089,
+            "pass@3": 0.0267,
+            "pass@5": 0.0444
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.3917,
+            "pass@3": 0.4312,
+            "pass@5": 0.4583
+          },
+          "goal": {
+            "pass@1": 0.075,
+            "pass@3": 0.1458,
+            "pass@5": 0.1667
+          },
+          "explore": {
+            "pass@1": 0.2111,
+            "pass@3": 0.4167,
+            "pass@5": 0.5
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.2933,
+            "pass@3": 0.36,
+            "pass@5": 0.3667
+          },
+          "v2_new": {
+            "pass@1": 0.26,
+            "pass@3": 0.3483,
+            "pass@5": 0.4
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3022,
+        "std": 0.0227,
+        "se": 0.0102,
+        "min": 0.2667,
+        "max": 0.3222,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.3333,
+        "std": 0.0253,
+        "se": 0.0113,
+        "min": 0.2944,
+        "max": 0.3545,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6,
+        "std": 0.0471,
+        "se": 0.0211,
+        "min": 0.5333,
+        "max": 0.6444,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.654,
+        "std": 0.0553,
+        "se": 0.0247,
+        "min": 0.5644,
+        "max": 0.7002,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0044,
+        "std": 0.0099,
+        "se": 0.0044,
+        "min": 0.0,
+        "max": 0.0222,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0127,
+        "std": 0.0103,
+        "se": 0.0046,
+        "min": 0.0,
+        "max": 0.0244,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3,
+        "std": 0.0624,
+        "se": 0.0279,
+        "min": 0.2,
+        "max": 0.3667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3033,
+        "std": 0.0431,
+        "se": 0.0193,
+        "min": 0.25,
+        "max": 0.35,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 37.8,
+        "std": 3.2711,
+        "se": 1.4629,
+        "min": 33.0,
+        "max": 41.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3,
+          "mean_reward": 0.3428,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 36
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.3545,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 33
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.3527,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 39
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3,
+          "mean_reward": 0.3221,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 41
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.2944,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 40
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3022,
+          "pass@3": 0.3978,
+          "pass@5": 0.4222
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6,
+            "pass@3": 0.7822,
+            "pass@5": 0.8222
+          },
+          "cfta": {
+            "pass@1": 0.0044,
+            "pass@3": 0.0133,
+            "pass@5": 0.0222
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4292,
+            "pass@3": 0.5042,
+            "pass@5": 0.5208
+          },
+          "goal": {
+            "pass@1": 0.0833,
+            "pass@3": 0.1708,
+            "pass@5": 0.2083
+          },
+          "explore": {
+            "pass@1": 0.2556,
+            "pass@3": 0.4167,
+            "pass@5": 0.4444
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3,
+            "pass@3": 0.3967,
+            "pass@5": 0.4333
+          },
+          "v2_new": {
+            "pass@1": 0.3033,
+            "pass@3": 0.3983,
+            "pass@5": 0.4167
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3133,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.2889,
+        "max": 0.3556,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.4275,
+        "std": 0.0295,
+        "se": 0.0132,
+        "min": 0.3957,
+        "max": 0.4746,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5778,
+        "std": 0.0521,
+        "se": 0.0233,
+        "min": 0.5333,
+        "max": 0.6444,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6286,
+        "std": 0.0472,
+        "se": 0.0211,
+        "min": 0.5888,
+        "max": 0.6955,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0489,
+        "std": 0.0244,
+        "se": 0.0109,
+        "min": 0.0222,
+        "max": 0.0889,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2265,
+        "std": 0.0226,
+        "se": 0.0101,
+        "min": 0.2013,
+        "max": 0.2538,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.32,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.2667,
+        "max": 0.3333,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.31,
+        "std": 0.0435,
+        "se": 0.0194,
+        "min": 0.2667,
+        "max": 0.3667,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 31.8,
+        "std": 2.7749,
+        "se": 1.241,
+        "min": 28.0,
+        "max": 35.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3333,
+          "mean_reward": 0.4746,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 28
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4324,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 30
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.2889,
+          "mean_reward": 0.4132,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 33
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3,
+          "mean_reward": 0.3957,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 35
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.2889,
+          "mean_reward": 0.4217,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 33
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3133,
+          "pass@3": 0.4267,
+          "pass@5": 0.4778
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5778,
+            "pass@3": 0.72,
+            "pass@5": 0.7556
+          },
+          "cfta": {
+            "pass@1": 0.0489,
+            "pass@3": 0.1333,
+            "pass@5": 0.2
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4542,
+            "pass@3": 0.55,
+            "pass@5": 0.6042
+          },
+          "goal": {
+            "pass@1": 0.05,
+            "pass@3": 0.1042,
+            "pass@5": 0.125
+          },
+          "explore": {
+            "pass@1": 0.2889,
+            "pass@3": 0.5278,
+            "pass@5": 0.6111
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.32,
+            "pass@3": 0.4867,
+            "pass@5": 0.5667
+          },
+          "v2_new": {
+            "pass@1": 0.31,
+            "pass@3": 0.3967,
+            "pass@5": 0.4333
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.2867,
+        "std": 0.0346,
+        "se": 0.0155,
+        "min": 0.2556,
+        "max": 0.3444,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.415,
+        "std": 0.0406,
+        "se": 0.0181,
+        "min": 0.377,
+        "max": 0.465,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5111,
+        "std": 0.0157,
+        "se": 0.007,
+        "min": 0.4889,
+        "max": 0.5333,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5757,
+        "std": 0.0182,
+        "se": 0.0081,
+        "min": 0.5578,
+        "max": 0.5947,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0622,
+        "std": 0.0617,
+        "se": 0.0276,
+        "min": 0.0,
+        "max": 0.1556,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2544,
+        "std": 0.0828,
+        "se": 0.037,
+        "min": 0.1684,
+        "max": 0.3435,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.2933,
+        "std": 0.0435,
+        "se": 0.0194,
+        "min": 0.2333,
+        "max": 0.3333,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.2834,
+        "std": 0.0373,
+        "se": 0.0167,
+        "min": 0.2667,
+        "max": 0.35,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 24.0,
+        "std": 4.7434,
+        "se": 2.1213,
+        "min": 18.0,
+        "max": 31.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.2778,
+          "mean_reward": 0.377,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 22
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.2889,
+          "mean_reward": 0.4512,
+          "cftl_pass_rate": 0.4889,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.4004,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 25
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.2556,
+          "mean_reward": 0.3816,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 31
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.465,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 18
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.2867,
+          "pass@3": 0.4089,
+          "pass@5": 0.4778
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5111,
+            "pass@3": 0.6511,
+            "pass@5": 0.7111
+          },
+          "cfta": {
+            "pass@1": 0.0622,
+            "pass@3": 0.1667,
+            "pass@5": 0.2444
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4208,
+            "pass@3": 0.5146,
+            "pass@5": 0.5625
+          },
+          "goal": {
+            "pass@1": 0.0583,
+            "pass@3": 0.1167,
+            "pass@5": 0.1667
+          },
+          "explore": {
+            "pass@1": 0.2333,
+            "pass@3": 0.5167,
+            "pass@5": 0.6667
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.2933,
+            "pass@3": 0.4367,
+            "pass@5": 0.5333
+          },
+          "v2_new": {
+            "pass@1": 0.2833,
+            "pass@3": 0.395,
+            "pass@5": 0.45
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3044,
+        "std": 0.0267,
+        "se": 0.012,
+        "min": 0.2667,
+        "max": 0.3333,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.4172,
+        "std": 0.022,
+        "se": 0.0099,
+        "min": 0.4039,
+        "max": 0.4564,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5511,
+        "std": 0.0244,
+        "se": 0.0109,
+        "min": 0.5111,
+        "max": 0.5778,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.608,
+        "std": 0.0171,
+        "se": 0.0076,
+        "min": 0.5911,
+        "max": 0.6322,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0578,
+        "std": 0.0372,
+        "se": 0.0166,
+        "min": 0.0222,
+        "max": 0.1111,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2264,
+        "std": 0.041,
+        "se": 0.0183,
+        "min": 0.1884,
+        "max": 0.2951,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.2733,
+        "std": 0.0279,
+        "se": 0.0125,
+        "min": 0.2333,
+        "max": 0.3,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.32,
+        "std": 0.0274,
+        "se": 0.0122,
+        "min": 0.2833,
+        "max": 0.35,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 24.4,
+        "std": 1.5166,
+        "se": 0.6782,
+        "min": 22.0,
+        "max": 26.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.4039,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.2889,
+          "mean_reward": 0.4103,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 22
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.4086,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 25
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3333,
+          "mean_reward": 0.4564,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 26
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.4068,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 25
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3044,
+          "pass@3": 0.4256,
+          "pass@5": 0.4889
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5511,
+            "pass@3": 0.7289,
+            "pass@5": 0.8222
+          },
+          "cfta": {
+            "pass@1": 0.0578,
+            "pass@3": 0.1222,
+            "pass@5": 0.1556
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.425,
+            "pass@3": 0.5042,
+            "pass@5": 0.5417
+          },
+          "goal": {
+            "pass@1": 0.05,
+            "pass@3": 0.1167,
+            "pass@5": 0.1667
+          },
+          "explore": {
+            "pass@1": 0.3222,
+            "pass@3": 0.6278,
+            "pass@5": 0.7778
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.2733,
+            "pass@3": 0.3867,
+            "pass@5": 0.4667
+          },
+          "v2_new": {
+            "pass@1": 0.32,
+            "pass@3": 0.445,
+            "pass@5": 0.5
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "star",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.2956,
+        "std": 0.023,
+        "se": 0.0103,
+        "min": 0.2667,
+        "max": 0.3222,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.3986,
+        "std": 0.0227,
+        "se": 0.0102,
+        "min": 0.3698,
+        "max": 0.4242,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5511,
+        "std": 0.0455,
+        "se": 0.0204,
+        "min": 0.5111,
+        "max": 0.6222,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5969,
+        "std": 0.0329,
+        "se": 0.0147,
+        "min": 0.5652,
+        "max": 0.6444,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.04,
+        "std": 0.0186,
+        "se": 0.0083,
+        "min": 0.0222,
+        "max": 0.0667,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2002,
+        "std": 0.0167,
+        "se": 0.0075,
+        "min": 0.1744,
+        "max": 0.2153,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3067,
+        "std": 0.0495,
+        "se": 0.0221,
+        "min": 0.2333,
+        "max": 0.3667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.29,
+        "std": 0.0365,
+        "se": 0.0163,
+        "min": 0.2333,
+        "max": 0.3333,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 33.6,
+        "std": 1.8166,
+        "se": 0.8124,
+        "min": 32.0,
+        "max": 36.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.4058,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 35
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.4242,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 33
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3,
+          "mean_reward": 0.4126,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 32
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.2778,
+          "mean_reward": 0.3698,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 36
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.3804,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 32
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.2956,
+          "pass@3": 0.4267,
+          "pass@5": 0.4889
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5511,
+            "pass@3": 0.74,
+            "pass@5": 0.8
+          },
+          "cfta": {
+            "pass@1": 0.04,
+            "pass@3": 0.1133,
+            "pass@5": 0.1778
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.425,
+            "pass@3": 0.5271,
+            "pass@5": 0.5833
+          },
+          "goal": {
+            "pass@1": 0.1,
+            "pass@3": 0.2292,
+            "pass@5": 0.2917
+          },
+          "explore": {
+            "pass@1": 0.2111,
+            "pass@3": 0.4222,
+            "pass@5": 0.5
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3067,
+            "pass@3": 0.4867,
+            "pass@5": 0.5667
+          },
+          "v2_new": {
+            "pass@1": 0.29,
+            "pass@3": 0.3967,
+            "pass@5": 0.45
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-14b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.5045,
+        "std": 0.032,
+        "se": 0.0143,
+        "min": 0.4778,
+        "max": 0.5556,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.5649,
+        "std": 0.0248,
+        "se": 0.0111,
+        "min": 0.5427,
+        "max": 0.6065,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6755,
+        "std": 0.0512,
+        "se": 0.0229,
+        "min": 0.6,
+        "max": 0.7111,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7505,
+        "std": 0.0371,
+        "se": 0.0166,
+        "min": 0.7001,
+        "max": 0.7792,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.3333,
+        "std": 0.0445,
+        "se": 0.0199,
+        "min": 0.2889,
+        "max": 0.4,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.3794,
+        "std": 0.0419,
+        "se": 0.0187,
+        "min": 0.3275,
+        "max": 0.4397,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.5267,
+        "std": 0.0435,
+        "se": 0.0194,
+        "min": 0.4667,
+        "max": 0.5667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4933,
+        "std": 0.0435,
+        "se": 0.0194,
+        "min": 0.4333,
+        "max": 0.55,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 13.0,
+        "std": 1.4142,
+        "se": 0.6325,
+        "min": 11.0,
+        "max": 15.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.5551,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.3111,
+          "unclosed_think": 13
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.5427,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.3556,
+          "unclosed_think": 15
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.5111,
+          "mean_reward": 0.567,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.3111,
+          "unclosed_think": 11
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.5,
+          "mean_reward": 0.5533,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.2889,
+          "unclosed_think": 13
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.5556,
+          "mean_reward": 0.6065,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.4,
+          "unclosed_think": 13
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.5044,
+          "pass@3": 0.6556,
+          "pass@5": 0.7
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6756,
+            "pass@3": 0.7867,
+            "pass@5": 0.8
+          },
+          "cfta": {
+            "pass@1": 0.3333,
+            "pass@3": 0.5244,
+            "pass@5": 0.6
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.6583,
+            "pass@3": 0.7625,
+            "pass@5": 0.7917
+          },
+          "goal": {
+            "pass@1": 0.2333,
+            "pass@3": 0.4333,
+            "pass@5": 0.5
+          },
+          "explore": {
+            "pass@1": 0.4556,
+            "pass@3": 0.6667,
+            "pass@5": 0.7222
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.5267,
+            "pass@3": 0.6733,
+            "pass@5": 0.7333
+          },
+          "v2_new": {
+            "pass@1": 0.4933,
+            "pass@3": 0.6467,
+            "pass@5": 0.6833
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-32b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.5933,
+        "std": 0.0061,
+        "se": 0.0027,
+        "min": 0.5889,
+        "max": 0.6,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.6472,
+        "std": 0.0057,
+        "se": 0.0025,
+        "min": 0.6387,
+        "max": 0.653,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7689,
+        "std": 0.0199,
+        "se": 0.0089,
+        "min": 0.7556,
+        "max": 0.8,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.8228,
+        "std": 0.0164,
+        "se": 0.0073,
+        "min": 0.8002,
+        "max": 0.8448,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.4178,
+        "std": 0.0186,
+        "se": 0.0083,
+        "min": 0.4,
+        "max": 0.4444,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4716,
+        "std": 0.016,
+        "se": 0.0072,
+        "min": 0.4478,
+        "max": 0.4901,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.6533,
+        "std": 0.0691,
+        "se": 0.0309,
+        "min": 0.5667,
+        "max": 0.7333,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.5633,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.5333,
+        "max": 0.6,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 9.6,
+        "std": 1.1402,
+        "se": 0.5099,
+        "min": 8.0,
+        "max": 11.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.6,
+          "mean_reward": 0.6463,
+          "cftl_pass_rate": 0.8,
+          "cfta_pass_rate": 0.4,
+          "unclosed_think": 10
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.5889,
+          "mean_reward": 0.6518,
+          "cftl_pass_rate": 0.7778,
+          "cfta_pass_rate": 0.4,
+          "unclosed_think": 9
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.5889,
+          "mean_reward": 0.653,
+          "cftl_pass_rate": 0.7556,
+          "cfta_pass_rate": 0.4222,
+          "unclosed_think": 8
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.6,
+          "mean_reward": 0.6387,
+          "cftl_pass_rate": 0.7556,
+          "cfta_pass_rate": 0.4444,
+          "unclosed_think": 11
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.5889,
+          "mean_reward": 0.6462,
+          "cftl_pass_rate": 0.7556,
+          "cfta_pass_rate": 0.4222,
+          "unclosed_think": 10
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.5933,
+          "pass@3": 0.7522,
+          "pass@5": 0.8111
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.7689,
+            "pass@3": 0.88,
+            "pass@5": 0.9111
+          },
+          "cfta": {
+            "pass@1": 0.4178,
+            "pass@3": 0.6244,
+            "pass@5": 0.7111
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.7333,
+            "pass@3": 0.8542,
+            "pass@5": 0.8958
+          },
+          "goal": {
+            "pass@1": 0.275,
+            "pass@3": 0.4583,
+            "pass@5": 0.5417
+          },
+          "explore": {
+            "pass@1": 0.6444,
+            "pass@3": 0.8722,
+            "pass@5": 0.9444
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.6533,
+            "pass@3": 0.77,
+            "pass@5": 0.8
+          },
+          "v2_new": {
+            "pass@1": 0.5633,
+            "pass@3": 0.7433,
+            "pass@5": 0.8167
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3289,
+        "std": 0.0398,
+        "se": 0.0178,
+        "min": 0.2667,
+        "max": 0.3556,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.3779,
+        "std": 0.0434,
+        "se": 0.0194,
+        "min": 0.3076,
+        "max": 0.4207,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.4889,
+        "std": 0.0351,
+        "se": 0.0157,
+        "min": 0.4444,
+        "max": 0.5333,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5401,
+        "std": 0.029,
+        "se": 0.013,
+        "min": 0.4924,
+        "max": 0.5633,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.1689,
+        "std": 0.0511,
+        "se": 0.0229,
+        "min": 0.0889,
+        "max": 0.2222,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2157,
+        "std": 0.06,
+        "se": 0.0268,
+        "min": 0.1227,
+        "max": 0.2856,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3466,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.3333,
+        "max": 0.4,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.32,
+        "std": 0.0558,
+        "se": 0.025,
+        "min": 0.2333,
+        "max": 0.3667,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 17.4,
+        "std": 3.5777,
+        "se": 1.6,
+        "min": 13.0,
+        "max": 22.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4039,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.1778,
+          "unclosed_think": 16
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.3724,
+          "cftl_pass_rate": 0.4667,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 16
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4207,
+          "cftl_pass_rate": 0.4889,
+          "cfta_pass_rate": 0.2222,
+          "unclosed_think": 13
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.3076,
+          "cftl_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 22
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.3851,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 20
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3289,
+          "pass@3": 0.4822,
+          "pass@5": 0.5667
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.4889,
+            "pass@3": 0.6511,
+            "pass@5": 0.7556
+          },
+          "cfta": {
+            "pass@1": 0.1689,
+            "pass@3": 0.3133,
+            "pass@5": 0.3778
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4417,
+            "pass@3": 0.5667,
+            "pass@5": 0.625
+          },
+          "goal": {
+            "pass@1": 0.125,
+            "pass@3": 0.2583,
+            "pass@5": 0.3333
+          },
+          "explore": {
+            "pass@1": 0.3,
+            "pass@3": 0.5556,
+            "pass@5": 0.7222
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3467,
+            "pass@3": 0.52,
+            "pass@5": 0.6
+          },
+          "v2_new": {
+            "pass@1": 0.32,
+            "pass@3": 0.4633,
+            "pass@5": 0.55
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "cfta-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3822,
+        "std": 0.032,
+        "se": 0.0143,
+        "min": 0.3444,
+        "max": 0.4222,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.4729,
+        "std": 0.0316,
+        "se": 0.0141,
+        "min": 0.4437,
+        "max": 0.5176,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.44,
+        "std": 0.0243,
+        "se": 0.0109,
+        "min": 0.4,
+        "max": 0.4667,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.4652,
+        "std": 0.027,
+        "se": 0.0121,
+        "min": 0.4222,
+        "max": 0.4957,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.3244,
+        "std": 0.0678,
+        "se": 0.0303,
+        "min": 0.2444,
+        "max": 0.4,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4806,
+        "std": 0.0676,
+        "se": 0.0302,
+        "min": 0.4129,
+        "max": 0.5578,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3867,
+        "std": 0.0869,
+        "se": 0.0389,
+        "min": 0.2667,
+        "max": 0.4667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.38,
+        "std": 0.032,
+        "se": 0.0143,
+        "min": 0.35,
+        "max": 0.4333,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 27.8,
+        "std": 2.6833,
+        "se": 1.2,
+        "min": 24.0,
+        "max": 30.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.5176,
+          "cftl_pass_rate": 0.4667,
+          "cfta_pass_rate": 0.3778,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3889,
+          "mean_reward": 0.4692,
+          "cftl_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.3333,
+          "unclosed_think": 30
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4,
+          "mean_reward": 0.49,
+          "cftl_pass_rate": 0.4,
+          "cfta_pass_rate": 0.4,
+          "unclosed_think": 30
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4439,
+          "cftl_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.2667,
+          "unclosed_think": 29
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.4437,
+          "cftl_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 26
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3822,
+          "pass@3": 0.5444,
+          "pass@5": 0.6222
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.44,
+            "pass@3": 0.5244,
+            "pass@5": 0.5556
+          },
+          "cfta": {
+            "pass@1": 0.3244,
+            "pass@3": 0.5644,
+            "pass@5": 0.6889
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5333,
+            "pass@3": 0.7208,
+            "pass@5": 0.8125
+          },
+          "goal": {
+            "pass@1": 0.0667,
+            "pass@3": 0.1167,
+            "pass@5": 0.1667
+          },
+          "explore": {
+            "pass@1": 0.4,
+            "pass@3": 0.6444,
+            "pass@5": 0.7222
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3867,
+            "pass@3": 0.5467,
+            "pass@5": 0.6333
+          },
+          "v2_new": {
+            "pass@1": 0.38,
+            "pass@3": 0.5433,
+            "pass@5": 0.6167
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3533,
+        "std": 0.0318,
+        "se": 0.0142,
+        "min": 0.3111,
+        "max": 0.4,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.4401,
+        "std": 0.0272,
+        "se": 0.0122,
+        "min": 0.4011,
+        "max": 0.4725,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.4267,
+        "std": 0.0365,
+        "se": 0.0163,
+        "min": 0.3778,
+        "max": 0.4667,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.4586,
+        "std": 0.0328,
+        "se": 0.0147,
+        "min": 0.4192,
+        "max": 0.4977,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.28,
+        "std": 0.0535,
+        "se": 0.0239,
+        "min": 0.2222,
+        "max": 0.3556,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4216,
+        "std": 0.0535,
+        "se": 0.0239,
+        "min": 0.3566,
+        "max": 0.4727,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3533,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.3333,
+        "max": 0.4,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3533,
+        "std": 0.0432,
+        "se": 0.0193,
+        "min": 0.3,
+        "max": 0.4167,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 32.6,
+        "std": 5.1284,
+        "se": 2.2935,
+        "min": 26.0,
+        "max": 38.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4345,
+          "cftl_pass_rate": 0.4667,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 38
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4,
+          "mean_reward": 0.458,
+          "cftl_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.3556,
+          "unclosed_think": 26
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.4011,
+          "cftl_pass_rate": 0.4,
+          "cfta_pass_rate": 0.2222,
+          "unclosed_think": 33
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4725,
+          "cftl_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.2667,
+          "unclosed_think": 29
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.4344,
+          "cftl_pass_rate": 0.3778,
+          "cfta_pass_rate": 0.3111,
+          "unclosed_think": 37
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3533,
+          "pass@3": 0.5078,
+          "pass@5": 0.5778
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.4267,
+            "pass@3": 0.5178,
+            "pass@5": 0.5556
+          },
+          "cfta": {
+            "pass@1": 0.28,
+            "pass@3": 0.4978,
+            "pass@5": 0.6
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5083,
+            "pass@3": 0.6813,
+            "pass@5": 0.75
+          },
+          "goal": {
+            "pass@1": 0.1,
+            "pass@3": 0.1583,
+            "pass@5": 0.2083
+          },
+          "explore": {
+            "pass@1": 0.2778,
+            "pass@3": 0.5111,
+            "pass@5": 0.6111
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3533,
+            "pass@3": 0.5167,
+            "pass@5": 0.5667
+          },
+          "v2_new": {
+            "pass@1": 0.3533,
+            "pass@3": 0.5033,
+            "pass@5": 0.5833
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3511,
+        "std": 0.0256,
+        "se": 0.0114,
+        "min": 0.3222,
+        "max": 0.3889,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.3858,
+        "std": 0.0362,
+        "se": 0.0162,
+        "min": 0.3493,
+        "max": 0.4411,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6844,
+        "std": 0.0398,
+        "se": 0.0178,
+        "min": 0.6444,
+        "max": 0.7333,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7271,
+        "std": 0.0492,
+        "se": 0.022,
+        "min": 0.6764,
+        "max": 0.7867,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0178,
+        "std": 0.0186,
+        "se": 0.0083,
+        "min": 0.0,
+        "max": 0.0444,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0444,
+        "std": 0.0292,
+        "se": 0.0131,
+        "min": 0.0222,
+        "max": 0.0956,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4133,
+        "std": 0.038,
+        "se": 0.017,
+        "min": 0.3667,
+        "max": 0.4667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.32,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.2833,
+        "max": 0.35,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 36.2,
+        "std": 4.9193,
+        "se": 2.2,
+        "min": 28.0,
+        "max": 40.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3333,
+          "mean_reward": 0.3586,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 36
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3889,
+          "mean_reward": 0.4411,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 28
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.3965,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 37
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.3833,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 40
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.3493,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 40
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3511,
+          "pass@3": 0.4367,
+          "pass@5": 0.4778
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6844,
+            "pass@3": 0.8267,
+            "pass@5": 0.8889
+          },
+          "cfta": {
+            "pass@1": 0.0178,
+            "pass@3": 0.0467,
+            "pass@5": 0.0667
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.45,
+            "pass@3": 0.4937,
+            "pass@5": 0.5208
+          },
+          "goal": {
+            "pass@1": 0.175,
+            "pass@3": 0.3125,
+            "pass@5": 0.375
+          },
+          "explore": {
+            "pass@1": 0.3222,
+            "pass@3": 0.45,
+            "pass@5": 0.5
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4133,
+            "pass@3": 0.4967,
+            "pass@5": 0.5333
+          },
+          "v2_new": {
+            "pass@1": 0.32,
+            "pass@3": 0.4067,
+            "pass@5": 0.45
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3822,
+        "std": 0.0202,
+        "se": 0.009,
+        "min": 0.3556,
+        "max": 0.4,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.4122,
+        "std": 0.0165,
+        "se": 0.0074,
+        "min": 0.3939,
+        "max": 0.4286,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7289,
+        "std": 0.0186,
+        "se": 0.0083,
+        "min": 0.7111,
+        "max": 0.7556,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7614,
+        "std": 0.0167,
+        "se": 0.0074,
+        "min": 0.7433,
+        "max": 0.7844,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0356,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.0,
+        "max": 0.0667,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0631,
+        "std": 0.03,
+        "se": 0.0134,
+        "min": 0.0389,
+        "max": 0.1049,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4133,
+        "std": 0.0182,
+        "se": 0.0082,
+        "min": 0.4,
+        "max": 0.4333,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3666,
+        "std": 0.0236,
+        "se": 0.0105,
+        "min": 0.3333,
+        "max": 0.3833,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 35.2,
+        "std": 2.3875,
+        "se": 1.0677,
+        "min": 31.0,
+        "max": 37.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3889,
+          "mean_reward": 0.4133,
+          "cftl_pass_rate": 0.7556,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 36
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4,
+          "mean_reward": 0.4286,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 37
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.397,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 36
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.4,
+          "mean_reward": 0.4283,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 31
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3667,
+          "mean_reward": 0.3939,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 36
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3822,
+          "pass@3": 0.4744,
+          "pass@5": 0.5
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.7289,
+            "pass@3": 0.8667,
+            "pass@5": 0.8889
+          },
+          "cfta": {
+            "pass@1": 0.0356,
+            "pass@3": 0.0822,
+            "pass@5": 0.1111
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4667,
+            "pass@3": 0.5146,
+            "pass@5": 0.5208
+          },
+          "goal": {
+            "pass@1": 0.175,
+            "pass@3": 0.3,
+            "pass@5": 0.3333
+          },
+          "explore": {
+            "pass@1": 0.4333,
+            "pass@3": 0.6,
+            "pass@5": 0.6667
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4133,
+            "pass@3": 0.4833,
+            "pass@5": 0.5
+          },
+          "v2_new": {
+            "pass@1": 0.3667,
+            "pass@3": 0.47,
+            "pass@5": 0.5
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4511,
+        "std": 0.0374,
+        "se": 0.0167,
+        "min": 0.4111,
+        "max": 0.5,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.5357,
+        "std": 0.0326,
+        "se": 0.0146,
+        "min": 0.5008,
+        "max": 0.5728,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.68,
+        "std": 0.0122,
+        "se": 0.0054,
+        "min": 0.6667,
+        "max": 0.6889,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7132,
+        "std": 0.0251,
+        "se": 0.0112,
+        "min": 0.6833,
+        "max": 0.7379,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2222,
+        "std": 0.0737,
+        "se": 0.033,
+        "min": 0.1556,
+        "max": 0.3111,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.3581,
+        "std": 0.0669,
+        "se": 0.0299,
+        "min": 0.2853,
+        "max": 0.444,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.52,
+        "std": 0.0505,
+        "se": 0.0226,
+        "min": 0.4667,
+        "max": 0.6,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4167,
+        "std": 0.0391,
+        "se": 0.0175,
+        "min": 0.3667,
+        "max": 0.45,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 26.2,
+        "std": 2.5884,
+        "se": 1.1576,
+        "min": 23.0,
+        "max": 29.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.5116,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 29
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4444,
+          "mean_reward": 0.5262,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 27
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.5,
+          "mean_reward": 0.5728,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.3111,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.567,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.2889,
+          "unclosed_think": 23
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.4111,
+          "mean_reward": 0.5008,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 28
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.4511,
+          "pass@3": 0.6056,
+          "pass@5": 0.6556
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.68,
+            "pass@3": 0.8178,
+            "pass@5": 0.8444
+          },
+          "cfta": {
+            "pass@1": 0.2222,
+            "pass@3": 0.3933,
+            "pass@5": 0.4667
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5792,
+            "pass@3": 0.7083,
+            "pass@5": 0.7708
+          },
+          "goal": {
+            "pass@1": 0.1583,
+            "pass@3": 0.2708,
+            "pass@5": 0.2917
+          },
+          "explore": {
+            "pass@1": 0.5,
+            "pass@3": 0.7778,
+            "pass@5": 0.8333
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.52,
+            "pass@3": 0.6567,
+            "pass@5": 0.7
+          },
+          "v2_new": {
+            "pass@1": 0.4167,
+            "pass@3": 0.58,
+            "pass@5": 0.6333
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4244,
+        "std": 0.0346,
+        "se": 0.0155,
+        "min": 0.3889,
+        "max": 0.4778,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.5285,
+        "std": 0.0317,
+        "se": 0.0142,
+        "min": 0.4908,
+        "max": 0.5732,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6044,
+        "std": 0.0186,
+        "se": 0.0083,
+        "min": 0.5778,
+        "max": 0.6222,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6487,
+        "std": 0.0319,
+        "se": 0.0143,
+        "min": 0.6092,
+        "max": 0.6899,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2444,
+        "std": 0.0566,
+        "se": 0.0253,
+        "min": 0.1778,
+        "max": 0.3333,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4083,
+        "std": 0.036,
+        "se": 0.0161,
+        "min": 0.3724,
+        "max": 0.4564,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4,
+        "std": 0.0527,
+        "se": 0.0236,
+        "min": 0.3333,
+        "max": 0.4667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4366,
+        "std": 0.0582,
+        "se": 0.026,
+        "min": 0.3833,
+        "max": 0.5333,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 25.0,
+        "std": 2.0,
+        "se": 0.8944,
+        "min": 22.0,
+        "max": 27.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.5323,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4,
+          "mean_reward": 0.4908,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.2222,
+          "unclosed_think": 27
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4333,
+          "mean_reward": 0.5393,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 22
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.5732,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.3333,
+          "unclosed_think": 26
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3889,
+          "mean_reward": 0.5071,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.1778,
+          "unclosed_think": 26
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.4244,
+          "pass@3": 0.6411,
+          "pass@5": 0.7333
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6044,
+            "pass@3": 0.7911,
+            "pass@5": 0.8889
+          },
+          "cfta": {
+            "pass@1": 0.2444,
+            "pass@3": 0.4911,
+            "pass@5": 0.5778
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5542,
+            "pass@3": 0.7375,
+            "pass@5": 0.8125
+          },
+          "goal": {
+            "pass@1": 0.1333,
+            "pass@3": 0.3292,
+            "pass@5": 0.4583
+          },
+          "explore": {
+            "pass@1": 0.4667,
+            "pass@3": 0.8,
+            "pass@5": 0.8889
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4,
+            "pass@3": 0.59,
+            "pass@5": 0.7
+          },
+          "v2_new": {
+            "pass@1": 0.4367,
+            "pass@3": 0.6667,
+            "pass@5": 0.75
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4311,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.4111,
+        "max": 0.4778,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.5364,
+        "std": 0.0279,
+        "se": 0.0125,
+        "min": 0.5136,
+        "max": 0.5704,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.64,
+        "std": 0.033,
+        "se": 0.0147,
+        "min": 0.6,
+        "max": 0.6889,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6851,
+        "std": 0.0267,
+        "se": 0.012,
+        "min": 0.6412,
+        "max": 0.7089,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2222,
+        "std": 0.0351,
+        "se": 0.0157,
+        "min": 0.1778,
+        "max": 0.2667,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.3877,
+        "std": 0.041,
+        "se": 0.0183,
+        "min": 0.3418,
+        "max": 0.432,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4333,
+        "std": 0.0527,
+        "se": 0.0236,
+        "min": 0.3667,
+        "max": 0.5,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.43,
+        "std": 0.0431,
+        "se": 0.0193,
+        "min": 0.3667,
+        "max": 0.4833,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 25.6,
+        "std": 1.5166,
+        "se": 0.6782,
+        "min": 24.0,
+        "max": 27.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4111,
+          "mean_reward": 0.563,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.5704,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.2667,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4444,
+          "mean_reward": 0.5136,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 27
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.4111,
+          "mean_reward": 0.5172,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.2222,
+          "unclosed_think": 26
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.4111,
+          "mean_reward": 0.5176,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.1778,
+          "unclosed_think": 27
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.4311,
+          "pass@3": 0.6156,
+          "pass@5": 0.7
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.64,
+            "pass@3": 0.7644,
+            "pass@5": 0.8222
+          },
+          "cfta": {
+            "pass@1": 0.2222,
+            "pass@3": 0.4667,
+            "pass@5": 0.5778
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5375,
+            "pass@3": 0.6875,
+            "pass@5": 0.7708
+          },
+          "goal": {
+            "pass@1": 0.1167,
+            "pass@3": 0.2458,
+            "pass@5": 0.3333
+          },
+          "explore": {
+            "pass@1": 0.5667,
+            "pass@3": 0.9167,
+            "pass@5": 1.0
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4333,
+            "pass@3": 0.6167,
+            "pass@5": 0.7333
+          },
+          "v2_new": {
+            "pass@1": 0.43,
+            "pass@3": 0.615,
+            "pass@5": 0.6833
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "star",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4644,
+        "std": 0.0518,
+        "se": 0.0231,
+        "min": 0.4,
+        "max": 0.5222,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.5759,
+        "std": 0.0403,
+        "se": 0.018,
+        "min": 0.5248,
+        "max": 0.617,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7022,
+        "std": 0.0404,
+        "se": 0.0181,
+        "min": 0.6667,
+        "max": 0.7556,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.737,
+        "std": 0.0345,
+        "se": 0.0154,
+        "min": 0.6966,
+        "max": 0.7755,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2267,
+        "std": 0.1035,
+        "se": 0.0463,
+        "min": 0.1111,
+        "max": 0.3556,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4147,
+        "std": 0.0821,
+        "se": 0.0367,
+        "min": 0.3136,
+        "max": 0.5185,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.5133,
+        "std": 0.0606,
+        "se": 0.0271,
+        "min": 0.4333,
+        "max": 0.6,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.44,
+        "std": 0.0723,
+        "se": 0.0323,
+        "min": 0.35,
+        "max": 0.5167,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 21.4,
+        "std": 4.3359,
+        "se": 1.9391,
+        "min": 19.0,
+        "max": 29.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.5,
+          "mean_reward": 0.6029,
+          "cftl_pass_rate": 0.7556,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 19
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.5418,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 29
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.5222,
+          "mean_reward": 0.617,
+          "cftl_pass_rate": 0.6889,
+          "cfta_pass_rate": 0.3556,
+          "unclosed_think": 19
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.5929,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.2889,
+          "unclosed_think": 19
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.4,
+          "mean_reward": 0.5248,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.1333,
+          "unclosed_think": 21
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.4644,
+          "pass@3": 0.6344,
+          "pass@5": 0.7
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.7022,
+            "pass@3": 0.7978,
+            "pass@5": 0.8222
+          },
+          "cfta": {
+            "pass@1": 0.2267,
+            "pass@3": 0.4711,
+            "pass@5": 0.5778
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5708,
+            "pass@3": 0.7042,
+            "pass@5": 0.7708
+          },
+          "goal": {
+            "pass@1": 0.2,
+            "pass@3": 0.3792,
+            "pass@5": 0.4583
+          },
+          "explore": {
+            "pass@1": 0.5333,
+            "pass@3": 0.7889,
+            "pass@5": 0.8333
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.5133,
+            "pass@3": 0.64,
+            "pass@5": 0.6667
+          },
+          "v2_new": {
+            "pass@1": 0.44,
+            "pass@3": 0.6317,
+            "pass@5": 0.7167
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen3-8b",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3756,
+        "std": 0.0308,
+        "se": 0.0138,
+        "min": 0.3444,
+        "max": 0.4222,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.4065,
+        "std": 0.0249,
+        "se": 0.0111,
+        "min": 0.3823,
+        "max": 0.4475,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6133,
+        "std": 0.0337,
+        "se": 0.0151,
+        "min": 0.5556,
+        "max": 0.6444,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6467,
+        "std": 0.0201,
+        "se": 0.009,
+        "min": 0.6319,
+        "max": 0.6764,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.1378,
+        "std": 0.0427,
+        "se": 0.0191,
+        "min": 0.0889,
+        "max": 0.2,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.1663,
+        "std": 0.0315,
+        "se": 0.0141,
+        "min": 0.1327,
+        "max": 0.2186,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3933,
+        "std": 0.0683,
+        "se": 0.0306,
+        "min": 0.3333,
+        "max": 0.4667,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3667,
+        "std": 0.0236,
+        "se": 0.0105,
+        "min": 0.35,
+        "max": 0.4,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 20.8,
+        "std": 3.9623,
+        "se": 1.772,
+        "min": 14.0,
+        "max": 24.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.3889,
+          "mean_reward": 0.4099,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.1556,
+          "unclosed_think": 23
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.3968,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.1333,
+          "unclosed_think": 14
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.4475,
+          "cftl_pass_rate": 0.6444,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 21
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.3823,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 24
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.3667,
+          "mean_reward": 0.396,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 22
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.3756,
+          "pass@3": 0.5033,
+          "pass@5": 0.5444
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6133,
+            "pass@3": 0.7556,
+            "pass@5": 0.8
+          },
+          "cfta": {
+            "pass@1": 0.1378,
+            "pass@3": 0.2511,
+            "pass@5": 0.2889
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4542,
+            "pass@3": 0.5229,
+            "pass@5": 0.5625
+          },
+          "goal": {
+            "pass@1": 0.15,
+            "pass@3": 0.2417,
+            "pass@5": 0.25
+          },
+          "explore": {
+            "pass@1": 0.4667,
+            "pass@3": 0.8,
+            "pass@5": 0.8889
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3933,
+            "pass@3": 0.5367,
+            "pass@5": 0.5667
+          },
+          "v2_new": {
+            "pass@1": 0.3667,
+            "pass@3": 0.4867,
+            "pass@5": 0.5333
+          }
+        }
+      }
+    },
+    {
+      "phase": "eval_multiseed",
+      "model_key": "qwen4-35b-a3b-bf16",
+      "arm": "base",
+      "stage": "base",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_seeds": 5,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.5022,
+        "std": 0.0298,
+        "se": 0.0133,
+        "min": 0.4778,
+        "max": 0.5444,
+        "n": 5
+      },
+      "overall_mean_reward": {
+        "mean": 0.5174,
+        "std": 0.0232,
+        "se": 0.0104,
+        "min": 0.4994,
+        "max": 0.5504,
+        "n": 5
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5244,
+        "std": 0.0122,
+        "se": 0.0054,
+        "min": 0.5111,
+        "max": 0.5333,
+        "n": 5
+      },
+      "cftl_mean_reward": {
+        "mean": 0.5284,
+        "std": 0.0125,
+        "se": 0.0056,
+        "min": 0.5111,
+        "max": 0.5433,
+        "n": 5
+      },
+      "cfta_pass_rate": {
+        "mean": 0.48,
+        "std": 0.0535,
+        "se": 0.0239,
+        "min": 0.4222,
+        "max": 0.5556,
+        "n": 5
+      },
+      "cfta_mean_reward": {
+        "mean": 0.5064,
+        "std": 0.0439,
+        "se": 0.0196,
+        "min": 0.4556,
+        "max": 0.5674,
+        "n": 5
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.48,
+        "std": 0.038,
+        "se": 0.017,
+        "min": 0.4333,
+        "max": 0.5333,
+        "n": 5
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.5133,
+        "std": 0.0594,
+        "se": 0.0266,
+        "min": 0.45,
+        "max": 0.5833,
+        "n": 5
+      },
+      "unclosed_think_count": {
+        "mean": 39.4,
+        "std": 1.5166,
+        "se": 0.6782,
+        "min": 37.0,
+        "max": 41.0,
+        "n": 5
+      },
+      "per_seed": [
+        {
+          "seed": 42,
+          "pass_rate": 0.4889,
+          "mean_reward": 0.5,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.4667,
+          "unclosed_think": 41
+        },
+        {
+          "seed": 43,
+          "pass_rate": 0.5444,
+          "mean_reward": 0.5504,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.5556,
+          "unclosed_think": 37
+        },
+        {
+          "seed": 44,
+          "pass_rate": 0.5222,
+          "mean_reward": 0.5333,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.5111,
+          "unclosed_think": 40
+        },
+        {
+          "seed": 45,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.5039,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.4444,
+          "unclosed_think": 40
+        },
+        {
+          "seed": 46,
+          "pass_rate": 0.4778,
+          "mean_reward": 0.4994,
+          "cftl_pass_rate": 0.5333,
+          "cfta_pass_rate": 0.4222,
+          "unclosed_think": 39
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 5,
+        "overall": {
+          "pass@1": 0.5022,
+          "pass@3": 0.63,
+          "pass@5": 0.6667
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5244,
+            "pass@3": 0.5822,
+            "pass@5": 0.6222
+          },
+          "cfta": {
+            "pass@1": 0.48,
+            "pass@3": 0.6778,
+            "pass@5": 0.7111
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.8083,
+            "pass@3": 0.9271,
+            "pass@5": 0.9375
+          },
+          "goal": {
+            "pass@1": 0.2083,
+            "pass@3": 0.3917,
+            "pass@5": 0.4583
+          },
+          "explore": {
+            "pass@1": 0.0778,
+            "pass@3": 0.1556,
+            "pass@5": 0.2222
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.48,
+            "pass@3": 0.61,
+            "pass@5": 0.6333
+          },
+          "v2_new": {
+            "pass@1": 0.5133,
+            "pass@3": 0.64,
+            "pass@5": 0.6833
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1,
+        "std": 0.0192,
+        "se": 0.0111,
+        "min": 0.0889,
+        "max": 0.1222,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.2027,
+        "std": 0.023,
+        "se": 0.0133,
+        "min": 0.1764,
+        "max": 0.2193,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1482,
+        "std": 0.0129,
+        "se": 0.0074,
+        "min": 0.1333,
+        "max": 0.1556,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.1704,
+        "std": 0.0173,
+        "se": 0.01,
+        "min": 0.1511,
+        "max": 0.1844,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0518,
+        "std": 0.034,
+        "se": 0.0196,
+        "min": 0.0222,
+        "max": 0.0889,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2351,
+        "std": 0.0289,
+        "se": 0.0167,
+        "min": 0.2018,
+        "max": 0.2542,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1,
+        "std": 0.0333,
+        "se": 0.0192,
+        "min": 0.0667,
+        "max": 0.1333,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.1,
+        "std": 0.0167,
+        "se": 0.0096,
+        "min": 0.0833,
+        "max": 0.1167,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 42.6667,
+        "std": 6.0277,
+        "se": 3.4801,
+        "min": 37.0,
+        "max": 49.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.0889,
+          "mean_reward": 0.1764,
+          "cftl_pass_rate": 0.1333,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 49
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.1222,
+          "mean_reward": 0.2124,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 42
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.0889,
+          "mean_reward": 0.2193,
+          "cftl_pass_rate": 0.1556,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 37
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.1,
+          "pass@3": 0.1889
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.1481,
+            "pass@3": 0.2667
+          },
+          "cfta": {
+            "pass@1": 0.0519,
+            "pass@3": 0.1111
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.1458,
+            "pass@3": 0.2708
+          },
+          "goal": {
+            "pass@1": 0.0139,
+            "pass@3": 0.0417
+          },
+          "explore": {
+            "pass@1": 0.0926,
+            "pass@3": 0.1667
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.1,
+            "pass@3": 0.2
+          },
+          "v2_new": {
+            "pass@1": 0.1,
+            "pass@3": 0.1833
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "cfta-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.1259,
+        "std": 0.017,
+        "se": 0.0098,
+        "min": 0.1111,
+        "max": 0.1444,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.2195,
+        "std": 0.0248,
+        "se": 0.0143,
+        "min": 0.1967,
+        "max": 0.2459,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.1704,
+        "std": 0.034,
+        "se": 0.0196,
+        "min": 0.1333,
+        "max": 0.2,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.1901,
+        "std": 0.0382,
+        "se": 0.0221,
+        "min": 0.1533,
+        "max": 0.2296,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0815,
+        "std": 0.0513,
+        "se": 0.0296,
+        "min": 0.0222,
+        "max": 0.1111,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2488,
+        "std": 0.0117,
+        "se": 0.0068,
+        "min": 0.24,
+        "max": 0.2621,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.1,
+        "std": 0.0577,
+        "se": 0.0333,
+        "min": 0.0667,
+        "max": 0.1667,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.1389,
+        "std": 0.0419,
+        "se": 0.0242,
+        "min": 0.1,
+        "max": 0.1833,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 43.3333,
+        "std": 5.0332,
+        "se": 2.9059,
+        "min": 38.0,
+        "max": 48.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.1111,
+          "mean_reward": 0.2459,
+          "cftl_pass_rate": 0.2,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 38
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.1444,
+          "mean_reward": 0.2159,
+          "cftl_pass_rate": 0.1778,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 48
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.1222,
+          "mean_reward": 0.1967,
+          "cftl_pass_rate": 0.1333,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 44
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.1259,
+          "pass@3": 0.2333
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.1704,
+            "pass@3": 0.2667
+          },
+          "cfta": {
+            "pass@1": 0.0815,
+            "pass@3": 0.2
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.1806,
+            "pass@3": 0.3333
+          },
+          "goal": {
+            "pass@1": 0.0278,
+            "pass@3": 0.0417
+          },
+          "explore": {
+            "pass@1": 0.1111,
+            "pass@3": 0.2222
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.1,
+            "pass@3": 0.2
+          },
+          "v2_new": {
+            "pass@1": 0.1389,
+            "pass@3": 0.25
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3074,
+        "std": 0.039,
+        "se": 0.0225,
+        "min": 0.2667,
+        "max": 0.3444,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.4265,
+        "std": 0.0431,
+        "se": 0.0249,
+        "min": 0.3917,
+        "max": 0.4748,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5482,
+        "std": 0.034,
+        "se": 0.0196,
+        "min": 0.5111,
+        "max": 0.5778,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6048,
+        "std": 0.0275,
+        "se": 0.0159,
+        "min": 0.5755,
+        "max": 0.63,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0667,
+        "std": 0.0445,
+        "se": 0.0257,
+        "min": 0.0222,
+        "max": 0.1111,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2483,
+        "std": 0.0619,
+        "se": 0.0357,
+        "min": 0.208,
+        "max": 0.3196,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3111,
+        "std": 0.0509,
+        "se": 0.0294,
+        "min": 0.2667,
+        "max": 0.3667,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3056,
+        "std": 0.0347,
+        "se": 0.02,
+        "min": 0.2667,
+        "max": 0.3333,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 27.3333,
+        "std": 3.7859,
+        "se": 2.1858,
+        "min": 23.0,
+        "max": 30.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.4748,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 23
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.2667,
+          "mean_reward": 0.3917,
+          "cftl_pass_rate": 0.5111,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 29
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.4131,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 30
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.3074,
+          "pass@3": 0.4444
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5481,
+            "pass@3": 0.7111
+          },
+          "cfta": {
+            "pass@1": 0.0667,
+            "pass@3": 0.1778
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4375,
+            "pass@3": 0.5208
+          },
+          "goal": {
+            "pass@1": 0.0556,
+            "pass@3": 0.125
+          },
+          "explore": {
+            "pass@1": 0.2963,
+            "pass@3": 0.6667
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3111,
+            "pass@3": 0.4333
+          },
+          "v2_new": {
+            "pass@1": 0.3056,
+            "pass@3": 0.45
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-1.7b",
+      "arm": "combined",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3111,
+        "std": 0.0111,
+        "se": 0.0064,
+        "min": 0.3,
+        "max": 0.3222,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.4264,
+        "std": 0.016,
+        "se": 0.0092,
+        "min": 0.4102,
+        "max": 0.4421,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.5778,
+        "std": 0.0222,
+        "se": 0.0128,
+        "min": 0.5556,
+        "max": 0.6,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.6441,
+        "std": 0.0358,
+        "se": 0.0207,
+        "min": 0.6056,
+        "max": 0.6764,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0445,
+        "std": 0.0385,
+        "se": 0.0222,
+        "min": 0.0,
+        "max": 0.0667,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.2087,
+        "std": 0.0564,
+        "se": 0.0326,
+        "min": 0.144,
+        "max": 0.248,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3222,
+        "std": 0.0192,
+        "se": 0.0111,
+        "min": 0.3,
+        "max": 0.3333,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3056,
+        "std": 0.0096,
+        "se": 0.0056,
+        "min": 0.3,
+        "max": 0.3167,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 27.6667,
+        "std": 2.5166,
+        "se": 1.453,
+        "min": 25.0,
+        "max": 30.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.3222,
+          "mean_reward": 0.4421,
+          "cftl_pass_rate": 0.5778,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 25
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.3111,
+          "mean_reward": 0.4268,
+          "cftl_pass_rate": 0.5556,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 28
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.3,
+          "mean_reward": 0.4102,
+          "cftl_pass_rate": 0.6,
+          "cfta_pass_rate": 0.0,
+          "unclosed_think": 30
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.3111,
+          "pass@3": 0.4333
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.5778,
+            "pass@3": 0.7333
+          },
+          "cfta": {
+            "pass@1": 0.0444,
+            "pass@3": 0.1333
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4375,
+            "pass@3": 0.5208
+          },
+          "goal": {
+            "pass@1": 0.0556,
+            "pass@3": 0.125
+          },
+          "explore": {
+            "pass@1": 0.3148,
+            "pass@3": 0.6111
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3222,
+            "pass@3": 0.4667
+          },
+          "v2_new": {
+            "pass@1": 0.3056,
+            "pass@3": 0.4167
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "grpo",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3778,
+        "std": 0.0192,
+        "se": 0.0111,
+        "min": 0.3556,
+        "max": 0.3889,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.4307,
+        "std": 0.0061,
+        "se": 0.0035,
+        "min": 0.4254,
+        "max": 0.4373,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7037,
+        "std": 0.0339,
+        "se": 0.0196,
+        "min": 0.6667,
+        "max": 0.7333,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7627,
+        "std": 0.0234,
+        "se": 0.0135,
+        "min": 0.7444,
+        "max": 0.789,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0518,
+        "std": 0.0129,
+        "se": 0.0074,
+        "min": 0.0444,
+        "max": 0.0667,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0987,
+        "std": 0.0146,
+        "se": 0.0084,
+        "min": 0.0856,
+        "max": 0.1144,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.4,
+        "std": 0.0577,
+        "se": 0.0333,
+        "min": 0.3333,
+        "max": 0.4333,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3667,
+        "std": 0.0,
+        "se": 0.0,
+        "min": 0.3667,
+        "max": 0.3667,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 33.6667,
+        "std": 2.5166,
+        "se": 1.453,
+        "min": 31.0,
+        "max": 36.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.4254,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 34
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.3889,
+          "mean_reward": 0.4294,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.0667,
+          "unclosed_think": 36
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.3889,
+          "mean_reward": 0.4373,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 31
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.3778,
+          "pass@3": 0.4778
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.7037,
+            "pass@3": 0.8667
+          },
+          "cfta": {
+            "pass@1": 0.0519,
+            "pass@3": 0.0889
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4583,
+            "pass@3": 0.5
+          },
+          "goal": {
+            "pass@1": 0.2083,
+            "pass@3": 0.3333
+          },
+          "explore": {
+            "pass@1": 0.3889,
+            "pass@3": 0.6111
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.4,
+            "pass@3": 0.5333
+          },
+          "v2_new": {
+            "pass@1": 0.3667,
+            "pass@3": 0.45
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "cftl-only",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.3741,
+        "std": 0.0421,
+        "se": 0.0243,
+        "min": 0.3444,
+        "max": 0.4222,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.4009,
+        "std": 0.0288,
+        "se": 0.0166,
+        "min": 0.3831,
+        "max": 0.4341,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6963,
+        "std": 0.0513,
+        "se": 0.0296,
+        "min": 0.6667,
+        "max": 0.7556,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.716,
+        "std": 0.0359,
+        "se": 0.0207,
+        "min": 0.6856,
+        "max": 0.7556,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.0518,
+        "std": 0.034,
+        "se": 0.0196,
+        "min": 0.0222,
+        "max": 0.0889,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.0859,
+        "std": 0.0246,
+        "se": 0.0142,
+        "min": 0.0644,
+        "max": 0.1127,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.3889,
+        "std": 0.0509,
+        "se": 0.0294,
+        "min": 0.3333,
+        "max": 0.4333,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.3667,
+        "std": 0.0441,
+        "se": 0.0255,
+        "min": 0.3333,
+        "max": 0.4167,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 35.3333,
+        "std": 4.5092,
+        "se": 2.6034,
+        "min": 31.0,
+        "max": 40.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.3556,
+          "mean_reward": 0.3856,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.0444,
+          "unclosed_think": 40
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.3831,
+          "cftl_pass_rate": 0.6667,
+          "cfta_pass_rate": 0.0222,
+          "unclosed_think": 35
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.4341,
+          "cftl_pass_rate": 0.7556,
+          "cfta_pass_rate": 0.0889,
+          "unclosed_think": 31
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.3741,
+          "pass@3": 0.4778
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6963,
+            "pass@3": 0.8444
+          },
+          "cfta": {
+            "pass@1": 0.0519,
+            "pass@3": 0.1111
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.4722,
+            "pass@3": 0.5208
+          },
+          "goal": {
+            "pass@1": 0.1389,
+            "pass@3": 0.2917
+          },
+          "explore": {
+            "pass@1": 0.4259,
+            "pass@3": 0.6111
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.3889,
+            "pass@3": 0.5
+          },
+          "v2_new": {
+            "pass@1": 0.3667,
+            "pass@3": 0.4667
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "grpo-v2",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4741,
+        "std": 0.0463,
+        "se": 0.0267,
+        "min": 0.4222,
+        "max": 0.5111,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.6016,
+        "std": 0.0344,
+        "se": 0.0199,
+        "min": 0.562,
+        "max": 0.6241,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.7259,
+        "std": 0.0128,
+        "se": 0.0074,
+        "min": 0.7111,
+        "max": 0.7333,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7626,
+        "std": 0.0234,
+        "se": 0.0135,
+        "min": 0.7378,
+        "max": 0.7844,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2222,
+        "std": 0.1018,
+        "se": 0.0588,
+        "min": 0.1111,
+        "max": 0.3111,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.4407,
+        "std": 0.088,
+        "se": 0.0508,
+        "min": 0.3396,
+        "max": 0.4999,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.5111,
+        "std": 0.0694,
+        "se": 0.0401,
+        "min": 0.4333,
+        "max": 0.5667,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4556,
+        "std": 0.0347,
+        "se": 0.02,
+        "min": 0.4167,
+        "max": 0.4833,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 19.3333,
+        "std": 3.0551,
+        "se": 1.7638,
+        "min": 16.0,
+        "max": 22.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.5111,
+          "mean_reward": 0.6188,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.3111,
+          "unclosed_think": 20
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.4889,
+          "mean_reward": 0.6241,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 16
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.4222,
+          "mean_reward": 0.562,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.1111,
+          "unclosed_think": 22
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.4741,
+          "pass@3": 0.6333
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.7259,
+            "pass@3": 0.8444
+          },
+          "cfta": {
+            "pass@1": 0.2222,
+            "pass@3": 0.4222
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5556,
+            "pass@3": 0.7083
+          },
+          "goal": {
+            "pass@1": 0.2222,
+            "pass@3": 0.375
+          },
+          "explore": {
+            "pass@1": 0.5926,
+            "pass@3": 0.7778
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.5111,
+            "pass@3": 0.6667
+          },
+          "v2_new": {
+            "pass@1": 0.4556,
+            "pass@3": 0.6167
+          }
+        }
+      }
+    },
+    {
+      "phase": "train_multiseed",
+      "model_key": "qwen3-4b",
+      "arm": "combined",
+      "stage": "sft",
+      "suite": "v2",
+      "max_new_tokens": 8192,
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "n_seeds": 3,
+      "n_tasks_per_seed": 90,
+      "overall_pass_rate": {
+        "mean": 0.4519,
+        "std": 0.039,
+        "se": 0.0225,
+        "min": 0.4111,
+        "max": 0.4889,
+        "n": 3
+      },
+      "overall_mean_reward": {
+        "mean": 0.552,
+        "std": 0.0326,
+        "se": 0.0188,
+        "min": 0.5309,
+        "max": 0.5895,
+        "n": 3
+      },
+      "cftl_pass_rate": {
+        "mean": 0.6889,
+        "std": 0.0588,
+        "se": 0.0339,
+        "min": 0.6222,
+        "max": 0.7333,
+        "n": 3
+      },
+      "cftl_mean_reward": {
+        "mean": 0.7263,
+        "std": 0.0545,
+        "se": 0.0315,
+        "min": 0.6702,
+        "max": 0.779,
+        "n": 3
+      },
+      "cfta_pass_rate": {
+        "mean": 0.2148,
+        "std": 0.0256,
+        "se": 0.0148,
+        "min": 0.2,
+        "max": 0.2444,
+        "n": 3
+      },
+      "cfta_mean_reward": {
+        "mean": 0.3777,
+        "std": 0.0396,
+        "se": 0.0229,
+        "min": 0.332,
+        "max": 0.4011,
+        "n": 3
+      },
+      "v1_subset_pass_rate": {
+        "mean": 0.5222,
+        "std": 0.0385,
+        "se": 0.0222,
+        "min": 0.5,
+        "max": 0.5667,
+        "n": 3
+      },
+      "v2_new_subset_pass_rate": {
+        "mean": 0.4166,
+        "std": 0.0764,
+        "se": 0.0441,
+        "min": 0.3333,
+        "max": 0.4833,
+        "n": 3
+      },
+      "unclosed_think_count": {
+        "mean": 25.0,
+        "std": 2.0,
+        "se": 1.1547,
+        "min": 23.0,
+        "max": 27.0,
+        "n": 3
+      },
+      "per_seed": [
+        {
+          "seed": 101,
+          "pass_rate": 0.4111,
+          "mean_reward": 0.5356,
+          "cftl_pass_rate": 0.6222,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 25
+        },
+        {
+          "seed": 202,
+          "pass_rate": 0.4889,
+          "mean_reward": 0.5895,
+          "cftl_pass_rate": 0.7333,
+          "cfta_pass_rate": 0.2444,
+          "unclosed_think": 23
+        },
+        {
+          "seed": 303,
+          "pass_rate": 0.4556,
+          "mean_reward": 0.5309,
+          "cftl_pass_rate": 0.7111,
+          "cfta_pass_rate": 0.2,
+          "unclosed_think": 27
+        }
+      ],
+      "pass_at_k": {
+        "n_samples_per_task": 3,
+        "overall": {
+          "pass@1": 0.4519,
+          "pass@3": 0.6333
+        },
+        "by_language": {
+          "cftl": {
+            "pass@1": 0.6889,
+            "pass@3": 0.8667
+          },
+          "cfta": {
+            "pass@1": 0.2148,
+            "pass@3": 0.4
+          }
+        },
+        "by_family": {
+          "spec": {
+            "pass@1": 0.5486,
+            "pass@3": 0.6875
+          },
+          "goal": {
+            "pass@1": 0.1806,
+            "pass@3": 0.4167
+          },
+          "explore": {
+            "pass@1": 0.5556,
+            "pass@3": 0.7778
+          }
+        },
+        "by_subset": {
+          "v1": {
+            "pass@1": 0.5222,
+            "pass@3": 0.6
+          },
+          "v2_new": {
+            "pass@1": 0.4167,
+            "pass@3": 0.65
+          }
+        }
+      }
+    }
+  ],
+  "benchmark_version": "v2.1"
+}

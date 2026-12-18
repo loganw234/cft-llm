@@ -26,12 +26,14 @@ from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR, MODELS, load_authori
 from ..benchmark import (
     build_benchmark,
     build_benchmark_v2,
+    build_benchmark_v2_1,
     load_heldout_hashes,
     load_heldout_hashes_v2,
 )
 from ..benchmark.freeze import MANIFEST_PATH
 from ..benchmark.freeze_v2 import MANIFEST_V2_PATH
 from ..prompts import PROMPT_VERSION, prompt_bundle_sha256
+from .cloud_helper import score_completion_with_cap
 
 
 def _git_head_short(repo_root: Path) -> str:
@@ -128,8 +130,8 @@ def _summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Evaluate a checkpoint on the frozen cft-llm benchmark (v1=30, v2=90).")
-    parser.add_argument("--suite", choices=("v1", "v2"), default="v1", help="Benchmark suite (v1=30 tasks, v2=90 tasks).")
+    parser = argparse.ArgumentParser(description="Evaluate a checkpoint on the frozen cft-llm benchmark (v1=30, v2/v2.1=90).")
+    parser.add_argument("--suite", choices=("v1", "v2", "v2.1"), default="v1", help="Benchmark suite (v1=30, v2=90 frozen, v2.1=90 audited).")
     parser.add_argument("--model", required=True, help="Model key (qwen3-1.7b, qwen3-4b) or HF repo/path.")
     parser.add_argument("--arm", default="base", help="Experiment arm label (base, cftl-only, cfta-only, combined).")
     parser.add_argument("--stage", default="base", help="Training stage label (base, sft, grpo).")
@@ -159,11 +161,11 @@ def main(argv: list[str] | None = None) -> int:
 
     auth = load_authority()
     v1_ids = {t.task_id for t in build_benchmark()}
-    if args.suite == "v2":
+    if args.suite in ("v2", "v2.1"):
         manifest = json.loads(MANIFEST_V2_PATH.read_text(encoding="utf-8"))
         manifest_sha = manifest["benchmark_v2_manifest_sha256"]
         heldout_hashes = load_heldout_hashes_v2()
-        tasks = list(build_benchmark_v2())
+        tasks = list(build_benchmark_v2_1() if args.suite == "v2.1" else build_benchmark_v2())
     else:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         manifest_sha = manifest["benchmark_manifest_sha256"]
@@ -276,14 +278,27 @@ def main(argv: list[str] | None = None) -> int:
                 eos_id = tokenizer.eos_token_id
                 eos_positions = (new_ids == eos_id).nonzero(as_tuple=False)
                 if len(eos_positions) > 0:
-                    gen_tokens = int(eos_positions[0].item()) + 1
-                    new_ids = new_ids[:gen_tokens]
+                    stop_idx = int(eos_positions[0].item())
+                    gen_tokens = stop_idx + 1
+                    decode_ids = new_ids[:stop_idx]
+                    finish_reason = "stop"
                 else:
                     gen_tokens = int(new_ids.shape[0])
+                    decode_ids = new_ids
+                    finish_reason = "length" if gen_tokens >= args.max_new_tokens else "stop"
                 total_gen_tokens += gen_tokens
-                raw_completion = tokenizer.decode(new_ids, skip_special_tokens=True)
+                # Preserve <think> / </think> special tokens (F-11) and refuse cap-truncated unclosed thoughts.
+                raw_completion = tokenizer.decode(decode_ids, skip_special_tokens=False)
 
-                verdict = task.score_fn(auth, raw_completion, heldout_hashes)
+                verdict = score_completion_with_cap(
+                    task=task,
+                    auth=auth,
+                    raw_completion=raw_completion,
+                    heldout_hashes=heldout_hashes,
+                    gen_tokens=gen_tokens,
+                    max_new_tokens=args.max_new_tokens,
+                    finish_reason=finish_reason,
+                )
                 rec = {
                     "task_id": task.task_id,
                     "subset": "v1" if task.task_id in v1_ids else "v2_new",
@@ -299,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
                     "metrics": verdict.metrics,
                     "prompt_tokens": actual_in_lens[offset],
                     "gen_tokens": gen_tokens,
+                    "finish_reason": finish_reason,
                     "batch_seconds": round(batch_dt, 2),
                     "seconds": round(per_task_dt, 2),
                     "raw_completion": raw_completion,

@@ -151,7 +151,7 @@ audited_core_sha256:    {_h(core_sha)}</code></pre>
           <p>
             After saving reports under <code>audits/reports/&lt;date&gt;-&lt;model&gt;.audit.md</code>, seal them into
             <code>ro-crate-metadata.json</code> via
-            <code>python -m cft_llm.rocrate register-audits . --zip</code>.
+            <code>PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate register-audits . --zip</code>.
           </p>
         </div>
         """
@@ -364,41 +364,45 @@ audited_core_sha256:    {_h(core_sha)}</code></pre>
   {headline_html}
 
   <section>
-    <h2>Quickstart: Offline Verification &amp; Reproduction</h2>
-    <pre><code># 1. Verify cryptographic manifests, RO-Crate 1.2 schema, and registered audits
-PYTHONPATH=source/cft-llm python -m cft_llm.rocrate validate .
+    <h2>Quickstart: Offline Verification &amp; Reproduction (Read-Only Crate)</h2>
+    <pre><code>W="$(mktemp -d)"
+export PYTHONDONTWRITEBYTECODE=1
 
-# 2. Run authority pin, pytest suite, and planted-fault negative controls offline
+# 1. Verify cryptographic manifests, RO-Crate 1.2 schema, and registered audits
+bash validate.sh
+
+# 2. Run authority pin, pytest suite, and all 4 planted-fault negative controls offline
 #    (source/cft-fp256 is auto-discovered as a sibling of source/cft-llm)
-bash source/cft-llm/verify/run.sh --budget quick
+STATEROOT="$W/verify-runs" bash source/cft-llm/verify/run.sh --budget quick
 
 # 3. Verify frozen 30-task v1 and 90-task v2 benchmarks + 0% training leakage
-PYTHONPATH=source/cft-llm python -m cft_llm.benchmark.freeze --check
-PYTHONPATH=source/cft-llm python -m cft_llm.benchmark.freeze_v2 --check
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze --check
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze_v2 --check --recompute-corpus-hashes
 
 # 4. Reproduce exact v2_matched SFT/GRPO training splits byte-for-byte
-PYTHONPATH=source/cft-llm python -m cft_llm.data.build_datasets \\
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.data.build_datasets \\
   --cftl-pools source/cft-llm/data/deepseek_verified/cftl.jsonl.gz \\
   --cfta-pools source/cft-llm/data/deepseek_verified/cfta.jsonl.gz \\
   --n-sft 1800 --n-grpo 300 --max-sft-assistant-chars 24000 --seed 2026 \\
-  --out-dir /tmp/cft_v2_matched_repro</code></pre>
+  --out-dir "$W/v2_matched_repro"</code></pre>
     <p>See <a href="REPRODUCE.md"><code>REPRODUCE.md</code></a> for full offline and GPU/cloud reproduction instructions.</p>
   </section>
 
   <section>
     <h2>Primary Crate Contents</h2>
     <ul>
-      <li><a href="REPRODUCE.md"><code>REPRODUCE.md</code></a> — End-to-end offline &amp; GPU reproduction guide</li>
-      <li><a href="source/cft-llm/docs/cft-llm.pdf"><code>source/cft-llm/docs/cft-llm.pdf</code></a> — 25-page audited monograph (<em>What specialization buys</em>)</li>
+      <li><a href="REPRODUCE.md"><code>REPRODUCE.md</code></a> &amp; <a href="validate.sh"><code>validate.sh</code></a> — End-to-end read-only offline &amp; GPU reproduction guide</li>
+      <li><a href="source/cft-llm/docs/cft-llm.pdf"><code>source/cft-llm/docs/cft-llm.pdf</code></a> — 25-page monograph (<em>What specialization buys</em>; see Round 1 remediation notes for companion errata)</li>
       <li><a href="source/cft-llm/README.md"><code>source/cft-llm/README.md</code></a> &amp; <a href="source/cft-llm/docs/LEDGER.md"><code>source/cft-llm/docs/LEDGER.md</code></a> — Project summary &amp; append-only experiment ledger</li>
+      <li><a href="source/cft-llm/docs/v2_0_vs_v2_1_delta.json"><code>docs/v2_0_vs_v2_1_delta.json</code></a> &amp; <a href="source/cft-llm/docs/stats_summary.json"><code>docs/stats_summary.json</code></a> — Audited <code>benchmark_v2.1</code> rescoring delta &amp; exact statistical tests</li>
       <li><a href="source/cft-llm/"><code>source/cft-llm/</code></a> &amp; <a href="source/cft-fp256/"><code>source/cft-fp256/</code></a> — Pinned experiment codebase + pinned formal verifier authority</li>
       <li><a href="source/cft-llm/data/README.md"><code>source/cft-llm/data/</code></a> — 4,689 mechanically verified DeepSeek-R1 training programs + frozen split manifests</li>
       <li><a href="artifacts/evals/"><code>artifacts/evals/</code></a> — All 182 H200 <code>benchmark_v2</code> runs (16,380 completions) + all local &amp; frontier transcripts</li>
       <li><a href="artifacts/training_logs/"><code>artifacts/training_logs/</code></a> — Complete local SFT/GRPO/GRPO-v2/STaR logs &amp; H200 orchestration logs</li>
-      <li><a href="artifacts/models/SHA256SUMS.txt"><code>artifacts/models/</code></a> — 42 LoRA adapter archives (bundled in <code>full</code> profile; external SHA-256 links in <code>audit</code> profile) &amp; pinned HF base model revisions</li>
+      <li><a href="artifacts/models/SHA256SUMS.txt"><code>artifacts/models/</code></a> — 42 LoRA adapter archives (bundled in <code>full</code> profile; external SHA-256 links in <code>audit</code> profile) &amp; base model revision metadata</li>
       <li><a href="artifacts/verification/verify-run-receipt/"><code>artifacts/verification/verify-run-receipt/</code></a> — Full mechanical verification gate receipt</li>
-      <li><a href="environment/requirements-ml-lock.txt"><code>environment/</code></a> — Exact Python ML package lockfile &amp; GPU/CUDA hardware report</li>
-      <li><a href="audits/README.md"><code>audits/</code></a> — Adversarial audit instructions, single-file template, JSON Schema, and submitted frontier-model reports</li>
+      <li><a href="environment/requirements-ml-lock.txt"><code>environment/</code></a> — Deduplicated Python ML lockfile, exact per-run training recipes, &amp; GPU/CUDA hardware report</li>
+      <li><a href="audits/README.md"><code>audits/</code></a> — Adversarial audit instructions, single-file template, JSON Schema, prior-round archive (<code>audits/archive/</code>), and submitted frontier-model reports</li>
     </ul>
   </section>
 </main>

@@ -27,12 +27,34 @@ import torch
 from trl import GRPOConfig, GRPOTrainer
 
 from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR, MODELS, load_authority
-from ..benchmark import load_heldout_hashes
+from ..benchmark import load_heldout_hashes_v2
 from ..data.build_datasets import DataLeakageError
 from ..eval.runner import _assert_all_cuda
 from .prompt_select import select_grpo_prompts
-from .rewards import make_trl_reward_fn
+from .rewards import build_unique_record_map, make_trl_reward_fn
 from .sft import LORA_TARGET_MODULES
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _adapter_merge_fingerprint(adapter_path: Path, model_id: str) -> dict[str, Any]:
+    """Digest binding a cached `merged_bf16` directory to its exact source SFT adapter (F-10)."""
+    cfg_path = adapter_path / "adapter_config.json"
+    weights = sorted(
+        p for p in adapter_path.iterdir()
+        if p.is_file() and (p.name.startswith("adapter_model.") or p.suffix in (".safetensors", ".bin"))
+    )
+    return {
+        "model_id": model_id,
+        "adapter_config_sha256": _sha256_file(cfg_path) if cfg_path.is_file() else None,
+        "adapter_weights_sha256": {p.name: _sha256_file(p) for p in weights},
+    }
 
 
 def _git_head(repo_root: Path) -> str:
@@ -114,6 +136,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--vram-fraction", type=float, default=0.78)
+    parser.add_argument(
+        "--allow-duplicate-ids",
+        action="store_true",
+        help="Disambiguate colliding record IDs via content fingerprint instead of refusing (for historical archives).",
+    )
     args = parser.parse_args(argv)
 
     if args.adapter and args.beta > 0.0 and not args.merge_sft_for_kl:
@@ -123,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     auth = load_authority()
-    heldout = load_heldout_hashes()
+    heldout = load_heldout_hashes_v2()
     dataset_path = Path(args.dataset)
     rows, data_sha = _load_and_verify_grpo_jsonl(dataset_path, heldout)
     before = len(rows)
@@ -167,7 +194,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.adapter and args.merge_sft_for_kl:
         adapter_path = Path(args.adapter)
         merged_base_dir = adapter_path.parent / "merged_bf16"
-        if not (merged_base_dir / "config.json").exists():
+        merge_manifest_path = merged_base_dir / "merge_manifest.json"
+        expected_fp = _adapter_merge_fingerprint(adapter_path, model_id)
+        cache_valid = False
+        if (merged_base_dir / "config.json").exists() and merge_manifest_path.is_file():
+            try:
+                existing_fp = json.loads(merge_manifest_path.read_text(encoding="utf-8"))
+                cache_valid = existing_fp == expected_fp
+            except Exception:
+                cache_valid = False
+        if not cache_valid:
             print(f"   merging SFT adapter into {merged_base_dir} so TRL KL anchors to SFT (not base)...")
             sys.stdout.flush()
             tmp_model, tmp_tok = FastLanguageModel.from_pretrained(
@@ -179,11 +215,12 @@ def main(argv: list[str] | None = None) -> int:
             )
             merged_base_dir.mkdir(parents=True, exist_ok=True)
             tmp_model.save_pretrained_merged(str(merged_base_dir), tmp_tok, save_method="merged_16bit")
+            merge_manifest_path.write_text(json.dumps(expected_fp, indent=2) + "\n", encoding="utf-8")
             del tmp_model, tmp_tok
             gc.collect()
             torch.cuda.empty_cache()
         else:
-            print(f"   reusing cached merged SFT bf16 base: {merged_base_dir}")
+            print(f"   reusing digest-verified cached merged SFT bf16 base: {merged_base_dir}")
         load_target = str(merged_base_dir)
     else:
         load_target = args.adapter if args.adapter else model_id
@@ -225,14 +262,16 @@ def main(argv: list[str] | None = None) -> int:
         tokenizer.pad_token_id = tokenizer.eos_token_id
     tokenizer.padding_side = "left"
 
-    records_by_id = {str(r["id"]): r for r in rows}
+    records_by_id, row_keys = build_unique_record_map(
+        rows, allow_disambiguate=args.allow_duplicate_ids
+    )
     prompt_ds = Dataset.from_list(
         [
             {
-                "task_id": str(r["id"]),
+                "task_id": key,
                 "prompt": [m for m in r["messages"] if m["role"] in ("system", "user")],
             }
-            for r in rows
+            for key, r in zip(row_keys, rows)
         ]
     )
 

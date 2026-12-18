@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate all README benchmark charts under docs/assets/.
+# Regenerate all README benchmark charts under docs/assets/ (or --assets-dir / ASSETS_DIR).
 # Pass --sync to refresh docs/results.json from /root/cft-llm-work/runs/eval/ first.
 set -euo pipefail
 
@@ -9,10 +9,17 @@ PYTHON="${PYTHON:-$WORK_DIR/venv/bin/python}"
 [ -x "$PYTHON" ] || PYTHON="python3"
 
 export PYTHONPATH="$REPO_DIR${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE="${PYTHONDONTWRITEBYTECODE:-1}"
 
-SYNC_FLAG=()
-if [ "${1:-}" = "--sync" ]; then
-  SYNC_FLAG=(--sync-from-runs)
+EXTRA_ARGS=()
+if [ -n "${ASSETS_DIR:-}" ]; then
+  EXTRA_ARGS+=(--assets-dir "$ASSETS_DIR")
 fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sync) EXTRA_ARGS+=(--sync-from-runs); shift;;
+    *)      EXTRA_ARGS+=("$1"); shift;;
+  esac
+done
 
-"$PYTHON" -m cft_llm.eval.plot_results "${SYNC_FLAG[@]}"
+"$PYTHON" -m cft_llm.eval.plot_results "${EXTRA_ARGS[@]}"

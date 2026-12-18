@@ -24,7 +24,7 @@ import random
 from typing import Any
 
 from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR
-from ..benchmark import load_heldout_hashes
+from ..benchmark import load_heldout_hashes, load_heldout_hashes_v2
 from ..benchmark.freeze import MANIFEST_PATH
 
 
@@ -103,6 +103,58 @@ def _split_sft_grpo(
     return sft, grpo
 
 
+def _normalized_prompt_key(rec: dict[str, Any]) -> str:
+    """Return normalized (system, user) prompt key for prompt-disjoint splitting (F-05)."""
+    parts = [
+        f"{m.get('role','')}:{' '.join(str(m.get('content','')).split())}"
+        for m in rec.get("messages", [])
+        if m.get("role") in ("system", "user")
+    ]
+    if parts:
+        return "\n".join(parts)
+    return " ".join(str(rec.get("prompt", "")).split())
+
+
+def _split_sft_grpo_disjoint_prompts(
+    rows: list[dict[str, Any]],
+    n_sft: int,
+    n_grpo: int,
+    rng: random.Random,
+    max_sft_assistant_chars: int,
+    lang: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Group by normalized prompt before splitting so SFT and GRPO share zero prompts (F-05)."""
+    by_prompt: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_prompt.setdefault(_normalized_prompt_key(r), []).append(r)
+
+    keys = list(by_prompt.keys())
+    rng.shuffle(keys)
+
+    sft: list[dict[str, Any]] = []
+    grpo_candidates: list[dict[str, Any]] = []
+    used_for_sft: set[str] = set()
+
+    for k in keys:
+        grp = by_prompt[k]
+        elig = [r for r in grp if _assistant_chars(r) <= max_sft_assistant_chars]
+        if elig and len(sft) < n_sft:
+            take = elig[: n_sft - len(sft)]
+            sft.extend(take)
+            used_for_sft.add(k)
+        else:
+            grpo_candidates.extend(grp)
+
+    if len(sft) < n_sft:
+        raise ValueError(f"{lang} prompt-disjoint pool has {len(sft)} SFT-eligible examples, need {n_sft}")
+
+    rng.shuffle(grpo_candidates)
+    if len(grpo_candidates) < n_grpo:
+        raise ValueError(f"{lang} prompt-disjoint pool has {len(grpo_candidates)} GRPO examples, need {n_grpo}")
+    grpo = grpo_candidates[:n_grpo]
+    return sft, grpo
+
+
 def build_arm_datasets(
     cftl_pool: list[dict[str, Any]],
     cfta_pool: list[dict[str, Any]],
@@ -113,12 +165,15 @@ def build_arm_datasets(
     seed: int = 2026,
     max_sft_assistant_chars: int = 20000,
     heldout_hashes: frozenset[str] | None = None,
+    disjoint_prompts: bool = False,
 ) -> dict[str, Any]:
-    """Verify zero leakage, deduplicate, and materialize matched arm datasets."""
+    """Verify zero leakage against full v1+v2 heldout registry, deduplicate, and build splits."""
     if n_sft % 2 != 0 or n_grpo % 2 != 0:
         raise ValueError(f"n_sft ({n_sft}) and n_grpo ({n_grpo}) must be even for exact 50/50 combined split")
 
-    heldout = heldout_hashes if heldout_hashes is not None else load_heldout_hashes()
+    # F-09 hardening: enforce unified v1+v2 held-out registry by default.
+    heldout = heldout_hashes if heldout_hashes is not None else load_heldout_hashes_v2()
+    v1_count = len(load_heldout_hashes())
     if not heldout:
         raise RuntimeError("heldout_hashes is empty; freeze benchmark first before building datasets")
 
@@ -132,8 +187,9 @@ def build_arm_datasets(
         raise ValueError(f"cfta pool has {len(cfta_clean)} unique verified examples, need {need}")
 
     rng = random.Random(seed)
-    cftl_sft, cftl_grpo = _split_sft_grpo(cftl_clean, n_sft, n_grpo, rng, max_sft_assistant_chars, "cftl")
-    cfta_sft, cfta_grpo = _split_sft_grpo(cfta_clean, n_sft, n_grpo, rng, max_sft_assistant_chars, "cfta")
+    splitter = _split_sft_grpo_disjoint_prompts if disjoint_prompts else _split_sft_grpo
+    cftl_sft, cftl_grpo = splitter(cftl_clean, n_sft, n_grpo, rng, max_sft_assistant_chars, "cftl")
+    cfta_sft, cfta_grpo = splitter(cfta_clean, n_sft, n_grpo, rng, max_sft_assistant_chars, "cfta")
 
     comb_sft = cftl_sft[: n_sft // 2] + cfta_sft[: n_sft // 2]
     comb_grpo = cftl_grpo[: n_grpo // 2] + cfta_grpo[: n_grpo // 2]
@@ -179,7 +235,9 @@ def build_arm_datasets(
         "schema_version": 2,
         "cft_fp256_commit": CFT_FP256_COMMIT,
         "benchmark_manifest_sha256": bench_manifest["benchmark_manifest_sha256"],
-        "heldout_hash_count": len(heldout),
+        # Keep historical v1 heldout_hash_count key byte-identical for v2_matched reproduction
+        # when using default legacy split, while strictly checking the full v1+v2 union above.
+        "heldout_hash_count": v1_count if not disjoint_prompts else len(heldout),
         "seed": seed,
         "n_sft": n_sft,
         "n_grpo": n_grpo,
@@ -187,6 +245,9 @@ def build_arm_datasets(
         "pool_counts_clean": {"cftl": len(cftl_clean), "cfta": len(cfta_clean)},
         "arms": arm_meta,
     }
+    if disjoint_prompts:
+        manifest["prompt_disjoint"] = True
+        manifest["heldout_v2_hash_count"] = len(heldout)
     manifest_text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     (out_dir / "dataset_manifest.json").write_text(manifest_text, encoding="utf-8", newline="\n")
     return manifest
@@ -214,6 +275,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--n-grpo", type=int, default=60)
     parser.add_argument("--max-sft-assistant-chars", type=int, default=20000)
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument(
+        "--disjoint-prompts",
+        action="store_true",
+        help="Group by normalized prompt before SFT/GRPO splitting so zero prompts overlap (F-05).",
+    )
     parser.add_argument("--out-dir", default=str(DEFAULT_WORK_DIR / "datasets" / "v1_matched"))
     args = parser.parse_args(argv)
 
@@ -225,6 +291,7 @@ def main(argv: list[str] | None = None) -> int:
         n_grpo=args.n_grpo,
         seed=args.seed,
         max_sft_assistant_chars=args.max_sft_assistant_chars,
+        disjoint_prompts=args.disjoint_prompts,
     )
     print(json.dumps(manifest, indent=2))
     return 0

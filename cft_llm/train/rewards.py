@@ -3,13 +3,19 @@
 Every training prompt in `grpo.jsonl` carries its verified reference `code`
 (plus optional `grpo_oracle` probe inputs). For `spec`/`goal` prompts, this
 module executes the reference program once via `cft_golden` / `cftc` and caches
-its ground-truth outputs, then scores candidate policy completions strictly on:
+its ground-truth outputs (keyed by full record content fingerprint, never bare
+`id`, preventing duplicate-ID collisions), then scores candidate completions on:
   1. Clean `<think>...</think>` termination (unclosed-think => 0.0)
-  2. Zero held-out collision (matching `heldout_hashes.json` => 0.0)
+  2. Zero held-out collision (matching v1+v2 held-out manifests => 0.0)
   3. Authority parse / canonical round-trip / compilation / assembly
   4. Metadata & format / deposit-count agreement
   5. Exact behavioral equivalence against the reference execution on all probe
-     lanes (or mechanical `explore` verifier for exploration prompts).
+     lanes (or mechanical `explore`/`goal`/`micro` idiom verifier).
+
+Base verification reward is strictly bounded in `[0.0, 1.0]`. When training
+with `concise_bonus > 0`, the GRPO optimization reward extends to
+`[0.0, 1.0 + concise_bonus]` strictly on exact passes (`base_reward >= 1.0`) to
+reward concise verified reasoning; benchmark evaluation always uses `[0.0, 1.0]`.
 
 Never reimplements parsing, assembly, or FP arithmetic; `cft-fp256` is the sole
 authority.
@@ -19,13 +25,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+import hashlib
+import json
 import re
 from typing import Any, Callable
 
 import mpmath
 
 from ..authority import Authority
-from ..benchmark import load_heldout_hashes
+from ..benchmark import load_heldout_hashes_v2
 from ..verify import (
     extract_program,
     run_cfta,
@@ -39,6 +47,136 @@ from ..verify import (
     verify_cftl,
 )
 from ..verify.encoding import decode_to_mpf
+from ..verify.requirements import (
+    TRANSCENDENTAL_CFTL_OPS,
+    CftaRequirements,
+    CftlRequirements,
+    check_cfta_requirements,
+    check_cftl_requirements,
+)
+
+
+class DuplicateTaskIdError(ValueError):
+    """Raised when a GRPO/STaR dataset contains colliding record IDs (F-03)."""
+
+
+def record_fingerprint(rec: dict[str, Any]) -> str:
+    """Stable SHA-256 content fingerprint of a training/prompt record.
+
+    Prevents cache or lookup collisions when two distinct records accidentally
+    share a bare `id` string (audit finding F-03).
+    """
+    payload = {
+        "id": rec.get("id"),
+        "language": rec.get("language"),
+        "family": rec.get("family"),
+        "template": rec.get("template"),
+        "canonical_hash": rec.get("canonical_hash"),
+        "prompt": rec.get("prompt"),
+        "code": rec.get("code"),
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=True).encode("utf-8")
+    ).hexdigest()
+
+
+def build_unique_record_map(
+    rows: list[dict[str, Any]],
+    *,
+    allow_disambiguate: bool = False,
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Build a collision-free `(records_by_key, row_keys)` mapping for GRPO/STaR.
+
+    - Default (`allow_disambiguate=False`): refuses loudly with
+      `DuplicateTaskIdError("duplicate-task-id: ...")` if any two rows share `id`.
+    - Historical archive compatibility (`allow_disambiguate=True`): disambiguates
+      any colliding `id` deterministically via its content fingerprint so zero
+      records are ever overwritten or cross-cached.
+    """
+    counts: dict[str, int] = {}
+    for rec in rows:
+        rid = str(rec.get("id") or "")
+        counts[rid] = counts.get(rid, 0) + 1
+
+    duplicates = sorted(rid for rid, cnt in counts.items() if cnt > 1)
+    if duplicates and not allow_disambiguate:
+        raise DuplicateTaskIdError(
+            f"duplicate-task-id: found {len(duplicates)} duplicate record id(s) in dataset: {duplicates[:5]}"
+        )
+
+    records_by_key: dict[str, dict[str, Any]] = {}
+    row_keys: list[str] = []
+    for idx, rec in enumerate(rows):
+        rid = str(rec.get("id") or f"row_{idx}")
+        if counts.get(rid, 0) > 1:
+            key = f"{rid}__fp_{record_fingerprint(rec)[:12]}"
+            if key in records_by_key:
+                key = f"{key}_{idx}"
+        else:
+            key = rid
+        records_by_key[key] = rec
+        row_keys.append(key)
+    return records_by_key, row_keys
+
+
+_CFTL_MICRO_REQS: dict[str, CftlRequirements] = {
+    "micro_power_expand": CftlRequirements(require_let=True),
+    "micro_fma_poly": CftlRequirements(required_any_ops=(frozenset({"fma"}),)),
+    "micro_exact_rationals": CftlRequirements(allowed_integrators=("rk4", "euler", "stormer-verlet", "map")),
+    "micro_select_piecewise": CftlRequirements(required_any_ops=(frozenset({"select"}),)),
+    "micro_minmax_clamp": CftlRequirements(
+        required_any_ops=(frozenset({"min", "minnum"}), frozenset({"max", "maxnum"}))
+    ),
+    "micro_let_cse": CftlRequirements(require_let=True),
+    "micro_step_map_1d": CftlRequirements(allowed_integrators=("map",), min_states=1, max_states=1),
+    "micro_step_map_2d": CftlRequirements(allowed_integrators=("map",), min_states=2, max_states=2),
+    "micro_stormer_verlet": CftlRequirements(allowed_integrators=("stormer-verlet",)),
+    "micro_cyclic_ring": CftlRequirements(require_cyclic_array=True, min_states=4),
+    "micro_tangent_var": CftlRequirements(require_tangent=True),
+    "micro_transcendentals": CftlRequirements(required_any_ops=(TRANSCENDENTAL_CFTL_OPS,)),
+    "micro_sqrt_div_safe": CftlRequirements(
+        required_any_ops=(frozenset({"sqrt"}), frozenset({"div"}))
+    ),
+    "micro_directed_round": CftlRequirements(allowed_roundings=("rdn", "rup", "rtz")),
+    "micro_high_prec_fmt": CftlRequirements(allowed_fmts=("fp128", "fp256")),
+    "micro_fp32_compact": CftlRequirements(expected_fmt="fp32"),
+}
+
+_CFTA_MICRO_REQS: dict[str, CftaRequirements] = {
+    "micro_reg_copy": CftaRequirements(required_live_op_groups=(frozenset({"copysign"}),)),
+    "micro_reg_zero": CftaRequirements(required_live_op_groups=(frozenset({"sub"}),)),
+    "micro_fma_chain": CftaRequirements(required_live_op_groups=(frozenset({"fma"}),)),
+    "micro_branchless_select": CftaRequirements(
+        required_live_op_groups=(frozenset({"cmplt", "cmple", "cmpeq"}), frozenset({"select"}))
+    ),
+    "micro_abs_min_max": CftaRequirements(
+        required_live_op_groups=(frozenset({"abs"}), frozenset({"min", "max", "minnum", "maxnum"}))
+    ),
+    "micro_augadd_twosum": CftaRequirements(
+        expected_deposits=2,
+        required_live_op_groups=(frozenset({"augadd"}), frozenset({"augerr"})),
+    ),
+    "micro_recip_newton": CftaRequirements(
+        required_live_op_groups=(frozenset({"recip_seed"}), frozenset({"repeat"}))
+    ),
+    "micro_rsqrt_newton": CftaRequirements(
+        required_live_op_groups=(frozenset({"rsqrt_seed"}), frozenset({"repeat"}))
+    ),
+    "micro_repeat_accum": CftaRequirements(required_live_op_groups=(frozenset({"repeat"}),)),
+    "micro_scratch_stx_ldx": CftaRequirements(
+        required_live_op_groups=(frozenset({"stx"}), frozenset({"ldx"}))
+    ),
+    "micro_bitops_sign": CftaRequirements(
+        required_live_op_groups=(frozenset({"iand", "ior", "ixor"}),)
+    ),
+    "micro_bitops_shift": CftaRequirements(
+        required_live_op_groups=(frozenset({"iand", "ishr", "ishl", "iadd", "ior"}),)
+    ),
+    "micro_multi_deposit2": CftaRequirements(expected_deposits=2),
+    "micro_multi_deposit3": CftaRequirements(expected_deposits=3),
+    "micro_fp32_micro": CftaRequirements(expected_fmt="fp32", required_live_op_groups=(frozenset({"fma"}),)),
+    "micro_fp128_micro": CftaRequirements(expected_fmt="fp128", required_live_op_groups=(frozenset({"fma"}),)),
+}
 
 
 def _to_exact_input(val: Any) -> Fraction | str:
@@ -137,20 +275,22 @@ class GrpoRewardScorer:
         concise_bonus: float = 0.0,
     ) -> None:
         self.auth = auth
-        self.heldout = heldout_hashes if heldout_hashes is not None else load_heldout_hashes()
+        self.heldout = heldout_hashes if heldout_hashes is not None else load_heldout_hashes_v2()
         self.cftl_steps = cftl_steps
         self.concise_bonus = float(concise_bonus)
         self._cftl_cache: dict[str, _CftlRefCache] = {}
         self._cfta_cache: dict[str, _CftaRefCache] = {}
 
     def _get_cftl_ref(self, rec: dict[str, Any]) -> _CftlRefCache:
-        key = str(rec.get("id") or rec["canonical_hash"])
+        key = record_fingerprint(rec)
         if key in self._cftl_cache:
             return self._cftl_cache[key]
 
         chk, graph = verify_cftl(self.auth, rec["code"], do_compile=False)
         if not (chk.parse_ok and graph is not None):
-            raise RuntimeError(f"grpo-ref-invalid: reference .cftl {key} failed to parse: {chk.refusal_code}")
+            raise RuntimeError(
+                f"grpo-ref-invalid: reference .cftl {rec.get('id') or key[:12]} failed to parse: {chk.refusal_code}"
+            )
 
         n_s = graph.n_state
         probe_states = [
@@ -167,7 +307,9 @@ class GrpoRewardScorer:
         )
         run = run_cftl(self.auth, graph, probe_states, steps=self.cftl_steps, tangents_exact=probe_tan)
         if not (run.ok and run.all_finite):
-            raise RuntimeError(f"grpo-ref-invalid: reference .cftl {key} failed execution: {run.error_code}")
+            raise RuntimeError(
+                f"grpo-ref-invalid: reference .cftl {rec.get('id') or key[:12]} failed execution: {run.error_code}"
+            )
 
         fmt = chk.fmt or "fp64"
         entry = _CftlRefCache(
@@ -186,13 +328,15 @@ class GrpoRewardScorer:
         return entry
 
     def _get_cfta_ref(self, rec: dict[str, Any]) -> _CftaRefCache:
-        key = str(rec.get("id") or rec["canonical_hash"])
+        key = record_fingerprint(rec)
         if key in self._cfta_cache:
             return self._cfta_cache[key]
 
         chk, prog = verify_cfta(self.auth, rec["code"])
         if not (chk.assemble_ok and chk.loader_ok and prog is not None):
-            raise RuntimeError(f"grpo-ref-invalid: reference .cfta {key} failed to assemble: {chk.refusal_code}")
+            raise RuntimeError(
+                f"grpo-ref-invalid: reference .cfta {rec.get('id') or key[:12]} failed to assemble: {chk.refusal_code}"
+            )
 
         oracle_cfg = rec.get("grpo_oracle") or {}
         if oracle_cfg.get("a_inputs"):
@@ -286,10 +430,83 @@ class GrpoRewardScorer:
             return 0.0, "heldout-collision"
         return float(v.reward), (v.failure_code or "ok")
 
+    def _score_cftl_micro(self, completion: str, rec: dict[str, Any]) -> tuple[float, str]:
+        """Mechanical verifier for open-ended .cftl micro idiom prompts (F-13)."""
+        ext = extract_program(completion, expected_lang="cftl")
+        if not ext.ok:
+            if ext.refusal_code in ("empty-output", "unclosed-think"):
+                return 0.0, ext.refusal_code
+            return 0.05, ext.refusal_code or "no-code-found"
+
+        chk, graph = verify_cftl(self.auth, ext.source, compile_steps=3, do_compile=True)
+        if not (chk.parse_ok and chk.canonical_roundtrip_ok and graph is not None):
+            return 0.10, chk.refusal_code or "parse-error"
+        if chk.graph_sha256 in self.heldout:
+            return 0.0, "heldout-collision"
+        if not chk.compile_ok:
+            return 0.25, chk.refusal_code or "compile-error"
+
+        req = _CFTL_MICRO_REQS.get(str(rec.get("template") or ""))
+        if req is not None:
+            ok, fcode, _fdetail = check_cftl_requirements(ext.source, chk, req)
+            if not ok:
+                return 0.45, fcode or "micro-idiom-missing"
+
+        n_s = graph.n_state
+        probe_states = [
+            [Fraction(3 + ((i * 5 + k * 7) % 11), 16) for i in range(n_s)]
+            for k in range(2)
+        ]
+        probe_tan = (
+            [
+                [[Fraction(1 if j == t % n_s else 0) for j in range(n_s)] for t in range(len(graph.tangent))]
+                for _ in probe_states
+            ]
+            if graph.tangent
+            else None
+        )
+        run = run_cftl(self.auth, graph, probe_states, steps=self.cftl_steps, tangents_exact=probe_tan)
+        if not (run.ok and run.all_finite):
+            return 0.50, run.error_code or "non-finite"
+        return 1.0, "ok"
+
+    def _score_cfta_micro(self, completion: str, rec: dict[str, Any]) -> tuple[float, str]:
+        """Mechanical verifier for open-ended .cfta micro idiom prompts (F-13)."""
+        ext = extract_program(completion, expected_lang="cfta")
+        if not ext.ok:
+            if ext.refusal_code in ("empty-output", "unclosed-think"):
+                return 0.0, ext.refusal_code
+            return 0.05, ext.refusal_code or "no-code-found"
+
+        chk, prog = verify_cfta(self.auth, ext.source)
+        if not (chk.assemble_ok and chk.disasm_roundtrip_ok and chk.loader_ok and prog is not None):
+            return 0.10, chk.refusal_code or "assemble-error"
+        if chk.image_sha256 in self.heldout or chk.structure_sha256 in self.heldout:
+            return 0.0, "heldout-collision"
+
+        req = _CFTA_MICRO_REQS.get(str(rec.get("template") or ""))
+        if req is not None:
+            ok, fcode, _fdetail = check_cfta_requirements(self.auth, ext.source, chk, req)
+            if not ok:
+                return 0.45, fcode or "micro-idiom-missing"
+
+        a_in = [Fraction(1, 2), Fraction(3, 2), Fraction(5, 4), Fraction(2)]
+        b_in = [Fraction(1, 4), Fraction(1), Fraction(3, 4), Fraction(3, 2)]
+        c_in = [Fraction(1, 8), Fraction(1, 2), Fraction(1), Fraction(5, 4)]
+        run = run_cfta(self.auth, prog, a_in, b_in, c_in)
+        if not (run.ok and run.all_deposits_finite):
+            return 0.50, run.error_code or "did-not-halt"
+        for fl in ("invalid", "divzero", "overflow"):
+            if fl in run.flag_names:
+                return 0.55, f"forbidden-flag-{fl}"
+        return 1.0, "ok"
+
     def score_cftl(self, completion: str, rec: dict[str, Any]) -> tuple[float, str]:
         if rec.get("family") == "explore":
             v = score_cftl_explore(self.auth, completion, known_hashes=self.heldout, steps=self.cftl_steps)
             return float(v.reward), (v.failure_code or "ok")
+        if rec.get("family") == "micro":
+            return self._score_cftl_micro(completion, rec)
         if rec.get("family") == "goal":
             goal_res = self._score_cftl_goal(completion, rec)
             if goal_res is not None:
@@ -341,6 +558,8 @@ class GrpoRewardScorer:
         if rec.get("family") == "explore":
             v = score_cfta_explore(self.auth, completion, known_hashes=self.heldout)
             return float(v.reward), (v.failure_code or "ok")
+        if rec.get("family") == "micro":
+            return self._score_cfta_micro(completion, rec)
 
         ext = extract_program(completion, expected_lang="cfta")
         if not ext.ok:

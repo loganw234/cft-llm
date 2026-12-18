@@ -27,7 +27,7 @@ import torch
 from trl import SFTConfig, SFTTrainer
 
 from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR, MODELS, load_authority
-from ..benchmark import load_heldout_hashes
+from ..benchmark import load_heldout_hashes_v2
 from ..data.build_datasets import DataLeakageError
 from ..eval.runner import _assert_all_cuda
 
@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     load_authority()
-    heldout = load_heldout_hashes()
+    heldout = load_heldout_hashes_v2()
     dataset_path = Path(args.dataset)
     rows, data_sha = _load_and_verify_sft_jsonl(dataset_path, heldout)
     if not rows:

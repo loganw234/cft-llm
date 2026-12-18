@@ -19,7 +19,7 @@ import sys
 
 from ..authority import CFT_FP256_COMMIT, load_authority
 from ..prompts import PROMPT_VERSION, prompt_bundle_sha256
-from ..verify import extract_program, verify_cfta
+from ..verify import extract_program, verify_cfta, verify_cftl
 from .reference_solutions import REFERENCE_SOLUTIONS
 from .reference_solutions_v2 import REFERENCE_SOLUTIONS_V2
 from .suite import build_benchmark, load_heldout_hashes
@@ -28,14 +28,23 @@ from .suite_v2 import build_benchmark_v2, build_benchmark_v2_new
 MANIFEST_V2_PATH = Path(__file__).resolve().parent / "benchmark_v2_manifest.json"
 
 
-def _load_packaged_training_hashes(repo_root: Path) -> tuple[set[str], int]:
-    """Load all canonical/structure hashes from packaged data/deepseek_verified/*.jsonl.gz."""
+def _load_packaged_training_hashes(
+    repo_root: Path,
+    *,
+    auth: Any | None = None,
+    recompute: bool = False,
+) -> tuple[set[str], int]:
+    """Load all canonical/structure hashes from packaged data/deepseek_verified/*.jsonl.gz.
+
+    F-09 hardening: refuses if either packaged corpus file is missing, and optionally
+    recomputes canonical/structure hashes directly from source code via pinned authority.
+    """
     hashes: set[str] = set()
     n_rows = 0
-    for fname in ("cftl.jsonl.gz", "cfta.jsonl.gz"):
+    for lang, fname in (("cftl", "cftl.jsonl.gz"), ("cfta", "cfta.jsonl.gz")):
         p = repo_root / "data" / "deepseek_verified" / fname
         if not p.exists():
-            continue
+            raise FileNotFoundError(f"benchmark_v2-corpus-missing: required packaged pool not found: {p}")
         with gzip.open(p, "rt", encoding="utf-8") as fh:
             for line in fh:
                 if not line.strip():
@@ -45,10 +54,27 @@ def _load_packaged_training_hashes(repo_root: Path) -> tuple[set[str], int]:
                 for k in ("canonical_hash", "structure_hash"):
                     if rec.get(k):
                         hashes.add(str(rec[k]))
+                if recompute and auth is not None and rec.get("code"):
+                    if lang == "cftl":
+                        chk, _ = verify_cftl(auth, rec["code"], do_compile=False)
+                        if not chk.parse_ok or not chk.graph_sha256:
+                            raise RuntimeError(f"corpus-recompute-failed: {rec.get('id')} ({chk.refusal_code})")
+                        if rec.get("canonical_hash") and chk.graph_sha256 != rec["canonical_hash"]:
+                            raise RuntimeError(f"corpus-hash-mismatch: {rec.get('id')}")
+                        hashes.add(chk.graph_sha256)
+                    else:
+                        chk, _ = verify_cfta(auth, rec["code"])
+                        if not chk.assemble_ok or not chk.image_sha256:
+                            raise RuntimeError(f"corpus-recompute-failed: {rec.get('id')} ({chk.refusal_code})")
+                        if rec.get("canonical_hash") and chk.image_sha256 != rec["canonical_hash"]:
+                            raise RuntimeError(f"corpus-hash-mismatch: {rec.get('id')}")
+                        hashes.add(chk.image_sha256)
+                        if chk.structure_sha256:
+                            hashes.add(chk.structure_sha256)
     return hashes, n_rows
 
 
-def compute_frozen_manifest_v2() -> dict[str, object]:
+def compute_frozen_manifest_v2(*, recompute_corpus_hashes: bool = False) -> dict[str, object]:
     auth = load_authority()
     repo_root = Path(__file__).resolve().parents[2]
     v1_tasks = build_benchmark()
@@ -66,7 +92,9 @@ def compute_frozen_manifest_v2() -> dict[str, object]:
         raise RuntimeError(f"reference solution mismatch: missing={missing_refs}, extra={extra_refs}")
 
     v1_heldout = load_heldout_hashes()
-    train_hashes, n_train_checked = _load_packaged_training_hashes(repo_root)
+    train_hashes, n_train_checked = _load_packaged_training_hashes(
+        repo_root, auth=auth, recompute=recompute_corpus_hashes
+    )
 
     v2_ref_hashes: set[str] = set()
     v2_struct_hashes: set[str] = set()
@@ -147,9 +175,14 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true", help="Write benchmark_v2_manifest.json.")
     group.add_argument("--check", action="store_true", help="Verify benchmark_v2_manifest.json matches live suite.")
+    parser.add_argument(
+        "--recompute-corpus-hashes",
+        action="store_true",
+        help="Recompute canonical/structure hashes directly from source code across all 4,689 training rows.",
+    )
     args = parser.parse_args(argv)
 
-    manifest = compute_frozen_manifest_v2()
+    manifest = compute_frozen_manifest_v2(recompute_corpus_hashes=args.recompute_corpus_hashes)
     rendered = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     if args.write:
         MANIFEST_V2_PATH.write_text(rendered, encoding="utf-8")

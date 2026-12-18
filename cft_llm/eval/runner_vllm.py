@@ -37,6 +37,7 @@ from ..authority import CFT_FP256_COMMIT, DEFAULT_WORK_DIR, MODELS, load_authori
 from ..benchmark import (
     build_benchmark,
     build_benchmark_v2,
+    build_benchmark_v2_1,
     load_heldout_hashes,
     load_heldout_hashes_v2,
 )
@@ -353,7 +354,7 @@ def _eval_one_group(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="High-throughput vLLM evaluator for cft-llm.")
-    parser.add_argument("--suite", choices=("v1", "v2"), default="v2")
+    parser.add_argument("--suite", choices=("v1", "v2", "v2.1"), default="v2")
     parser.add_argument("--model", default=None, help="Model key or HF repo ID (single-checkpoint mode).")
     parser.add_argument("--model-key", default=None, help="Optional short model_key slug recorded in summary.json.")
     parser.add_argument("--arm", default="base")
@@ -381,11 +382,11 @@ def main(argv: list[str] | None = None) -> int:
 
     auth = load_authority()
     v1_ids = {t.task_id for t in build_benchmark()}
-    if args.suite == "v2":
+    if args.suite in ("v2", "v2.1"):
         manifest = json.loads(MANIFEST_V2_PATH.read_text(encoding="utf-8"))
         manifest_sha = manifest["benchmark_v2_manifest_sha256"]
         heldout_hashes = load_heldout_hashes_v2()
-        tasks = list(build_benchmark_v2())
+        tasks = list(build_benchmark_v2_1() if args.suite == "v2.1" else build_benchmark_v2())
     else:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         manifest_sha = manifest["benchmark_manifest_sha256"]

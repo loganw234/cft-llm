@@ -21,11 +21,17 @@ Your goal is **falsification, not flattery**. Treat every headline claim in `REA
 
 ## 2. Recommended Mechanical Audit Playbook
 
-Run these from the **root of the unpacked RO-Crate directory** (assuming Python 3.12 with `cft-llm` dependencies installed, or inside the project venv):
+Run these from the **root of the unpacked RO-Crate directory** (assuming Python 3.12 with `cft-llm` dependencies installed, or inside the project venv). Always export `PYTHONDONTWRITEBYTECODE=1` and redirect scratch outputs to an external directory `W="$(mktemp -d)"` so the sealed crate remains strictly read-only:
+
+```bash
+W="$(mktemp -d)"
+export PYTHONDONTWRITEBYTECODE=1
+```
 
 ### Step A — Crate Integrity & RO-Crate 1.2 Compliance
 ```bash
-PYTHONPATH=source/cft-llm python -m cft_llm.rocrate validate .
+bash validate.sh
+# (equivalent to: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate validate .)
 ```
 Check:
 - `payload_manifest.json` and `crate_manifest.json` verify with 0 hash mismatches, 0 missing files, 0 untracked payload files.
@@ -35,44 +41,53 @@ Check:
 ### Step B — Authority Pin, Unit Tests & Planted-Fault Negative Controls
 Because `source/cft-llm` and `source/cft-fp256` sit as siblings, `cft_llm/authority.py` auto-discovers `source/cft-fp256`:
 ```bash
-bash source/cft-llm/verify/run.sh --budget quick
+STATEROOT="$W/verify-runs" bash source/cft-llm/verify/run.sh --budget quick
 ```
 Verify:
 - `source/cft-fp256` is at exact git commit `6196267e59ca32a8128d7285ab7ff6b220fb3726` (`lang` version `1.4`).
 - All pytest tests pass, including `tests/test_eval_vllm_cap.py`, `tests/test_benchmark_v2.py`, `tests/test_verifier_controls.py`, and `tests/test_rocrate.py`.
-- All planted-fault negative controls (`controls`, `controls-spec`, `controls-leak`) **fail with their exact expected refusal codes**.
+- All 4 planted-fault negative controls (`controls`, `controls-spec`, `controls-leak`, `controls-crate`) catch their **exact expected refusal codes** inside Python (never via shell exit-code inversion).
 - Confirm `cft-llm` does NOT reimplement any `.cftl` or `.cfta` parser, compiler, or simulator.
 
-### Step C — Frozen Benchmarks & Anti-Leakage Check
+### Step C — Frozen Benchmarks, Hardened `v2.1`, & Anti-Leakage Check
 ```bash
-PYTHONPATH=source/cft-llm python -m cft_llm.benchmark.freeze --check
-PYTHONPATH=source/cft-llm python -m cft_llm.benchmark.freeze_v2 --check
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze --check
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze_v2 --check --recompute-corpus-hashes
 ```
-Inspect `cft_llm/benchmark/freeze_v2.py` and `cft_llm/data/build_datasets.py`:
-- Does anti-leakage check **both** `canonical_hash` and `structure_hash`?
+Inspect `cft_llm/benchmark/suite_v2_1.py`, `cft_llm/verify/requirements.py`, `cft_llm/benchmark/freeze_v2.py`, and `cft_llm/data/build_datasets.py`:
+- Does anti-leakage enforce the unified v1+v2 held-out registry on **both** `canonical_hash` and `structure_hash`?
+- Do hardened `v2.1` cancellation oracles and live-opcode Explore requirements defeat shortcut exploits and dead-code padding?
 - Does `cfta.jsonl.gz` contain zero `cftc`-compiled boilerplate?
 
 ### Step D — Byte-for-Byte Training Split Reproduction
 ```bash
-PYTHONPATH=source/cft-llm python -m cft_llm.data.build_datasets \
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.data.build_datasets \
   --cftl-pools source/cft-llm/data/deepseek_verified/cftl.jsonl.gz \
   --cfta-pools source/cft-llm/data/deepseek_verified/cfta.jsonl.gz \
   --n-sft 1800 --n-grpo 300 --max-sft-assistant-chars 24000 --seed 2026 \
-  --out-dir /tmp/cft_audit_v2_matched
+  --out-dir "$W/v2_matched"
 ```
 Compare all 6 generated SHA-256 hashes (`sft_sha256` and `grpo_sha256` for `cftl-only`, `cfta-only`, `combined`) against `source/cft-llm/data/v2_matched/dataset_manifest.json`.
 
 ### Step E — Independent Recomputation from Raw Evaluation Transcripts
-Unpack `artifacts/evals/cloud-eval-v2-182-runs.tar.gz` and `artifacts/evals/local-and-frontier-evals.tar.gz` into `/tmp/cft_audit_evals/` and independently write a short Python script to recompute from raw `results.jsonl` / `summary.json`:
-1. All 56 groups in `source/cft-llm/docs/cloud_v2_results.json` (pass@1 mean/SD, unbiased pass@3/pass@5, mean reward, per-language pass rates, `unclosed-think` counts).
-2. Spot-re-verify raw completions in `results.jsonl` directly through `cft_llm.benchmark.suite_v2` and `score_completion_with_cap` — especially:
+Unpack `artifacts/evals/cloud-eval-v2-182-runs.tar.gz` and `artifacts/evals/local-and-frontier-evals.tar.gz` into `"$W/evals/"` and independently verify:
+1. All 56 groups in `source/cft-llm/docs/cloud_v2_results.json` (plus audited `docs/cloud_v2_1_results.json` & `docs/v2_0_vs_v2_1_delta.json`):
+   ```bash
+   PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.cloud_helper aggregate \
+     --runs-root "$W/evals/cloud_runs" --out-json "$W/cloud_v2_recomputed.json"
+   PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.stats \
+     --cloud-tar artifacts/evals/cloud-eval-v2-182-runs.tar.gz --out-json "$W/stats_recomputed.json"
+   ```
+2. Spot-re-verify raw completions in `results.jsonl` directly through `cft_llm.benchmark.suite_v2` / `suite_v2_1` and `score_completion_with_cap` — especially:
    - The 6 `qwen4-35b-a3b-bf16` runs (comparing `*.raw_before_audit.*` vs rescored files).
    - High-scoring `4B combined` STaR / GRPO v1 / GRPO v2 runs.
    - Frontier Gemini runs (confirming `tool_audit_disqualified_count == 0` and strict `<= 8,192` cutoff arithmetic).
-3. Statistical claims:
-   - Pairwise significance among `4B combined` post-SFT methods (`p > 0.25`).
-   - Phase 3 4B paired reward gain (`6/6`, pooled `p = 0.012`) and binary pass rate (`2/6` up, `2/6` tied, `2/6` down, `p > 0.50`).
+3. Statistical claims against `source/cft-llm/docs/stats_summary.json`:
+   - Pairwise comparisons among `4B combined` post-SFT methods (exact unadjusted paired `t` `p >= 0.061`, Holm-adjusted `p >= 0.366`, no pair `< 0.05`).
+   - Exact McNemar pass@5 tests and matched-seed (`42..44`) 8k vs 16k comparisons.
+   - Phase 3 4B paired reward gain (`6/6`, pooled `p = 0.012`) and binary pass rate (`2/6` up, `2/6` tied, `2/6` down, `p = 0.57`).
    - Effective parameter scaling ratio (`~2.1–2.9×` on `pass@1`).
+4. Review prior-round audit history under `audits/archive/` to verify every prior `CRITICAL` and `MAJOR` finding was resolved cleanly.
 
 ### Step F — Deep Adversarial Code & Manuscript Inspection
 Check for subtle bugs, statistical overclaims, or cross-document drift:
@@ -116,9 +131,9 @@ If auditing the `full` crate (`artifacts/models/*.tar.gz` present), verify every
    (Example: `audits/reports/2026-12-18-claude-opus-4-6.audit.md`, `audits/reports/2026-12-18-gpt-5-4.audit.md`.)
 2. Validate your report mechanically before submission:
    ```bash
-   PYTHONPATH=source/cft-llm python -m cft_llm.rocrate verify-audit . audits/reports/<your-file>.audit.md
+   PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate verify-audit . audits/reports/<your-file>.audit.md
    ```
 3. Once all frontier-model audit reports are collected in `audits/reports/`, the crate maintainer seals them into `ro-crate-metadata.json`, `ro-crate-preview.html`, and `crate_manifest.json` via:
    ```bash
-   PYTHONPATH=source/cft-llm python -m cft_llm.rocrate register-audits . --zip
+   PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate register-audits . --zip
    ```

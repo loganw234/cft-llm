@@ -29,6 +29,11 @@ fi
 export HF_HOME="${HF_HOME:-$WORK_DIR/hf-cache}"
 export CUDA_DEVICE_ORDER="${CUDA_DEVICE_ORDER:-PCI_BUS_ID}"
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE="${PYTHONDONTWRITEBYTECODE:-1}"
+# Keep pytest from writing .pytest_cache inside read-only / sealed RO-Crate directories
+if [ "$STATEROOT" != "$ROOT/verify/runs" ]; then
+  export PYTEST_ADDOPTS="-p no:cacheprovider${PYTEST_ADDOPTS:+ $PYTEST_ADDOPTS}"
+fi
 
 ONLY=""; SKIP=""; REQUIRE_ALL=0; LIST=0; RESUME=""; FRESH=0; BUDGET=""
 
@@ -133,15 +138,14 @@ echo "   state in $RUNDIR"
 
 stage() {
   local name=$1 desc=$2; shift 3
-  local t0 t1 rc verdict reason="" expect_fail="${MUST_FAIL:-0}"
-  MUST_FAIL=0
+  local t0 t1 rc verdict reason=""
 
   if [ -n "$ONLY" ] && ! in_list "$name" "$ONLY"; then
     return 0
   fi
   if [ -f "$RUNDIR/$name.ok" ]; then
     CACHED=$((CACHED+1))
-    note "$(printf '%-14s %-7s %s' "$name" "ok" "(passed earlier in this run)")"
+    note "$(printf '%-16s %-7s %s' "$name" "ok" "(passed earlier in this run)")"
     echo "{\"stage\":\"$name\",\"verdict\":\"ok-cached\"}" >> "$JSONL"
     return 0
   fi
@@ -152,7 +156,7 @@ stage() {
   fi
   if [ "${verdict:-}" = SKIP ]; then
     SKIPPED=$((SKIPPED+1))
-    note "$(printf '%-14s %-7s %s' "$name" "SKIP" "$reason")"
+    note "$(printf '%-16s %-7s %s' "$name" "SKIP" "$reason")"
     echo "{\"stage\":\"$name\",\"verdict\":\"skip\",\"reason\":\"$reason\"}" >> "$JSONL"
     [ "$REQUIRE_ALL" = 1 ] && FAILED=$((FAILED+1))
     STAGE_SKIP_REASON=""
@@ -164,28 +168,15 @@ stage() {
   rc=$?
   t1=$(date +%s)
 
-  if [ "$expect_fail" = 1 ]; then
-    if [ "$rc" -eq 0 ]; then
-      FAILED=$((FAILED+1))
-      note "$(printf '%-14s %-7s %s' "$name" "FAIL" \
-          "NEGATIVE CONTROL DID NOT FAIL - this runner cannot detect a defect")"
-      echo "{\"stage\":\"$name\",\"verdict\":\"control-passed\"}" >> "$JSONL"
-      return 1
-    fi
-    rc=0
-    note "$(printf '%-14s %-7s %s' "$name" "ok" "(negative control failed, as it must)")"
-  fi
-
   if [ "$rc" -eq 0 ]; then
     : > "$RUNDIR/$name.ok"
     PASSED=$((PASSED+1))
-    [ "$expect_fail" = 1 ] || \
-      note "$(printf '%-14s %-7s %ss  %s' "$name" "ok" "$((t1-t0))" "$desc")"
+    note "$(printf '%-16s %-7s %ss  %s' "$name" "ok" "$((t1-t0))" "$desc")"
     echo "{\"stage\":\"$name\",\"verdict\":\"ok\",\"seconds\":$((t1-t0))}" >> "$JSONL"
   else
     : > "$RUNDIR/$name.fail"
     FAILED=$((FAILED+1))
-    note "$(printf '%-14s %-7s rc=%s  see %s' "$name" "FAIL" "$rc" "$RUNDIR/$name.log")"
+    note "$(printf '%-16s %-7s rc=%s  see %s' "$name" "FAIL" "$rc" "$RUNDIR/$name.log")"
     echo "{\"stage\":\"$name\",\"verdict\":\"fail\",\"rc\":$rc}" >> "$JSONL"
   fi
 }
@@ -204,26 +195,24 @@ stage authority "pinned cft-fp256 commit, lang version, and core imports" -- \
 stage unit "pytest suite including authority negative controls" -- \
   "$PYTHON" -m pytest -q "$ROOT/tests"
 
-# §3: permanent negative controls against real detectors (never `false`).
-# Notice each control asserts the EXPECTED refusal/failure code explicitly so an
-# unrelated crash (e.g. ImportError/AttributeError) exits 0 and is CAUGHT as a
-# broken control rather than masquerading as a pass!
-MUST_FAIL=1
-stage controls "sabotaged authority commit pin MUST be refused by code" -- \
+# §3: permanent negative controls against real detectors (F-08 fix: NO shell
+# exit-code inversion — each control exits 0 ONLY after catching its exact
+# expected refusal code, so an inert interpreter like PYTHON=/bin/false or an
+# unexpected crash ALWAYS fails loudly).
+stage controls "negative control: sabotaged authority commit pin refused by code" -- \
   "$PYTHON" -c "import sys; from cft_llm.authority import AuthorityDriftError, load_authority
 try:
     load_authority(expected_commit='0'*40)
     print('BUG: drifted commit was accepted')
-    sys.exit(0)
+    sys.exit(1)
 except AuthorityDriftError as e:
     print('Refused as expected:', e.code, e)
-    sys.exit(1 if e.code == 'authority-commit-drift' else 0)
+    sys.exit(0 if e.code == 'authority-commit-drift' else 1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
-    sys.exit(0)"
+    sys.exit(1)"
 
-MUST_FAIL=1
-stage controls-spec "compiling sign-flipped Lorenz-63 MUST fail textbook spec oracle" -- \
+stage controls-spec "negative control: sign-flipped Lorenz-63 fails textbook spec oracle" -- \
   "$PYTHON" -c "import sys; from fractions import Fraction; import mpmath; from cft_llm.authority import load_authority; from cft_llm.verify import CftlSpecTask, score_cftl_spec
 try:
     auth = load_authority()
@@ -231,30 +220,28 @@ try:
     ref = lambda s, n: [mpmath.mpf('1.012565749731786'), mpmath.mpf('1.259920008819660'), mpmath.mpf('0.984891042159918')]
     v = score_cftl_spec(auth, src, CftlSpecTask('plant', 1, [[Fraction(1), Fraction(1), Fraction(1)]], ref, rel_tol=1e-9))
     print(v)
-    sys.exit(1 if (not v.passed and v.failure_code == 'oracle-mismatch') else 0)
+    sys.exit(0 if (not v.passed and v.failure_code == 'oracle-mismatch') else 1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
-    sys.exit(0)"
+    sys.exit(1)"
 
-MUST_FAIL=1
-stage controls-leak "planted held-out hash in training pool MUST be refused by code" -- \
-  "$PYTHON" -c "import sys, tempfile; from pathlib import Path; from cft_llm.benchmark import load_heldout_hashes; from cft_llm.data.build_datasets import DataLeakageError, build_arm_datasets
+stage controls-leak "negative control: planted held-out hash in training pool refused by code" -- \
+  "$PYTHON" -c "import sys, tempfile; from pathlib import Path; from cft_llm.benchmark import load_heldout_hashes_v2; from cft_llm.data.build_datasets import DataLeakageError, build_arm_datasets
 try:
-    h = next(iter(load_heldout_hashes()))
+    h = next(iter(load_heldout_hashes_v2()))
     poison = [{'id': 'p1', 'language': 'cftl', 'canonical_hash': h, 'messages': []}]
     with tempfile.TemporaryDirectory() as td:
         build_arm_datasets(poison, [], Path(td), n_sft=2, n_grpo=2)
     print('BUG: leaked held-out hash was accepted')
-    sys.exit(0)
+    sys.exit(1)
 except DataLeakageError as e:
     print('Refused as expected:', e.code, e)
-    sys.exit(1 if e.code == 'data-leakage-detected' else 0)
+    sys.exit(0 if e.code == 'data-leakage-detected' else 1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
-    sys.exit(0)"
+    sys.exit(1)"
 
-MUST_FAIL=1
-stage controls-crate "tampered RO-Crate payload MUST be refused by manifest integrity code" -- \
+stage controls-crate "negative control: tampered RO-Crate payload refused by integrity code" -- \
   "$PYTHON" -c "import sys, tempfile; from pathlib import Path; from cft_llm.rocrate.manifest import build_crate_manifest, build_payload_manifest, verify_manifests, write_crate_manifest, write_payload_manifest; from cft_llm.rocrate.schema import CrateIntegrityError
 try:
     with tempfile.TemporaryDirectory() as td:
@@ -268,13 +255,13 @@ try:
         f.write_text('TAMPERED\n', encoding='utf-8')
         verify_manifests(root)
     print('BUG: tampered RO-Crate payload was accepted')
-    sys.exit(0)
+    sys.exit(1)
 except CrateIntegrityError as e:
     print('Refused as expected:', e.code, e)
-    sys.exit(1 if e.code == 'crate-manifest-mismatch' else 0)
+    sys.exit(0 if e.code == 'crate-manifest-mismatch' else 1)
 except Exception as e:
     print('UNEXPECTED CRASH IN CONTROL:', type(e).__name__, e)
-    sys.exit(0)"
+    sys.exit(1)"
 
 stage benchmark "all 30 benchmark_v1 reference solutions pass and heldout_hashes.json matches" -- \
   "$PYTHON" -m cft_llm.benchmark.freeze --check

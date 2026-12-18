@@ -21,10 +21,12 @@ import importlib.metadata
 import json
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 from typing import Any
 import zipfile
 
@@ -205,6 +207,103 @@ def _collect_cloud_orchestration_logs(work_dir: Path, out_tar: Path) -> int:
     return _create_deterministic_tar_gz(out_tar, items)
 
 
+def _stage_sanitized_cloud_eval_tar(
+    src_tar: Path,
+    dst_tar: Path,
+    canonical_cloud_v2_json: Path,
+) -> dict[str, int]:
+    """Build a deterministic, archive-hygienic cloud-eval-v2-182-runs.tar.gz (F-06).
+
+    Preserves every raw pre-audit transcript (`*.raw_before_audit.*`) while fixing:
+      1. Moves superseded top-level `cloud_runs/cloud_v2_results.json` (which held
+         withdrawn Qwen4 scores) to `cloud_runs/historical/cloud_v2_results.raw_before_audit.json`
+         and places the canonical audited `docs/cloud_v2_results.json` at `cloud_runs/cloud_v2_results.json`.
+      2. Clears obsolete top-level `canonical_hash`/`metrics` on the 77 rescored
+         Qwen4 `unclosed-think` refusal rows (full pre-audit rows remain in
+         `results.raw_before_audit.jsonl`).
+      3. Standardizes reversed `<language>:<family>` `by_cell` keys on rescored
+         Qwen4 summaries to canonical `<family>:<language>`.
+    """
+    n_cleared_rows = 0
+    n_norm_summaries = 0
+    moved_stale_agg = 0
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        with tarfile.open(src_tar, "r:gz") as tf:
+            tf.extractall(tmp)
+
+        runs_root = tmp / "cloud_runs"
+        if not runs_root.is_dir():
+            # Fallback for synthetic unit-test tarballs without cloud_runs/
+            shutil.copy2(src_tar, dst_tar)
+            return {"cleared_refusal_rows": 0, "normalized_summaries": 0, "moved_stale_agg": 0}
+
+        stale_agg = runs_root / "cloud_v2_results.json"
+        if stale_agg.is_file() and canonical_cloud_v2_json.is_file():
+            hist_dir = runs_root / "historical"
+            hist_dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(stale_agg), str(hist_dir / "cloud_v2_results.raw_before_audit.json"))
+            shutil.copy2(canonical_cloud_v2_json, stale_agg)
+            moved_stale_agg = 1
+
+        for sp in sorted(runs_root.rglob("summary.json")):
+            run_dir = sp.parent
+            summary = json.loads(sp.read_text(encoding="utf-8"))
+            by_cell = (summary.get("scores") or {}).get("by_cell")
+            if isinstance(by_cell, dict):
+                normalized: dict[str, Any] = {}
+                changed = False
+                for k, v in by_cell.items():
+                    parts = k.split(":", 1)
+                    if len(parts) == 2 and parts[0] in ("cftl", "cfta") and parts[1] in ("spec", "goal", "explore"):
+                        normalized[f"{parts[1]}:{parts[0]}"] = v
+                        changed = True
+                    else:
+                        normalized[k] = v
+                if changed:
+                    summary["scores"]["by_cell"] = {k: normalized[k] for k in sorted(normalized)}
+                    sp.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+                    n_norm_summaries += 1
+
+            raw_before = run_dir / "results.raw_before_audit.jsonl"
+            rp = run_dir / "results.jsonl"
+            if raw_before.is_file() and rp.is_file():
+                lines = [ln for ln in rp.read_text(encoding="utf-8").splitlines() if ln.strip()]
+                updated_rows: list[dict[str, Any]] = []
+                file_changed = False
+                for ln in lines:
+                    row = json.loads(ln)
+                    if (
+                        not row.get("passed")
+                        and row.get("failure_code") == "unclosed-think"
+                        and (row.get("canonical_hash") is not None or bool(row.get("metrics")))
+                    ):
+                        row["canonical_hash"] = None
+                        row["metrics"] = {}
+                        n_cleared_rows += 1
+                        file_changed = True
+                    updated_rows.append(row)
+                if file_changed:
+                    rp.write_text(
+                        "\n".join(json.dumps(r) for r in updated_rows) + "\n",
+                        encoding="utf-8",
+                    )
+
+        items = [
+            (p, p.relative_to(tmp).as_posix())
+            for p in sorted(tmp.rglob("*"))
+            if p.is_file()
+        ]
+        _create_deterministic_tar_gz(dst_tar, items)
+
+    return {
+        "cleared_refusal_rows": n_cleared_rows,
+        "normalized_summaries": n_norm_summaries,
+        "moved_stale_agg": moved_stale_agg,
+    }
+
+
 def _find_latest_passing_verify_run(repo_dir: Path) -> Path | None:
     runs_dir = repo_dir / "verify" / "runs"
     if not runs_dir.is_dir():
@@ -234,11 +333,33 @@ def _collect_base_models_metadata(work_dir: Path) -> dict[str, Any]:
             repo_id = model_dir_name.removeprefix("models--").replace("--", "/", 1)
             cached_revs[repo_id] = ref.read_text(encoding="utf-8").strip()
 
+    rev_1_7b = cached_revs.get("unsloth/Qwen3-1.7B") or cached_revs.get("Qwen/Qwen3-1.7B")
+    rev_4b = cached_revs.get("unsloth/Qwen3-4B") or cached_revs.get("Qwen/Qwen3-4B")
+
+    def _cloud_entry(mkey: str, repo_id: str, eval_window: str) -> dict[str, Any]:
+        rev = cached_revs.get(repo_id)
+        return {
+            "model_key": mkey,
+            "canonical_model_id": repo_id,
+            "huggingface_url": f"https://huggingface.co/{repo_id}",
+            "cached_snapshot_sha": rev,
+            "revision_status": (
+                "resolved_from_local_hf_cache"
+                if rev
+                else f"unresolved_cloud_run_default_main_branch ({eval_window}; evaluated on ephemeral RunPod H200)"
+            ),
+            "license": APACHE2_LICENSE_URI,
+        }
+
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "note": (
             "Base pretrained checkpoints are third-party Apache-2.0 weights hosted on Hugging Face "
-            "and are referenced externally rather than redistributed inside this RO-Crate."
+            "and are referenced externally rather than redistributed inside this RO-Crate. "
+            "Exact Hugging Face snapshot commit SHAs are recorded for local training/eval bases "
+            "present in the local HF cache; cloud-only scaling baselines evaluated on ephemeral "
+            "RunPod H200 instances explicitly disclose that their exact HF commit SHA was not "
+            "recorded at evaluation time (audit finding F-12)."
         ),
         "primary_experiment_bases": [
             {
@@ -246,8 +367,10 @@ def _collect_base_models_metadata(work_dir: Path) -> dict[str, Any]:
                 "canonical_model_id": "Qwen/Qwen3-1.7B",
                 "unsloth_mirror_id": "unsloth/Qwen3-1.7B",
                 "huggingface_url": "https://huggingface.co/Qwen/Qwen3-1.7B",
-                "cached_snapshot_sha": cached_revs.get("unsloth/Qwen3-1.7B")
-                or cached_revs.get("Qwen/Qwen3-1.7B"),
+                "cached_snapshot_sha": rev_1_7b,
+                "revision_status": (
+                    "resolved_from_local_hf_cache" if rev_1_7b else "unresolved_local_cache_absent"
+                ),
                 "license": APACHE2_LICENSE_URI,
             },
             {
@@ -255,36 +378,18 @@ def _collect_base_models_metadata(work_dir: Path) -> dict[str, Any]:
                 "canonical_model_id": "Qwen/Qwen3-4B",
                 "unsloth_mirror_id": "unsloth/Qwen3-4B",
                 "huggingface_url": "https://huggingface.co/Qwen/Qwen3-4B",
-                "cached_snapshot_sha": cached_revs.get("unsloth/Qwen3-4B")
-                or cached_revs.get("Qwen/Qwen3-4B"),
+                "cached_snapshot_sha": rev_4b,
+                "revision_status": (
+                    "resolved_from_local_hf_cache" if rev_4b else "unresolved_local_cache_absent"
+                ),
                 "license": APACHE2_LICENSE_URI,
             },
         ],
         "scaling_and_external_open_weights": [
-            {
-                "model_key": "qwen3-8b",
-                "canonical_model_id": "Qwen/Qwen3-8B",
-                "huggingface_url": "https://huggingface.co/Qwen/Qwen3-8B",
-                "license": APACHE2_LICENSE_URI,
-            },
-            {
-                "model_key": "qwen3-14b",
-                "canonical_model_id": "Qwen/Qwen3-14B",
-                "huggingface_url": "https://huggingface.co/Qwen/Qwen3-14B",
-                "license": APACHE2_LICENSE_URI,
-            },
-            {
-                "model_key": "qwen3-32b",
-                "canonical_model_id": "Qwen/Qwen3-32B",
-                "huggingface_url": "https://huggingface.co/Qwen/Qwen3-32B",
-                "license": APACHE2_LICENSE_URI,
-            },
-            {
-                "model_key": "qwen4-35b-a3b",
-                "canonical_model_id": "Qwen/Qwen4-35B-A3B",
-                "huggingface_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
-                "license": APACHE2_LICENSE_URI,
-            },
+            _cloud_entry("qwen3-8b", "Qwen/Qwen3-8B", "2026-12-13..2026-12-15"),
+            _cloud_entry("qwen3-14b", "Qwen/Qwen3-14B", "2026-12-13..2026-12-15"),
+            _cloud_entry("qwen3-32b", "Qwen/Qwen3-32B", "2026-12-13..2026-12-15"),
+            _cloud_entry("qwen4-35b-a3b", "Qwen/Qwen4-35B-A3B", "2026-12-15"),
         ],
     }
 
@@ -292,21 +397,88 @@ def _collect_base_models_metadata(work_dir: Path) -> dict[str, Any]:
 def _collect_environment_lock(
     env_dir: Path,
     *,
+    repo_dir: Path,
     cft_fp256_dir: Path,
     date_published: str,
 ) -> None:
     env_dir.mkdir(parents=True, exist_ok=True)
-    # Deterministic installed-package freeze from the active Python environment
-    dists = sorted(
-        (
-            (d.metadata.get("Name", "unknown"), d.version)
-            for d in importlib.metadata.distributions()
-        ),
-        key=lambda pair: pair[0].lower(),
-    )
+    # Deterministic, deduplicated installed-package freeze (F-12: avoids duplicate dist-info entries)
+    seen_pkgs: dict[str, tuple[str, str]] = {}
+    for d in importlib.metadata.distributions():
+        raw_name = d.metadata.get("Name") or "unknown"
+        norm_name = re.sub(r"[-_.]+", "-", raw_name).lower()
+        if norm_name not in seen_pkgs:
+            seen_pkgs[norm_name] = (raw_name, d.version)
+    dists = sorted(seen_pkgs.values(), key=lambda pair: pair[0].lower())
     freeze_lines = [f"{name}=={ver}" for name, ver in dists]
     (env_dir / "requirements-ml-lock.txt").write_text(
         "\n".join(freeze_lines) + "\n", encoding="utf-8"
+    )
+
+    # Exact per-run training recipes & documented script-default divergences (F-12, F-13)
+    local_runs_path = repo_dir / "docs" / "training_runs.json"
+    local_runs = (
+        json.loads(local_runs_path.read_text(encoding="utf-8")).get("runs", [])
+        if local_runs_path.is_file()
+        else []
+    )
+    recipes = {
+        "schema_version": 1,
+        "note": (
+            "Exact per-run training hyperparameters recorded directly from training logs and "
+            "docs/training_runs.json, plus Phase 3 H200 multi-seed replication recipes. "
+            "Explicitly documents historical divergences from helper shell script defaults (F-12, F-13)."
+        ),
+        "known_script_default_divergences": [
+            {
+                "script": "scripts/run_grpo_arm.sh",
+                "script_defaults": {"max_steps": 60, "grad_accum": 16, "lr": 3e-6},
+                "logged_combined_grpo_v1_runs": {"max_steps": 80, "grad_accum": 4, "lr": 1e-5},
+                "explanation": (
+                    "The two local combined GRPO v1 runs (qwen3-1.7b and qwen3-4b) were launched "
+                    "directly via `python -m cft_llm.train.grpo` with 80 steps, grad_accum=4, lr=1e-5 "
+                    "as logged in docs/training_runs.json; scripts/run_grpo_arm.sh defaults reflect "
+                    "the earlier 60-step template."
+                ),
+            },
+            {
+                "script": "scripts/run_cloud_replication.sh",
+                "historical_phase3_sft_max_seq_length": 6144,
+                "current_default_sft_max_seq_length": 8192,
+                "explanation": (
+                    "Historical Phase 3 H200 3-seed SFT runs used `--max-seq-length 6144` (matching "
+                    "local SFT); pass `--historical-6144` to reproduce historical Phase 3 truncation "
+                    "or use the default `8192` for clean full-trace training."
+                ),
+            },
+        ],
+        "local_single_seed_runs": [
+            {
+                "model_key": r.get("model_key"),
+                "arm": r.get("arm"),
+                "stage": r.get("stage"),
+                "dataset_sha256": r.get("dataset_sha256"),
+                "hyperparams": r.get("hyperparams"),
+                "train_metrics": r.get("train_metrics"),
+            }
+            for r in local_runs
+        ],
+        "phase3_cloud_3seed_replication": {
+            "seeds": [101, 202, 303],
+            "arms": [
+                {"model_key": "qwen3-4b", "arm": "combined", "grpo_stage": "grpo-v2", "sft_max_seq_length": 6144},
+                {"model_key": "qwen3-4b", "arm": "cftl-only", "grpo_stage": "grpo", "sft_max_seq_length": 6144},
+                {"model_key": "qwen3-1.7b", "arm": "combined", "grpo_stage": "grpo-v2", "sft_max_seq_length": 6144},
+                {"model_key": "qwen3-1.7b", "arm": "cfta-only", "grpo_stage": "grpo", "sft_max_seq_length": 6144},
+            ],
+            "repro_command": (
+                "bash source/cft-llm/scripts/run_cloud_replication.sh --phase train-multiseed "
+                "--historical-6144 --train-seeds '101 202 303'"
+            ),
+        },
+    }
+    (env_dir / "training_recipes.json").write_text(
+        json.dumps(recipes, indent=2) + "\n", encoding="utf-8"
     )
 
     # Hardware & authority report (best-effort GPU query without failing on CPU-only machines)
@@ -361,6 +533,20 @@ def _collect_environment_lock(
     )
 
 
+def _render_validate_sh() -> str:
+    return """#!/usr/bin/env bash
+# Clean read-only RO-Crate 1.2 validator wrapper (never writes __pycache__ inside the crate).
+set -euo pipefail
+
+CRATE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON="${PYTHON:-python3}"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$CRATE_ROOT/source/cft-llm${PYTHONPATH:+:$PYTHONPATH}"
+
+exec "$PYTHON" -B -m cft_llm.rocrate validate "$CRATE_ROOT" "$@"
+"""
+
+
 def _render_reproduce_md(
     *,
     crate_version: str,
@@ -374,6 +560,7 @@ This RO-Crate 1.2 archive packages the exact code, pinned formal verifier author
 - **`cft-llm` commit:** `{cft_llm_commit}`
 - **Pinned `cft-fp256` authority commit:** `{cft_fp256_commit}` (language version `1.4`)
 - **Adapter payload:** In the **`full`** profile, all **42 trained LoRA adapters** (18 local + 24 Phase 3 cloud 3-seed) are bundled locally under `artifacts/models/`. In the lightweight **`audit`** profile (`--no-adapters`), those 3.76 GB tarballs are omitted locally and linked by exact GitHub Release `v1.0.0` URL (`{DEFAULT_RELEASE_BASE_URL}/`) and SHA-256 inside `artifacts/models/SHA256SUMS.txt` and `ro-crate-metadata.json`.
+- **Read-only crate discipline (F-07):** Every command below sets `PYTHONDONTWRITEBYTECODE=1` and writes all outputs under a scratch directory `W="$(mktemp -d)"` outside the unpacked crate so running the full reproduction workflow leaves `crate_manifest.json` 100% unmodified.
 
 ---
 
@@ -385,9 +572,14 @@ From the root of this unpacked RO-Crate:
 # Install lightweight offline dependencies (Python 3.12+)
 pip install mpmath sympy pytest pyyaml jsonschema roc-validator matplotlib numpy
 
+# Create an external scratch directory so the sealed crate remains strictly read-only
+W="$(mktemp -d)"
+export PYTHONDONTWRITEBYTECODE=1
+
 # Verify Tier-1 payload manifest, Tier-2 sealed manifest, secret-leak scan,
 # all registered frontier-model audit reports, and RO-Crate 1.2 SHACL rules:
-PYTHONPATH=source/cft-llm python -m cft_llm.rocrate validate .
+bash validate.sh
+# (equivalent to: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate validate .)
 ```
 
 ## 2. Verify Authority Pin, Unit Tests, Negative Controls & Benchmarks (Offline, CPU)
@@ -395,45 +587,54 @@ PYTHONPATH=source/cft-llm python -m cft_llm.rocrate validate .
 Because `source/cft-llm` and `source/cft-fp256` are packaged as siblings, `cft_llm/authority.py` automatically discovers `source/cft-fp256` and verifies its exact git commit SHA (`{cft_fp256_commit}`):
 
 ```bash
-# Quick gate: authority pin, pytest suite, and all 3 planted-fault negative controls
-bash source/cft-llm/verify/run.sh --budget quick
+# Quick gate: authority pin, pytest suite, and all 4 planted-fault negative controls
+# STATEROOT redirects verify/runs and disables .pytest_cache inside the sealed crate
+STATEROOT="$W/verify-runs" bash source/cft-llm/verify/run.sh --budget quick
 
 # Verify all 30 benchmark_v1 and 90 benchmark_v2 reference solutions + 0% training leakage
-PYTHONPATH=source/cft-llm python -m cft_llm.benchmark.freeze --check
-PYTHONPATH=source/cft-llm python -m cft_llm.benchmark.freeze_v2 --check
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze --check
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.freeze_v2 --check --recompute-corpus-hashes
 ```
 
 ## 3. Reproduce the Exact `v2_matched` Training Splits Byte-for-Byte (Offline, CPU)
 
 ```bash
-PYTHONPATH=source/cft-llm python -m cft_llm.data.build_datasets \\
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.data.build_datasets \\
   --cftl-pools source/cft-llm/data/deepseek_verified/cftl.jsonl.gz \\
   --cfta-pools source/cft-llm/data/deepseek_verified/cfta.jsonl.gz \\
   --n-sft 1800 --n-grpo 300 --max-sft-assistant-chars 24000 --seed 2026 \\
-  --out-dir /tmp/cft_v2_matched_repro
+  --out-dir "$W/v2_matched_repro"
 ```
 
-All 6 SHA-256 digests (`sft_sha256` and `grpo_sha256` for `cftl-only`, `cfta-only`, and `combined`) will match `source/cft-llm/data/v2_matched/dataset_manifest.json` byte-for-byte.
+All 6 SHA-256 digests (`sft_sha256` and `grpo_sha256` for `cftl-only`, `cfta-only`, and `combined`) will match `source/cft-llm/data/v2_matched/dataset_manifest.json` byte-for-byte. (For new splits with zero SFT↔GRPO prompt overlap, add `--disjoint-prompts`.)
 
-## 4. Re-Aggregate Cloud Results & Regenerate All 7 Figures (Offline, CPU)
+## 4. Re-Aggregate Cloud Results, Recompute Exact Statistics & Regenerate All 7 Figures (Offline, CPU)
 
 ```bash
 # Unpack all 182 H200 benchmark_v2 runs (16,380 verified completions)
-mkdir -p /tmp/cft_repro_evals
-tar -xzf artifacts/evals/cloud-eval-v2-182-runs.tar.gz -C /tmp/cft_repro_evals
+mkdir -p "$W/evals" "$W/plots"
+tar -xzf artifacts/evals/cloud-eval-v2-182-runs.tar.gz -C "$W/evals"
 
 # Re-aggregate cloud_v2_results.json directly from raw summary.json + results.jsonl
-PYTHONPATH=source/cft-llm python -m cft_llm.eval.cloud_helper aggregate \\
-  --runs-dir /tmp/cft_repro_evals/cloud_runs \\
-  --out /tmp/cft_repro_evals/cloud_v2_results_recomputed.json
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.cloud_helper aggregate \\
+  --runs-root "$W/evals/cloud_runs" \\
+  --out-json "$W/cloud_v2_results_recomputed.json"
 
-# Regenerate all 7 publication PNG figures from the JSON tables
-bash source/cft-llm/scripts/make_plots.sh
+# Recompute all exact hypothesis tests (paired t, Welch t, sign-flip, Holm-Bonferroni, McNemar)
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.stats \\
+  --cloud-tar artifacts/evals/cloud-eval-v2-182-runs.tar.gz \\
+  --out-json "$W/stats_summary_recomputed.json"
+
+# Regenerate all 7 publication PNG figures outside the sealed crate
+ASSETS_DIR="$W/plots" bash source/cft-llm/scripts/make_plots.sh
+
+# Prove the entire offline reproduction left the sealed crate 100% untouched:
+bash validate.sh
 ```
 
 ## 5. Full GPU Training & Multi-Seed Evaluation Reproduction (CUDA Required)
 
-Exact package versions are pinned in `environment/requirements-ml-lock.txt` and base Hugging Face checkpoint revisions in `artifacts/models/base_models.json`.
+Exact deduplicated package versions are pinned in `environment/requirements-ml-lock.txt`, per-run training hyperparameters & historical script-default notes in `environment/training_recipes.json`, and base Hugging Face checkpoint revision statuses in `artifacts/models/base_models.json`.
 
 - **Local RTX 4070 / 5060 Ti (WSL2 Ubuntu 24.04):**
   1. `bash source/cft-llm/scripts/setup_wsl_env.sh`
@@ -445,10 +646,10 @@ Exact package versions are pinned in `environment/requirements-ml-lock.txt` and 
 
 ## 6. Submitting & Sealing Frontier-Model Adversarial Audits
 
-See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md`. After saving completed `*.audit.md` reports in `audits/reports/`:
+Prior audit history (including Round 1's verbatim `FAIL` report and point-by-point remediation response) is archived under `audits/archive/`. See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md` for submitting new reports under `audits/reports/`:
 
 ```bash
-PYTHONPATH=source/cft-llm python -m cft_llm.rocrate register-audits . --zip
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate register-audits . --zip
 ```
 """
 
@@ -540,6 +741,8 @@ def _build_rocrate_metadata(
         {"@id": "environment/"},
         {"@id": "audits/"},
     ]
+    if (crate_dir / "validate.sh").is_file():
+        root_has_part.insert(1, {"@id": "validate.sh"})
     if not include_adapters:
         for ad in ADAPTER_ARCHIVES:
             root_has_part.append(
@@ -623,10 +826,21 @@ def _build_rocrate_metadata(
         file_entity(
             "REPRODUCE.md",
             name="End-to-End Reproduction Guide",
-            description="Step-by-step offline verification, dataset rebuild, re-aggregation, plotting, and GPU reproduction guide.",
+            description="Step-by-step read-only offline verification, dataset rebuild, re-aggregation, plotting, and GPU reproduction guide.",
             encoding_format="text/markdown",
         )
     )
+    if (crate_dir / "validate.sh").is_file():
+        graph.append(
+            file_entity(
+                "validate.sh",
+                types=["File", "SoftwareSourceCode"],
+                name="Read-Only RO-Crate Validator Helper (validate.sh)",
+                description="Shell helper running `cft_llm.rocrate validate .` with PYTHONDONTWRITEBYTECODE=1 so validation never dirties the sealed crate.",
+                encoding_format="text/x-shellscript",
+                extra={"programmingLanguage": {"@id": "#lang-bash"}},
+            )
+        )
     graph.append(
         file_entity(
             "payload_manifest.json",
@@ -661,6 +875,31 @@ def _build_rocrate_metadata(
         {"@id": "source/cft-llm/docs/frontier_v2_results.json"},
         {"@id": "source/cft-llm/docs/training_runs.json"},
     ]
+    optional_audited_docs: tuple[tuple[str, str, str], ...] = (
+        (
+            "source/cft-llm/docs/cloud_v2_1_results.json",
+            "Audited benchmark_v2.1 Cloud Results JSON (182 Runs)",
+            "All 182 H200 benchmark runs rescored under hardened audited benchmark_v2.1 (F-01 + F-02).",
+        ),
+        (
+            "source/cft-llm/docs/frontier_v2_1_results.json",
+            "Audited benchmark_v2.1 Frontier Results JSON (7 Models)",
+            "All 7 frontier v2 runs rescored under hardened audited benchmark_v2.1 (native & strict <=8,192).",
+        ),
+        (
+            "source/cft-llm/docs/v2_0_vs_v2_1_delta.json",
+            "Frozen benchmark_v2.0 vs Hardened benchmark_v2.1 Delta Report",
+            "Exact per-task and per-group pass-rate comparison between frozen v2.0 and audited v2.1.",
+        ),
+        (
+            "source/cft-llm/docs/stats_summary.json",
+            "Exact Statistical Tests Summary JSON",
+            "Mechanically recomputed paired t, Welch t, sign-flip, Holm-Bonferroni, and exact McNemar p-values.",
+        ),
+    )
+    for rel, _, _ in optional_audited_docs:
+        if (crate_dir / rel).is_file():
+            cft_llm_parts.append({"@id": rel})
     for fig_name, _ in PAPER_FIGURES:
         if (crate_dir / "source/cft-llm/docs/assets" / fig_name).is_file():
             cft_llm_parts.append({"@id": f"source/cft-llm/docs/assets/{fig_name}"})
@@ -850,6 +1089,17 @@ def _build_rocrate_metadata(
             ),
         ]
     )
+
+    for rel, doc_name, doc_desc in optional_audited_docs:
+        if (crate_dir / rel).is_file():
+            graph.append(
+                file_entity(
+                    rel,
+                    name=doc_name,
+                    description=doc_desc,
+                    encoding_format="application/json",
+                )
+            )
 
     for fig_name, fig_desc in PAPER_FIGURES:
         rel = f"source/cft-llm/docs/assets/{fig_name}"
@@ -1047,23 +1297,26 @@ def _build_rocrate_metadata(
             graph.append(ext_node)
 
     # 6. Environment lockfiles
+    env_parts: list[dict[str, str]] = [
+        {"@id": "environment/requirements-ml-lock.txt"},
+        {"@id": "environment/hardware_and_cuda.json"},
+    ]
+    if (crate_dir / "environment/training_recipes.json").is_file():
+        env_parts.append({"@id": "environment/training_recipes.json"})
     graph.append(
         {
             "@id": "environment/",
             "@type": "Dataset",
             "name": "Software & Hardware Environment Locks",
-            "description": "Exact Python package lockfile and measured GPU/CUDA/authority hardware metadata.",
-            "hasPart": [
-                {"@id": "environment/requirements-ml-lock.txt"},
-                {"@id": "environment/hardware_and_cuda.json"},
-            ],
+            "description": "Deduplicated Python package lockfile, exact per-run training recipes, and measured GPU/CUDA/authority hardware metadata.",
+            "hasPart": env_parts,
         }
     )
     graph.append(
         file_entity(
             "environment/requirements-ml-lock.txt",
-            name="Exact Python ML Environment Lockfile",
-            description="Sorted package==version freeze of the cft-gpu WSL Python 3.12 ML environment.",
+            name="Exact Deduplicated Python ML Environment Lockfile",
+            description="Sorted, deduplicated package==version freeze of the cft-gpu WSL Python 3.12 ML environment.",
             encoding_format="text/plain",
         )
     )
@@ -1075,8 +1328,45 @@ def _build_rocrate_metadata(
             encoding_format="application/json",
         )
     )
+    if (crate_dir / "environment/training_recipes.json").is_file():
+        graph.append(
+            file_entity(
+                "environment/training_recipes.json",
+                name="Exact Per-Run Training Hyperparameters & Recipes",
+                description="Logged per-run training hyperparameters and explicit disclosures of helper-script default divergences (F-12, F-13).",
+                encoding_format="application/json",
+            )
+        )
 
-    # 7. Audits directory (protocol, template, schema, and registered frontier-model reports)
+    # 7. Audits directory (protocol, template, schema, historical archive, and registered frontier-model reports)
+    audits_has_part: list[dict[str, str]] = [
+        {"@id": "audits/README.md"},
+        {"@id": "audits/AUDITOR_INSTRUCTIONS.md"},
+        {"@id": "audits/AUDIT_TEMPLATE.md"},
+        {"@id": "audits/audit_report.schema.json"},
+        {"@id": "audits/reports/"},
+    ]
+    archive_root = crate_dir / "audits" / "archive"
+    archive_file_nodes: list[dict[str, Any]] = []
+    archive_file_refs: list[dict[str, str]] = []
+    if archive_root.is_dir():
+        for af in sorted(archive_root.rglob("*")):
+            if af.is_file():
+                rel = af.relative_to(crate_dir).as_posix()
+                archive_file_refs.append({"@id": rel})
+                archive_file_nodes.append(
+                    file_entity(
+                        rel,
+                        name=f"Archived Prior-Round Audit Artifact ({af.name})",
+                        description=(
+                            f"Preserved historical audit artifact from prior remediation round ({af.parent.name})."
+                        ),
+                        encoding_format="text/markdown" if af.suffix == ".md" else "text/plain",
+                    )
+                )
+        if archive_file_refs:
+            audits_has_part.append({"@id": "audits/archive/"})
+
     graph.append(
         {
             "@id": "audits/",
@@ -1084,17 +1374,25 @@ def _build_rocrate_metadata(
             "name": "Multi-Model Frontier Adversarial Audits",
             "description": (
                 "Adversarial audit protocol, single-file YAML+Markdown template, JSON Schema, "
-                "and submitted frontier-model audit reports bound to payload_manifest_sha256."
+                "prior-round audit archive & remediation responses, and submitted frontier-model audit reports."
             ),
-            "hasPart": [
-                {"@id": "audits/README.md"},
-                {"@id": "audits/AUDITOR_INSTRUCTIONS.md"},
-                {"@id": "audits/AUDIT_TEMPLATE.md"},
-                {"@id": "audits/audit_report.schema.json"},
-                {"@id": "audits/reports/"},
-            ],
+            "hasPart": audits_has_part,
         }
     )
+    if archive_file_refs:
+        graph.append(
+            {
+                "@id": "audits/archive/",
+                "@type": "Dataset",
+                "name": "Prior-Round Audit Archive & Remediation Trail",
+                "description": (
+                    "Preserves verbatim prior-round frontier audit reports (including FAIL verdicts) "
+                    "and point-by-point remediation responses per HonestFramework."
+                ),
+                "hasPart": archive_file_refs,
+            }
+        )
+        graph.extend(archive_file_nodes)
     graph.extend(
         [
             file_entity(
@@ -1590,9 +1888,10 @@ def build_crate(
     with _no_bytecode():
         load_authority(out_abs / "source" / "cft-fp256")
 
-    # 2. Raw evaluation archives (verified against release_v1/SHA256SUMS.txt)
+    # 2. Raw evaluation archives (verified against release_v1/SHA256SUMS.txt, then sanitized per F-06)
     evals_dst = out_abs / "artifacts" / "evals"
     evals_dst.mkdir(parents=True, exist_ok=True)
+    sanitized_cloud_sha: str | None = None
     for fname in ("cloud-eval-v2-182-runs.tar.gz", "local-and-frontier-evals.tar.gz"):
         src_file = rel_src / fname
         if not src_file.is_file():
@@ -1600,15 +1899,23 @@ def build_crate(
                 f"Missing required eval archive: {src_file}",
                 code="crate-artifact-missing",
             )
-        dst_file = evals_dst / fname
-        shutil.copy2(src_file, dst_file)
         if fname in sha256_sums:
-            actual = sha256_file(dst_file)
-            if actual != sha256_sums[fname]:
+            src_actual = sha256_file(src_file)
+            if src_actual != sha256_sums[fname]:
                 raise CrateError(
-                    f"Checksum mismatch copying {fname}: {actual} != {sha256_sums[fname]}",
+                    f"Checksum mismatch on source {fname}: {src_actual} != {sha256_sums[fname]}",
                     code="crate-source-checksum-mismatch",
                 )
+        dst_file = evals_dst / fname
+        if fname == "cloud-eval-v2-182-runs.tar.gz":
+            _stage_sanitized_cloud_eval_tar(
+                src_file,
+                dst_file,
+                out_abs / "source" / "cft-llm" / "docs" / "cloud_v2_results.json",
+            )
+            sanitized_cloud_sha = sha256_file(dst_file)
+        else:
+            shutil.copy2(src_file, dst_file)
 
     # 3. Training logs & cloud orchestration logs
     tlogs_dst = out_abs / "artifacts" / "training_logs"
@@ -1627,7 +1934,22 @@ def build_crate(
     # 5. Model artifacts & base model manifest
     models_dst = out_abs / "artifacts" / "models"
     models_dst.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(sums_src, models_dst / "SHA256SUMS.txt")
+    sums_lines: list[str] = []
+    for raw_ln in sums_src.read_text(encoding="utf-8").splitlines():
+        parts = raw_ln.strip().split()
+        if (
+            sanitized_cloud_sha
+            and len(parts) >= 2
+            and parts[1].lstrip("*") == "cloud-eval-v2-182-runs.tar.gz"
+            and parts[0].lower() != sanitized_cloud_sha
+        ):
+            sums_lines.append(
+                f"# Original v1.0.0 cloud-eval-v2-182-runs.tar.gz SHA-256 (pre-F-06 hygiene): {parts[0].lower()}"
+            )
+            sums_lines.append(f"{sanitized_cloud_sha}  cloud-eval-v2-182-runs.tar.gz")
+        else:
+            sums_lines.append(raw_ln)
+    (models_dst / "SHA256SUMS.txt").write_text("\n".join(sums_lines) + "\n", encoding="utf-8")
     (models_dst / "base_models.json").write_text(
         json.dumps(_collect_base_models_metadata(work_dir), indent=2) + "\n",
         encoding="utf-8",
@@ -1655,14 +1977,15 @@ def build_crate(
                         code="crate-source-checksum-mismatch",
                     )
 
-    # 6. Environment lockfiles & hardware snapshot
+    # 6. Environment lockfiles, per-run training recipes, & hardware snapshot
     _collect_environment_lock(
         out_abs / "environment",
+        repo_dir=out_abs / "source" / "cft-llm",
         cft_fp256_dir=out_abs / "source" / "cft-fp256",
         date_published=pub_date,
     )
 
-    # 7. Audits folder (templates, protocol, schema, and any committed/passed reports)
+    # 7. Audits folder (templates, protocol, schema, prior-round archive, and any committed/passed reports)
     audits_src = repo_abs / "audits"
     audits_dst = out_abs / "audits"
     reports_dst = audits_dst / "reports"
@@ -1681,6 +2004,8 @@ def build_crate(
             )
         shutil.copy2(src_f, audits_dst / fname)
 
+    if (audits_src / "archive").is_dir():
+        shutil.copytree(audits_src / "archive", audits_dst / "archive")
     if (audits_src / "reports" / "README.md").is_file():
         shutil.copy2(audits_src / "reports" / "README.md", reports_dst / "README.md")
     if (audits_src / "reports").is_dir():
@@ -1689,7 +2014,7 @@ def build_crate(
     for extra in extra_audits or []:
         shutil.copy2(extra, reports_dst / extra.name)
 
-    # 8. Top-level REPRODUCE.md (profile-invariant so audit and full crates share identical core_experiment_sha256)
+    # 8. Top-level REPRODUCE.md & validate.sh (profile-invariant so audit and full crates share identical core_experiment_sha256)
     (out_abs / "REPRODUCE.md").write_text(
         _render_reproduce_md(
             crate_version=crate_version,
@@ -1698,6 +2023,9 @@ def build_crate(
         ),
         encoding="utf-8",
     )
+    val_sh = out_abs / "validate.sh"
+    val_sh.write_text(_render_validate_sh(), encoding="utf-8")
+    val_sh.chmod(0o755)
 
     # 9. Hygiene & secret-leak scan BEFORE freezing payload manifest
     scan_for_leaks(out_abs)

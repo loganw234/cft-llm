@@ -1499,10 +1499,15 @@ def build_benchmark_v2() -> tuple[BenchmarkTask, ...]:
     return build_benchmark() + build_benchmark_v2_new()
 
 
-def load_heldout_hashes_v2(path: Path | None = None) -> frozenset[str]:
-    """Return union of v1 heldout hashes and v2 benchmark reference hashes."""
-    base = set(load_heldout_hashes())
+def load_heldout_hashes_v2(path: Path | None = None, *, require_manifests: bool = True) -> frozenset[str]:
+    """Return union of v1 heldout hashes and v2 benchmark reference hashes (F-09 unified registry)."""
+    v1_path = Path(__file__).resolve().parent / "heldout_hashes.json"
+    if require_manifests and not v1_path.exists():
+        raise FileNotFoundError(f"heldout-manifest-missing: {v1_path}")
+    base = set(load_heldout_hashes(v1_path))
     p = path if path is not None else Path(__file__).resolve().parent / "benchmark_v2_manifest.json"
+    if require_manifests and not p.exists():
+        raise FileNotFoundError(f"heldout-manifest-missing: {p}")
     if p.exists():
         data = json.loads(p.read_text(encoding="utf-8"))
         base.update(data.get("v2_new_reference_hashes", []))
