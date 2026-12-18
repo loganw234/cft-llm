@@ -652,7 +652,7 @@ Exact deduplicated package versions are pinned in `environment/requirements-ml-l
 
 ## 6. Submitting & Sealing Frontier-Model Adversarial Audits
 
-Prior audit history (including Round 1's verbatim `FAIL` report and point-by-point remediation response) is archived under `audits/archive/`. See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md` for submitting new reports under `audits/reports/`:
+Prior audit history (including Round 1's verbatim `FAIL` report, Round 2's verbatim `NEEDS_REVISION` report, and point-by-point remediation responses) is archived under `audits/archive/`. See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md` for submitting new reports under `audits/reports/`:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate register-audits . --zip
@@ -1029,12 +1029,18 @@ def _build_rocrate_metadata(
             file_entity(
                 "source/cft-llm/docs/cft-llm.pdf",
                 types=["File", "ScholarlyArticle"],
-                name="What specialization buys (Audited 25-page Paper PDF)",
-                description="Audited v1 monograph reporting the cft-llm controlled specialization experiment.",
+                name="What specialization buys (v1.1 Audited 30-page Paper PDF)",
+                description=(
+                    "Audited v1.1 StoryDocs monograph reporting the cft-llm controlled "
+                    "specialization experiment (pinned to d2923cb, incorporating Round 1 & "
+                    "Round 2 adversarial audit remediations and benchmark_v2.1 sensitivity "
+                    "results; supersedes earlier fea1609 v1 PDF sha256=d5b8b2d3...6e18)."
+                ),
                 encoding_format="application/pdf",
                 extra={
                     "author": {"@id": author.entity_id},
                     "datePublished": date_published,
+                    "version": "1.1",
                 },
             ),
             file_entity(
@@ -2021,19 +2027,30 @@ def build_crate(
     # 5. Model artifacts & base model manifest
     models_dst = out_abs / "artifacts" / "models"
     models_dst.mkdir(parents=True, exist_ok=True)
+    packaged_pdf_path = out_abs / "source" / "cft-llm" / "docs" / "cft-llm.pdf"
+    packaged_pdf_sha = sha256_file(packaged_pdf_path) if packaged_pdf_path.is_file() else ""
     sums_lines: list[str] = []
     for raw_ln in sums_src.read_text(encoding="utf-8").splitlines():
         parts = raw_ln.strip().split()
+        target_name = parts[1].lstrip("*") if len(parts) >= 2 else ""
         if (
             sanitized_cloud_sha
-            and len(parts) >= 2
-            and parts[1].lstrip("*") == "cloud-eval-v2-182-runs.tar.gz"
+            and target_name == "cloud-eval-v2-182-runs.tar.gz"
             and parts[0].lower() != sanitized_cloud_sha
         ):
             sums_lines.append(
                 f"# Original v1.0.0 cloud-eval-v2-182-runs.tar.gz SHA-256 (pre-F-06 hygiene): {parts[0].lower()}"
             )
             sums_lines.append(f"{sanitized_cloud_sha}  cloud-eval-v2-182-runs.tar.gz")
+        elif (
+            packaged_pdf_sha
+            and target_name == "cft-llm.pdf"
+            and parts[0].lower() != packaged_pdf_sha
+        ):
+            sums_lines.append(
+                f"# Superseded v1.0.0 cft-llm.pdf SHA-256 (fea1609): {parts[0].lower()}"
+            )
+            sums_lines.append(f"{packaged_pdf_sha}  cft-llm.pdf")
         else:
             sums_lines.append(raw_ln)
     (models_dst / "SHA256SUMS.txt").write_text("\n".join(sums_lines) + "\n", encoding="utf-8")

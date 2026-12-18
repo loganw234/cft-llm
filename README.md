@@ -6,7 +6,7 @@ formal grammar (zero verbatim target-language syntax contamination) from
 [cft-fp256](https://github.com/loganw234/cft-fp256) yields models capable of
 generating valid, verified, and genuinely interesting programs.
 
-> **Read the v1 25-page paper:** [docs/cft-llm.pdf](docs/cft-llm.pdf) (*What specialization buys*, pinned to `fea1609`; see [Round 1](audits/archive/round1-d333629/REMEDIATION_RESPONSE.md) and [Round 2](audits/archive/round2-762aca7/REMEDIATION_RESPONSE.md) audit remediations for companion post-audit errata and `benchmark_v2.1` rescoring)  
+> **Read the v1.1 30-page paper:** [docs/cft-llm.pdf](docs/cft-llm.pdf) (*What specialization buys*, StoryDocs `v1.1` rebuilt at `d2923cb` incorporating all Round 1 & Round 2 adversarial audit remediations and `benchmark_v2.1` sensitivity results; see [Round 1](audits/archive/round1-d333629/REMEDIATION_RESPONSE.md) and [Round 2](audits/archive/round2-762aca7/REMEDIATION_RESPONSE.md) audit archives)  
 > **Download all 42 LoRA adapters & 182 cloud eval archives:** [Release `v1.0.0`](https://github.com/loganw234/cft-llm/releases/tag/v1.0.0)
 
 Built on the verification principles of [HonestFramework](https://github.com/loganw234/HonestFramework):
@@ -200,7 +200,7 @@ python -m cft_llm.data.build_datasets \
 
 ## Records
 
-- **[Paper — *What specialization buys*](docs/cft-llm.pdf)** — 25-page StoryDocs monograph pinned to `fea1609` (all figures, tables, and prose checks recomputed mechanically).
+- **[Paper — *What specialization buys* (`v1.1`)](docs/cft-llm.pdf)** — 30-page StoryDocs monograph pinned to `d2923cb` (incorporating Round 1 & Round 2 audit remediations, exact `stats_summary.json` bounds, and `benchmark_v2.1` sensitivity results; figures, tables, and checked headline assertions recomputed mechanically from the pinned export).
 - **[Release `v1.0.0`](https://github.com/loganw234/cft-llm/releases/tag/v1.0.0)** — archived 42 LoRA adapters (18 local + 24 Phase 3 cloud), all 182 H200 `benchmark_v2` eval transcripts, local/frontier evals, paper PDF, and `SHA256SUMS.txt`.
 - **[RO-Crate 1.2 & Multi-Model Audit Kit](audits/README.md)** — reproducible RO-Crate 1.2 packager (`bash scripts/build_rocrate.sh`), adversarial audit protocol ([`audits/AUDITOR_INSTRUCTIONS.md`](audits/AUDITOR_INSTRUCTIONS.md)), single-file YAML+Markdown audit template ([`audits/AUDIT_TEMPLATE.md`](audits/AUDIT_TEMPLATE.md)), and JSON Schema validator ([`audits/audit_report.schema.json`](audits/audit_report.schema.json)).
 - [AGENTS.md](AGENTS.md) — front door, local machine layout, and environment bite-list.
