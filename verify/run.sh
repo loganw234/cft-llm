@@ -126,6 +126,8 @@ else
 fi
 RUNDIR="$STATEROOT/$RUNID"
 mkdir -p "$RUNDIR"
+STAGE_TMP="$(mktemp -d)"
+trap 'rm -rf "$STAGE_TMP"' EXIT
 JSONL="$RUNDIR/stages.jsonl"
 
 PASSED=0; FAILED=0; SKIPPED=0; CACHED=0
@@ -164,7 +166,7 @@ stage() {
   fi
 
   t0=$(date +%s)
-  "$@" > "$RUNDIR/$name.log" 2>&1
+  (cd "$STAGE_TMP" && "$@") > "$RUNDIR/$name.log" 2>&1
   rc=$?
   t1=$(date +%s)
 
@@ -182,7 +184,7 @@ stage() {
 }
 
 need_py_mod () {
-  "$PYTHON" -c "import $1" >/dev/null 2>&1 || STAGE_SKIP_REASON="$2"
+  "$PYTHON" -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('$1') is not None else 1)" >/dev/null 2>&1 || STAGE_SKIP_REASON="$2"
 }
 
 # ======================================================================
