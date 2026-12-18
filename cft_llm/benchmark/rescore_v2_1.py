@@ -27,7 +27,7 @@ from ..authority import DEFAULT_WORK_DIR, load_authority
 from ..eval.cloud_helper import aggregate_eval_summaries, score_completion_with_cap
 from .suite import build_benchmark
 from .suite_v2 import load_heldout_hashes_v2
-from .suite_v2_1 import build_benchmark_v2_1
+from .suite_v2_1 import HARDENED_ORACLE_TASKS_V2_1, build_benchmark_v2_1
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -120,9 +120,7 @@ def _summarize_rows(records: list[dict[str, Any]], *, v1_ids: set[str]) -> dict[
     return out
 
 
-HARDENED_ORACLE_TASKS: frozenset[str] = frozenset(
-    {"cfta_goal_compensated_sum3", "v2_cfta_goal_compensated_lin3"}
-)
+HARDENED_ORACLE_TASKS: frozenset[str] = HARDENED_ORACLE_TASKS_V2_1
 
 
 def _rescore_cloud_archive(

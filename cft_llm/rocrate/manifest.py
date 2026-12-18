@@ -105,14 +105,24 @@ ADAPTER_TAR_PREFIXES: frozenset[str] = frozenset(
 )
 
 
+VOLATILE_GIT_STAT_CACHES: frozenset[str] = frozenset(
+    {
+        "source/cft-llm/.git/index",
+        "source/cft-fp256/.git/index",
+    }
+)
+
+
 def is_volatile_git_stat_cache(rel_posix: str) -> bool:
-    """Return True for git's local stat cache (`.git/index`), which `git status` rewrites (Round 2 F-08).
+    """Return True ONLY for the two packaged repos' `.git/index` stat caches (Round 2 & 3 F-08).
 
     Every tracked file in `source/` plus `.git/HEAD`, `.git/objects/`, `.git/refs/`,
     and `.git/config` remains individually hashed in both Tier-1 and Tier-2 manifests;
-    only `.git/index` is excluded so read-only `git status` never breaks the crate seal.
+    strictly limiting the exemption to `source/cft-llm/.git/index` and
+    `source/cft-fp256/.git/index` ensures a planted `artifacts/evals/.git/index`
+    is caught as `crate-untracked-file`.
     """
-    return rel_posix == ".git/index" or rel_posix.endswith("/.git/index")
+    return rel_posix in VOLATILE_GIT_STAT_CACHES
 
 
 def is_seal_layer_path(rel_posix: str) -> bool:

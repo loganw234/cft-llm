@@ -4,8 +4,8 @@
   "cloud_182_runs": {
     "total_rows": 16380,
     "total_v2_0_passes": 5702,
-    "total_v2_1_passes": 5630,
-    "total_flips": 72,
+    "total_v2_1_passes": 5627,
+    "total_flips": 75,
     "affected_tasks": {
       "cfta_explore_branchless_bitwise": {
         "v2_0_passes": 20,
@@ -95,6 +95,14 @@
           "requirement-missing-live-op": 5
         }
       },
+      "v2_cfta_spec_chebyshev_t5_fp64": {
+        "v2_0_passes": 25,
+        "v2_1_passes": 24,
+        "flips": 1,
+        "failure_codes": {
+          "oracle-mismatch": 1
+        }
+      },
       "v2_cfta_spec_fp128_recip_newton": {
         "v2_0_passes": 52,
         "v2_1_passes": 47,
@@ -126,9 +134,17 @@
         "failure_codes": {
           "requirement-missing-tangent": 2
         }
+      },
+      "v2_shared_spec_cubic_map_cfta": {
+        "v2_0_passes": 52,
+        "v2_1_passes": 50,
+        "flips": 2,
+        "failure_codes": {
+          "oracle-mismatch": 2
+        }
       }
     },
-    "affected_groups_count": 38,
+    "affected_groups_count": 45,
     "group_deltas": [
       {
         "phase": "eval_16k",
@@ -142,6 +158,19 @@
         "delta_pp": 0.0,
         "v2_0_mean_reward": 0.232,
         "v2_1_mean_reward": 0.2334
+      },
+      {
+        "phase": "eval_16k",
+        "model_key": "qwen3-1.7b",
+        "arm": "cfta-only",
+        "stage": "sft",
+        "max_new_tokens": 16384,
+        "n_seeds": 1,
+        "v2_0_pass_rate": 0.1667,
+        "v2_1_pass_rate": 0.1667,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.2629,
+        "v2_1_mean_reward": 0.2625
       },
       {
         "phase": "eval_16k",
@@ -167,7 +196,7 @@
         "v2_1_pass_rate": 0.2889,
         "delta_pp": 0.0,
         "v2_0_mean_reward": 0.4164,
-        "v2_1_mean_reward": 0.4165
+        "v2_1_mean_reward": 0.416
       },
       {
         "phase": "eval_16k",
@@ -181,6 +210,19 @@
         "delta_pp": 0.0,
         "v2_0_mean_reward": 0.3976,
         "v2_1_mean_reward": 0.3989
+      },
+      {
+        "phase": "eval_16k",
+        "model_key": "qwen3-1.7b",
+        "arm": "combined",
+        "stage": "star",
+        "max_new_tokens": 16384,
+        "n_seeds": 1,
+        "v2_0_pass_rate": 0.3111,
+        "v2_1_pass_rate": 0.3111,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.3995,
+        "v2_1_mean_reward": 0.399
       },
       {
         "phase": "eval_16k",
@@ -206,7 +248,7 @@
         "v2_1_pass_rate": 0.3185,
         "delta_pp": -1.11,
         "v2_0_mean_reward": 0.3977,
-        "v2_1_mean_reward": 0.3935
+        "v2_1_mean_reward": 0.3934
       },
       {
         "phase": "eval_16k",
@@ -219,7 +261,7 @@
         "v2_1_pass_rate": 0.3667,
         "delta_pp": -1.11,
         "v2_0_mean_reward": 0.4961,
-        "v2_1_mean_reward": 0.4916
+        "v2_1_mean_reward": 0.4901
       },
       {
         "phase": "eval_16k",
@@ -251,6 +293,19 @@
         "phase": "eval_16k",
         "model_key": "qwen3-4b",
         "arm": "combined",
+        "stage": "grpo",
+        "max_new_tokens": 16384,
+        "n_seeds": 3,
+        "v2_0_pass_rate": 0.4444,
+        "v2_1_pass_rate": 0.4444,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.5394,
+        "v2_1_mean_reward": 0.5387
+      },
+      {
+        "phase": "eval_16k",
+        "model_key": "qwen3-4b",
+        "arm": "combined",
         "stage": "grpo-v2",
         "max_new_tokens": 16384,
         "n_seeds": 3,
@@ -258,7 +313,20 @@
         "v2_1_pass_rate": 0.4629,
         "delta_pp": -0.75,
         "v2_0_mean_reward": 0.5739,
-        "v2_1_mean_reward": 0.5722
+        "v2_1_mean_reward": 0.5715
+      },
+      {
+        "phase": "eval_16k",
+        "model_key": "qwen3-4b",
+        "arm": "combined",
+        "stage": "sft",
+        "max_new_tokens": 16384,
+        "n_seeds": 3,
+        "v2_0_pass_rate": 0.4556,
+        "v2_1_pass_rate": 0.4556,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.5731,
+        "v2_1_mean_reward": 0.5724
       },
       {
         "phase": "eval_16k",
@@ -271,7 +339,7 @@
         "v2_1_pass_rate": 0.437,
         "delta_pp": 0.0,
         "v2_0_mean_reward": 0.5586,
-        "v2_1_mean_reward": 0.5588
+        "v2_1_mean_reward": 0.5579
       },
       {
         "phase": "eval_16k",
@@ -297,7 +365,7 @@
         "v2_1_pass_rate": 0.1689,
         "delta_pp": 0.0,
         "v2_0_mean_reward": 0.2029,
-        "v2_1_mean_reward": 0.2043
+        "v2_1_mean_reward": 0.2042
       },
       {
         "phase": "eval_multiseed",
@@ -310,7 +378,7 @@
         "v2_1_pass_rate": 0.1333,
         "delta_pp": -0.89,
         "v2_0_mean_reward": 0.2385,
-        "v2_1_mean_reward": 0.2348
+        "v2_1_mean_reward": 0.2344
       },
       {
         "phase": "eval_multiseed",
@@ -323,7 +391,7 @@
         "v2_1_pass_rate": 0.1444,
         "delta_pp": -0.67,
         "v2_0_mean_reward": 0.2444,
-        "v2_1_mean_reward": 0.2413
+        "v2_1_mean_reward": 0.2408
       },
       {
         "phase": "eval_multiseed",
@@ -336,7 +404,33 @@
         "v2_1_pass_rate": 0.1222,
         "delta_pp": -0.22,
         "v2_0_mean_reward": 0.2197,
-        "v2_1_mean_reward": 0.2188
+        "v2_1_mean_reward": 0.2187
+      },
+      {
+        "phase": "eval_multiseed",
+        "model_key": "qwen3-1.7b",
+        "arm": "cftl-only",
+        "stage": "grpo-v2",
+        "max_new_tokens": 8192,
+        "n_seeds": 5,
+        "v2_0_pass_rate": 0.2711,
+        "v2_1_pass_rate": 0.2711,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.3088,
+        "v2_1_mean_reward": 0.3087
+      },
+      {
+        "phase": "eval_multiseed",
+        "model_key": "qwen3-1.7b",
+        "arm": "cftl-only",
+        "stage": "sft",
+        "max_new_tokens": 8192,
+        "n_seeds": 5,
+        "v2_0_pass_rate": 0.3022,
+        "v2_1_pass_rate": 0.3022,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.3333,
+        "v2_1_mean_reward": 0.3332
       },
       {
         "phase": "eval_multiseed",
@@ -346,10 +440,10 @@
         "max_new_tokens": 8192,
         "n_seeds": 5,
         "v2_0_pass_rate": 0.3178,
-        "v2_1_pass_rate": 0.3133,
-        "delta_pp": -0.45,
+        "v2_1_pass_rate": 0.3111,
+        "delta_pp": -0.67,
         "v2_0_mean_reward": 0.4291,
-        "v2_1_mean_reward": 0.4278
+        "v2_1_mean_reward": 0.4267
       },
       {
         "phase": "eval_multiseed",
@@ -362,7 +456,7 @@
         "v2_1_pass_rate": 0.2867,
         "delta_pp": -0.89,
         "v2_0_mean_reward": 0.4182,
-        "v2_1_mean_reward": 0.4153
+        "v2_1_mean_reward": 0.4152
       },
       {
         "phase": "eval_multiseed",
@@ -375,7 +469,7 @@
         "v2_1_pass_rate": 0.3044,
         "delta_pp": -0.23,
         "v2_0_mean_reward": 0.4183,
-        "v2_1_mean_reward": 0.4172
+        "v2_1_mean_reward": 0.417
       },
       {
         "phase": "eval_multiseed",
@@ -388,7 +482,7 @@
         "v2_1_pass_rate": 0.2956,
         "delta_pp": 0.0,
         "v2_0_mean_reward": 0.3986,
-        "v2_1_mean_reward": 0.3991
+        "v2_1_mean_reward": 0.399
       },
       {
         "phase": "eval_multiseed",
@@ -401,7 +495,7 @@
         "v2_1_pass_rate": 0.5045,
         "delta_pp": -1.55,
         "v2_0_mean_reward": 0.5701,
-        "v2_1_mean_reward": 0.5649
+        "v2_1_mean_reward": 0.5648
       },
       {
         "phase": "eval_multiseed",
@@ -440,7 +534,7 @@
         "v2_1_pass_rate": 0.3822,
         "delta_pp": -0.45,
         "v2_0_mean_reward": 0.4749,
-        "v2_1_mean_reward": 0.4729
+        "v2_1_mean_reward": 0.4725
       },
       {
         "phase": "eval_multiseed",
@@ -453,7 +547,7 @@
         "v2_1_pass_rate": 0.3533,
         "delta_pp": -0.23,
         "v2_0_mean_reward": 0.4406,
-        "v2_1_mean_reward": 0.4403
+        "v2_1_mean_reward": 0.4395
       },
       {
         "phase": "eval_multiseed",
@@ -479,7 +573,20 @@
         "v2_1_pass_rate": 0.4511,
         "delta_pp": -0.22,
         "v2_0_mean_reward": 0.5368,
-        "v2_1_mean_reward": 0.5357
+        "v2_1_mean_reward": 0.5349
+      },
+      {
+        "phase": "eval_multiseed",
+        "model_key": "qwen3-4b",
+        "arm": "combined",
+        "stage": "grpo-v2",
+        "max_new_tokens": 8192,
+        "n_seeds": 5,
+        "v2_0_pass_rate": 0.4244,
+        "v2_1_pass_rate": 0.4244,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.5285,
+        "v2_1_mean_reward": 0.528
       },
       {
         "phase": "eval_multiseed",
@@ -489,10 +596,10 @@
         "max_new_tokens": 8192,
         "n_seeds": 5,
         "v2_0_pass_rate": 0.44,
-        "v2_1_pass_rate": 0.4311,
-        "delta_pp": -0.89,
+        "v2_1_pass_rate": 0.4289,
+        "delta_pp": -1.11,
         "v2_0_mean_reward": 0.5402,
-        "v2_1_mean_reward": 0.5364
+        "v2_1_mean_reward": 0.535
       },
       {
         "phase": "eval_multiseed",
@@ -505,7 +612,7 @@
         "v2_1_pass_rate": 0.4644,
         "delta_pp": -0.67,
         "v2_0_mean_reward": 0.5782,
-        "v2_1_mean_reward": 0.5759
+        "v2_1_mean_reward": 0.5754
       },
       {
         "phase": "eval_multiseed",
@@ -528,10 +635,10 @@
         "max_new_tokens": 8192,
         "n_seeds": 5,
         "v2_0_pass_rate": 0.5044,
-        "v2_1_pass_rate": 0.5022,
-        "delta_pp": -0.22,
+        "v2_1_pass_rate": 0.5,
+        "delta_pp": -0.44,
         "v2_0_mean_reward": 0.5185,
-        "v2_1_mean_reward": 0.5174
+        "v2_1_mean_reward": 0.5167
       },
       {
         "phase": "train_multiseed",
@@ -544,7 +651,7 @@
         "v2_1_pass_rate": 0.1,
         "delta_pp": -0.74,
         "v2_0_mean_reward": 0.2061,
-        "v2_1_mean_reward": 0.2027
+        "v2_1_mean_reward": 0.2021
       },
       {
         "phase": "train_multiseed",
@@ -557,20 +664,7 @@
         "v2_1_pass_rate": 0.1259,
         "delta_pp": -0.74,
         "v2_0_mean_reward": 0.2224,
-        "v2_1_mean_reward": 0.2203
-      },
-      {
-        "phase": "train_multiseed",
-        "model_key": "qwen3-1.7b",
-        "arm": "combined",
-        "stage": "grpo-v2",
-        "max_new_tokens": 8192,
-        "n_seeds": 3,
-        "v2_0_pass_rate": 0.3074,
-        "v2_1_pass_rate": 0.3074,
-        "delta_pp": 0.0,
-        "v2_0_mean_reward": 0.4265,
-        "v2_1_mean_reward": 0.4268
+        "v2_1_mean_reward": 0.2201
       },
       {
         "phase": "train_multiseed",
@@ -583,7 +677,7 @@
         "v2_1_pass_rate": 0.3111,
         "delta_pp": -0.37,
         "v2_0_mean_reward": 0.4282,
-        "v2_1_mean_reward": 0.4263
+        "v2_1_mean_reward": 0.426
       },
       {
         "phase": "train_multiseed",
@@ -615,6 +709,19 @@
         "phase": "train_multiseed",
         "model_key": "qwen3-4b",
         "arm": "combined",
+        "stage": "grpo-v2",
+        "max_new_tokens": 8192,
+        "n_seeds": 3,
+        "v2_0_pass_rate": 0.4741,
+        "v2_1_pass_rate": 0.4741,
+        "delta_pp": 0.0,
+        "v2_0_mean_reward": 0.6016,
+        "v2_1_mean_reward": 0.6007
+      },
+      {
+        "phase": "train_multiseed",
+        "model_key": "qwen3-4b",
+        "arm": "combined",
         "stage": "sft",
         "max_new_tokens": 8192,
         "n_seeds": 3,
@@ -622,7 +729,7 @@
         "v2_1_pass_rate": 0.4519,
         "delta_pp": -0.37,
         "v2_0_mean_reward": 0.5532,
-        "v2_1_mean_reward": 0.552
+        "v2_1_mean_reward": 0.5519
       }
     ]
   },

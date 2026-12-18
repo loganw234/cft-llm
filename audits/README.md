@@ -9,6 +9,7 @@ This directory holds the audit specification, machine-validated template, and co
 | [`AUDITOR_INSTRUCTIONS.md`](AUDITOR_INSTRUCTIONS.md) | Read-only adversarial audit protocol, exact mechanical verification commands, and verdict/severity rubric |
 | [`AUDIT_TEMPLATE.md`](AUDIT_TEMPLATE.md) | Single-file YAML-frontmatter + Markdown template for each frontier model to fill in one shot |
 | [`audit_report.schema.json`](audit_report.schema.json) | JSON Schema (Draft 2020-12) validating every submitted audit report's structured frontmatter |
+| [`archive/`](archive/) | Verbatim prior external audit reports & remediation responses (`round1-d333629`, `round2-762aca7`, `round3-26ba9a0`) |
 | [`reports/`](reports/) | Drop-in folder for completed `*.audit.md` reports from frontier models |
 
 ## Two-Tier Cryptographic Binding (Why Adding Audits Never Breaks Earlier Audits)

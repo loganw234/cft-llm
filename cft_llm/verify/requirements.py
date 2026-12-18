@@ -222,137 +222,149 @@ def analyze_cfta_live_opcodes(auth: Authority, img: Any) -> tuple[set[str], set[
         writes_scratch.append(ws)
         reads_scratch.append(rs)
 
-    # Fixed-point backward liveness over straight-line + loop back-edges:
-    # A register needed at instruction i can be produced by any earlier instruction j < i,
-    # OR by any instruction j inside an enclosing loop containing both i and j.
-    in_same_loop_body = [set() for _ in range(n)]
-    for lo, hi in loop_ranges:
-        body = range(lo + 1, hi)
-        for i in body:
-            in_same_loop_body[i].update(body)
+    # Exact CFG over decoded instructions (Round 3 F-05):
+    # - `halt` terminates execution (no successors)
+    # - `repeat 0` skips body to `endrep + 1`
+    # - `repeat 1` enters body once; `endrep` falls through with NO back-edge
+    # - `repeat N >= 2` enters body; `endrep` branches to `lo + 1` AND exits to `hi + 1`
+    loop_by_lo: dict[int, int] = {lo: hi for lo, hi in loop_ranges}
+    loop_by_hi: dict[int, int] = {hi: lo for lo, hi in loop_ranges}
 
-    live_insns: set[int] = set()
-    needed_regs: dict[int, set[int]] = {i: set() for i in range(n)}
-    scratch_needed = False
+    succs: list[list[int]] = [[] for _ in range(n)]
+    for k, item in enumerate(decoded):
+        m = item["mnemonic"]
+        if m == "halt":
+            succs[k] = []
+        elif m == "repeat" and k in loop_by_lo:
+            hi = loop_by_lo[k]
+            trip = int(item["d"]["imm"])
+            if trip <= 0:
+                if hi + 1 < n:
+                    succs[k] = [hi + 1]
+            else:
+                if k + 1 < n:
+                    succs[k] = [k + 1]
+        elif m == "endrep" and k in loop_by_hi:
+            lo = loop_by_hi[k]
+            trip = int(decoded[lo]["d"]["imm"])
+            outs: list[int] = []
+            if trip >= 2 and lo + 1 < n:
+                outs.append(lo + 1)
+            if k + 1 < n:
+                outs.append(k + 1)
+            succs[k] = outs
+        else:
+            if k + 1 < n:
+                succs[k] = [k + 1]
 
-    # Seed liveness with all `deposit` instructions (and `setact` if any deposit follows or shares a loop)
-    for item in decoded:
-        i = item["idx"]
-        if item["mnemonic"] == "deposit":
-            live_insns.add(i)
-            needed_regs[i].update(reads_regs[i])
+    # Forward reachability from entry PC 0 (unreachable instructions after `halt` or
+    # inside `repeat 0` can never contribute to outputs).
+    reachable = [False] * n
+    if n > 0:
+        stack_r = [0]
+        reachable[0] = True
+        while stack_r:
+            cur = stack_r.pop()
+            for nxt in succs[cur]:
+                if not reachable[nxt]:
+                    reachable[nxt] = True
+                    stack_r.append(nxt)
 
-    # Forward fixed-point pass computing whether active lane mask can be restricted
-    # (predicated by an active `setact` not yet cleared by `actall`, including across
-    # repeat loop back-edges when a loop body ends predicated). Fixes Round 2 F-02:
-    # `setact r0; actall` no longer suppresses downstream register kills.
+    # Forward fixed-point pass computing whether the active lane mask can be restricted
+    # at entry to instruction k (predicated by an active `setact` not yet cleared by
+    # `actall`, propagated strictly along reachable CFG edges including back-edges).
+    # Fixes Round 2 F-02 (`setact r0; actall` no longer suppresses downstream kills).
     is_predicated = [False] * n
-    pred_in = [False] * n
-    for _ in range(len(loop_ranges) + 2):
-        cur = False
+    pred_changed = True
+    while pred_changed:
+        pred_changed = False
         for k in range(n):
-            if pred_in[k]:
-                cur = True
-            is_predicated[k] = cur
+            if not reachable[k]:
+                continue
             m = decoded[k]["mnemonic"]
             if m == "setact":
-                cur = True
+                out_pred = True
             elif m == "actall":
-                cur = False
-        for lo, hi in loop_ranges:
-            if hi > lo + 1:
-                m_last = decoded[hi - 1]["mnemonic"]
-                end_pred = (
-                    True
-                    if m_last == "setact"
-                    else (False if m_last == "actall" else is_predicated[hi - 1])
-                )
-                if end_pred and not pred_in[lo + 1]:
-                    pred_in[lo + 1] = True
+                out_pred = False
+            else:
+                out_pred = is_predicated[k]
+            if out_pred:
+                for nxt in succs[k]:
+                    if not is_predicated[nxt]:
+                        is_predicated[nxt] = True
+                        pred_changed = True
+
+    # Exact backward live-variable fixed-point over registers + synthetic scratch/mask
+    # tokens (Round 3 F-05): eliminates dead instructions even inside `repeat` bodies,
+    # while accurately preserving loop-carried dependencies, scratch reads/writes,
+    # and active `setact` predication.
+    SCRATCH_TOK = -1
+    ACT_TOK = -2
+
+    live_in: list[set[int]] = [set() for _ in range(n)]
+    live_out: list[set[int]] = [set() for _ in range(n)]
+    live_insns: set[int] = set()
 
     changed = True
     while changed:
         changed = False
-        # Propagate setact liveness iff it guards at least one live instruction before actall
-        # (including loop-wrapped instructions ONLY when no actall precedes the loop end).
-        for i in range(n):
-            m = decoded[i]["mnemonic"]
-            if m == "setact":
-                guards_live = False
-                cleared_before_end = False
-                for j in range(i + 1, n):
-                    if decoded[j]["mnemonic"] == "actall":
-                        cleared_before_end = True
-                        break
-                    if j in live_insns:
-                        guards_live = True
-                        break
-                if not guards_live and not cleared_before_end:
-                    # Only propagate backward around an enclosing loop if the setact stays active
-                    # past the loop's endrep (not cleared by an actall inside the loop).
-                    for lo, hi in loop_ranges:
-                        if lo < i < hi:
-                            if not any(decoded[k]["mnemonic"] == "actall" for k in range(i + 1, hi)):
-                                for j in range(lo + 1, i):
-                                    if decoded[j]["mnemonic"] == "actall":
-                                        break
-                                    if j in live_insns:
-                                        guards_live = True
-                                        break
-                            if guards_live:
-                                break
-                if guards_live and i not in live_insns:
-                    live_insns.add(i)
-                    needed_regs[i].update(reads_regs[i])
-                    changed = True
-
-        # Enclosing repeat/endrep are live iff their body contains at least one live instruction
-        for lo, hi in loop_ranges:
-            if any(k in live_insns for k in range(lo + 1, hi)):
-                if lo not in live_insns:
-                    live_insns.add(lo)
-                    changed = True
-                if hi not in live_insns:
-                    live_insns.add(hi)
-                    changed = True
-
-        # Check if any live instruction reads scratch
-        if not scratch_needed and any(reads_scratch[i] for i in live_insns):
-            scratch_needed = True
-            changed = True
-
-        # If scratch is read by a live instruction, scratch stores feeding it are live
-        if scratch_needed:
-            for i in range(n):
-                if writes_scratch[i] and i not in live_insns:
-                    live_insns.add(i)
-                    needed_regs[i].update(reads_regs[i])
-                    changed = True
-
-        # Propagate register dependencies backward (straight-line and loop-carried)
-        for i in list(live_insns):
-            if not needed_regs[i]:
+        for k in range(n - 1, -1, -1):
+            if not reachable[k]:
                 continue
-            # Scan backward for reaching definitions; inside a loop, also allow loop-carried defs
-            for reg in list(needed_regs[i]):
-                # 1. Straight-line nearest definitions walking backward (stopping at unconditional overwrite outside loops)
-                for j in range(i - 1, -1, -1):
-                    if reg in writes_regs[j]:
-                        if j not in live_insns:
-                            live_insns.add(j)
-                            needed_regs[j].update(reads_regs[j])
-                            changed = True
-                        # If j is outside all loops containing i AND not predicated by an active setact,
-                        # j unconditionally overwrites `reg` and kills all earlier definitions.
-                        if j not in in_same_loop_body[i] and not is_predicated[j]:
-                            break
-                # 2. Loop-carried definitions inside any shared loop body
-                for j in in_same_loop_body[i]:
-                    if j >= i and reg in writes_regs[j]:
-                        if j not in live_insns:
-                            live_insns.add(j)
-                            needed_regs[j].update(reads_regs[j])
-                            changed = True
+            out_set: set[int] = set()
+            for nxt in succs[k]:
+                out_set.update(live_in[nxt])
+            if out_set != live_out[k]:
+                live_out[k] = out_set
+                changed = True
+
+            m = decoded[k]["mnemonic"]
+            k_is_live = False
+            if m == "deposit":
+                k_is_live = True
+            elif m == "setact":
+                k_is_live = ACT_TOK in out_set
+            elif m in ("stl", "stx"):
+                k_is_live = (SCRATCH_TOK in out_set) or bool(writes_regs[k] & out_set)
+            elif writes_regs[k]:
+                k_is_live = bool(writes_regs[k] & out_set)
+
+            if k_is_live and k not in live_insns:
+                live_insns.add(k)
+                changed = True
+
+            if m == "actall":
+                new_in = out_set - {ACT_TOK}
+            elif m == "setact":
+                if k_is_live:
+                    killed = {ACT_TOK} if not is_predicated[k] else set()
+                    new_in = (out_set - killed) | reads_regs[k]
+                    if is_predicated[k]:
+                        new_in.add(ACT_TOK)
+                else:
+                    new_in = set(out_set)
+            elif k_is_live:
+                killed = writes_regs[k] if not is_predicated[k] else set()
+                uses = set(reads_regs[k])
+                if reads_scratch[k]:
+                    uses.add(SCRATCH_TOK)
+                if is_predicated[k] and m not in ("repeat", "endrep", "halt", "quiet", "endquiet"):
+                    uses.add(ACT_TOK)
+                new_in = (out_set - killed) | uses
+            else:
+                new_in = set(out_set)
+
+            if new_in != live_in[k]:
+                live_in[k] = new_in
+                changed = True
+
+    # Enclosing repeat/endrep are live iff reachable, trip count >= 1, and their body
+    # contains at least one live instruction.
+    for lo, hi in loop_ranges:
+        if reachable[lo] and int(decoded[lo]["d"]["imm"]) >= 1:
+            if any(k in live_insns for k in range(lo + 1, hi)):
+                live_insns.add(lo)
+                live_insns.add(hi)
 
     live_mnemonics = {decoded[i]["mnemonic"] for i in live_insns}
     return live_mnemonics, live_insns, loop_ranges

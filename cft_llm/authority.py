@@ -59,6 +59,12 @@ class AuthorityVersionError(AuthorityError):
     code: str = "authority-lang-version-drift"
 
 
+class AuthorityDirtyError(AuthorityError):
+    """cft-fp256 working tree has uncommitted edits or untracked files (Round 3 F-07)."""
+
+    code: str = "authority-dirty-tree"
+
+
 @dataclass(frozen=True)
 class Authority:
     """Verified handle to the pinned cft-fp256 oracle modules."""
@@ -105,14 +111,38 @@ def read_git_head(repo_root: Path) -> str:
     return proc.stdout.strip()
 
 
+def read_git_status_porcelain(repo_root: Path) -> str:
+    """Return `git status --porcelain` output without mutating `.git/index` locks."""
+    if not repo_root.is_dir():
+        raise AuthorityMissingError(f"cft-fp256 directory not found: {repo_root}")
+    env = dict(os.environ)
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo_root), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+    except FileNotFoundError as exc:
+        raise AuthorityMissingError("git executable not found while checking cft-fp256 status") from exc
+    if proc.returncode != 0:
+        raise AuthorityMissingError(
+            f"failed to read git status of {repo_root} (rc={proc.returncode}): {proc.stderr.strip()}"
+        )
+    return proc.stdout.strip()
+
+
 def load_authority(
     repo_root: Path | str | None = None,
     *,
     expected_commit: str = CFT_FP256_COMMIT,
     expected_lang_version: tuple[int, int] = CFT_LANG_VERSION,
     require_exact_commit: bool = True,
+    require_clean_tree: bool = True,
 ) -> Authority:
-    """Verify cft-fp256 commit + language version and return oracle module handles."""
+    """Verify cft-fp256 commit, clean working tree, and language version; return oracle handles."""
     root = Path(repo_root) if repo_root is not None else default_cft_fp256_dir()
     py_dir = root / "python"
     if not py_dir.is_dir():
@@ -123,6 +153,14 @@ def load_authority(
         raise AuthorityDriftError(
             f"cft-fp256 HEAD {actual_commit} != pinned {expected_commit} (repo: {root})"
         )
+
+    if require_exact_commit and require_clean_tree:
+        dirty = read_git_status_porcelain(root)
+        if dirty:
+            preview = "; ".join(dirty.splitlines()[:5])
+            raise AuthorityDirtyError(
+                f"cft-fp256 working tree is dirty at {root}: {preview}"
+            )
 
     py_str = str(py_dir)
     if py_str not in sys.path:

@@ -24,6 +24,7 @@ from ..verify import (
     VerificationVerdict,
     extract_program,
     score_cfta_spec,
+    score_cftl_spec,
     verify_cfta,
     verify_cftl,
 )
@@ -425,8 +426,25 @@ CFTA_REQUIREMENTS_V2_1: dict[str, CftaRequirements] = {
 }
 
 
-def _harden_compensated_spec(task_id: str, base_spec: Any) -> Any:
-    """Expand cancellation test triples for F-01 so shortcuts and early rounding fail."""
+# All 7 tasks whose oracle input vectors are hardened in benchmark_v2.1:
+# - Round 1 F-01: 2 compensated arithmetic tasks (`sum3`, `lin3`)
+# - Round 3 F-02: 3 degenerate-vector Spec tasks (`chebyshev_t5`, `cubic_map_{cfta,cftl}`)
+#   plus 2 minor weak-vector Spec tasks (`branchless_clamp`, `smoothstep`)
+HARDENED_ORACLE_TASKS_V2_1: frozenset[str] = frozenset(
+    {
+        "cfta_goal_compensated_sum3",
+        "v2_cfta_goal_compensated_lin3",
+        "v2_cfta_spec_chebyshev_t5_fp64",
+        "v2_shared_spec_cubic_map_cfta",
+        "v2_shared_spec_cubic_map_cftl",
+        "cfta_spec_branchless_clamp_fp64",
+        "v2_cfta_spec_smoothstep_fp64",
+    }
+)
+
+
+def _harden_oracle_spec(task_id: str, base_spec: Any) -> Any:
+    """Expand test vectors for Round 1 F-01 and Round 3 F-02 so shortcuts and degenerate maps fail."""
     x16 = 10**16
     if task_id == "cfta_goal_compensated_sum3":
         # Preserve original 4 lanes + add asymmetric permutations & non-cancelling triples.
@@ -444,6 +462,50 @@ def _harden_compensated_spec(task_id: str, base_spec: Any) -> Any:
             b_inputs=list(base_spec.b_inputs) + [-2 * x16, -2 * x16, Fraction(5), 2 * x16, x16],
             c_inputs=list(base_spec.c_inputs) + [Fraction(1), x16, Fraction(7), Fraction(-3), -(x16 // 2)],
         )
+    if task_id == "v2_cfta_spec_chebyshev_t5_fp64":
+        # Round 3 F-02: original vector {-1, -1/2, 0, 1/2, 1} consists entirely of fixed points T_5(x) = x.
+        return replace(
+            base_spec,
+            a_inputs=list(base_spec.a_inputs)
+            + [
+                Fraction(1, 4),
+                Fraction(-1, 4),
+                Fraction(3, 4),
+                Fraction(-3, 4),
+                Fraction(1, 8),
+                Fraction(7, 8),
+            ],
+        )
+    if task_id == "v2_shared_spec_cubic_map_cfta":
+        # Round 3 F-02: original starts {1/4, 3/4, -1/2} already converge to +/-1 by step 12.
+        return replace(
+            base_spec,
+            a_inputs=list(base_spec.a_inputs)
+            + [Fraction(1, 1024), Fraction(1, 256), Fraction(1, 64), Fraction(-1, 512)],
+        )
+    if task_id == "v2_shared_spec_cubic_map_cftl":
+        # Round 3 F-02: matching non-converged starting points for the .cftl twin.
+        return replace(
+            base_spec,
+            initial_states=list(base_spec.initial_states)
+            + [[Fraction(1, 1024)], [Fraction(1, 256)], [Fraction(1, 64)], [Fraction(-1, 512)]],
+        )
+    if task_id == "cfta_spec_branchless_clamp_fp64":
+        # Round 3 F-02 minor: add exact-fp64 interior/negative/asymmetric clamp lanes.
+        return replace(
+            base_spec,
+            a_inputs=list(base_spec.a_inputs) + [Fraction(-3, 4), Fraction(7), Fraction(-10)],
+            b_inputs=list(base_spec.b_inputs) + [Fraction(-2), Fraction(3), Fraction(-4)],
+            c_inputs=list(base_spec.c_inputs) + [Fraction(1, 2), Fraction(10), Fraction(-1)],
+        )
+    if task_id == "v2_cfta_spec_smoothstep_fp64":
+        # Round 3 F-02 minor: add asymmetric interior lanes strictly in (0, 1).
+        return replace(
+            base_spec,
+            a_inputs=list(base_spec.a_inputs) + [Fraction(3, 4), Fraction(5, 4)],
+            b_inputs=list(base_spec.b_inputs) + [Fraction(-1), Fraction(1, 2)],
+            c_inputs=list(base_spec.c_inputs) + [Fraction(3), Fraction(3, 2)],
+        )
     return base_spec
 
 
@@ -452,11 +514,11 @@ def _wrap_task_v2_1(base_task: BenchmarkTask) -> BenchmarkTask:
     cftl_req = CFTL_REQUIREMENTS_V2_1.get(tid)
     cfta_req = CFTA_REQUIREMENTS_V2_1.get(tid)
 
-    # Upgrade F-01 cancellation tasks with expanded inputs
+    # Upgrade Round 1 F-01 & Round 3 F-02 oracle tasks with non-degenerate expanded inputs
     hardened_spec = None
-    if tid in ("cfta_goal_compensated_sum3", "v2_cfta_goal_compensated_lin3"):
+    if tid in HARDENED_ORACLE_TASKS_V2_1:
         orig_spec = base_task.score_fn.__defaults__[0]
-        hardened_spec = _harden_compensated_spec(tid, orig_spec)
+        hardened_spec = _harden_oracle_spec(tid, orig_spec)
 
     def _score_v2_1(
         auth: Authority,
@@ -469,7 +531,10 @@ def _wrap_task_v2_1(base_task: BenchmarkTask) -> BenchmarkTask:
         _cfta_req: CftaRequirements | None = cfta_req,
     ) -> VerificationVerdict:
         if _hspec is not None:
-            v = score_cfta_spec(auth, raw, _hspec)
+            if _base.language == "cftl":
+                v = score_cftl_spec(auth, raw, _hspec)
+            else:
+                v = score_cfta_spec(auth, raw, _hspec)
         else:
             v = _base.score_fn(auth, raw, kh)
 
@@ -532,3 +597,109 @@ def _wrap_task_v2_1(base_task: BenchmarkTask) -> BenchmarkTask:
 def build_benchmark_v2_1() -> tuple[BenchmarkTask, ...]:
     """Return the 90-task hardened audited benchmark suite v2.1."""
     return tuple(_wrap_task_v2_1(t) for t in build_benchmark_v2())
+
+
+# Mathematically equivalent task pairs where one task's reference solution genuinely
+# satisfies the other task's mathematical specification (same underlying function):
+# - sqrt(r0): cfta_spec_newton_sqrt_fp64 <-> v2_cfta_goal_tight_sqrt_budget
+# - hypot3(r0,r1,r2): v2_cfta_goal_hypot3_no_overflow satisfies v2_cfta_spec_l2_norm3_fp64
+#   and (at r2=0) cfta_goal_hypot_no_overflow.
+EXPECTED_CROSS_REF_PAIRS: frozenset[tuple[str, str]] = frozenset(
+    {
+        ("cfta_spec_newton_sqrt_fp64", "v2_cfta_goal_tight_sqrt_budget"),
+        ("v2_cfta_goal_tight_sqrt_budget", "cfta_spec_newton_sqrt_fp64"),
+        ("v2_cfta_spec_l2_norm3_fp64", "v2_cfta_goal_hypot3_no_overflow"),
+        ("cfta_goal_hypot_no_overflow", "v2_cfta_goal_hypot3_no_overflow"),
+    }
+)
+
+
+def audit_suite_v2_1_non_degeneracy(
+    auth: Authority,
+) -> dict[str, Any]:
+    """Freeze-time guard rejecting trivial-echo or unexpected cross-reference oracle passes (Round 3 F-02).
+
+    Verifies over `benchmark_v2.1`:
+      1. Every one of the 90 `REFERENCE_SOLUTIONS_V2_1` passes its own v2.1 scorer
+         (evaluated with `heldout=frozenset()`, matching `freeze_v2.py` so Explore refs
+         are not self-rejected by their own held-out hashes).
+      2. No oracle-checked Spec/Goal task (60 tasks) accepts trivial echo/identity/sign
+         shortcuts (`deposit r0/r1/r2`, `fma r3, r0, ONE, ZERO`, `copysign(1, r0)` in
+         `repeat 12`, `next x = x`, `next x = x / sqrt(x*x)`).
+      3. No oracle-checked Spec/Goal task accepts any other task's reference solution
+         except the 4 mathematically identical sqrt/hypot pairs in `EXPECTED_CROSS_REF_PAIRS`.
+    """
+    kh_empty: frozenset[str] = frozenset()
+    tasks = build_benchmark_v2_1()
+
+    ref_failures: list[str] = []
+    for t in tasks:
+        v = t.score_fn(auth, REFERENCE_SOLUTIONS_V2_1[t.task_id], kh_empty)
+        if not v.passed:
+            ref_failures.append(f"{t.task_id}: {v.failure_code} ({v.failure_detail})")
+
+    cfta_shortcuts = {
+        "echo_r0": "```cfta\n.format fp64\n.deposits 1\ndeposit r0\nhalt\n```",
+        "echo_r1": "```cfta\n.format fp64\n.deposits 1\ndeposit r1\nhalt\n```",
+        "echo_r2": "```cfta\n.format fp64\n.deposits 1\ndeposit r2\nhalt\n```",
+        "fma_id_r0": "```cfta\n.format fp64\n.deposits 1\n.const ONE = 1.0\n.const ZERO = 0.0\nfma r3, r0, ONE, ZERO\ndeposit r3\nhalt\n```",
+        "copysign_rep12": "```cfta\n.format fp64\n.deposits 1\n.const ONE = 1.0\nrepeat 12\ncopysign r3, ONE, r0\nendrep\ndeposit r3\nhalt\n```",
+    }
+    cftl_shortcuts = {
+        "id_map": "```cftl\nsystem id_map\nformat fp64\nround rne\nstate x\nstep map\nnext x = x\n```",
+        "sgn_map": "```cftl\nsystem sgn_map\nformat fp64\nround rne\nstate x\nstep map\nnext x = x / sqrt(x * x)\n```",
+    }
+
+    oracle_tasks = [
+        t for t in tasks if t.family == "spec" or (t.family == "goal" and t.language == "cfta")
+    ]
+    shortcut_hits: list[str] = []
+    expected_cross_ref_hits: list[str] = []
+    unexpected_cross_ref_hits: list[str] = []
+
+    for t in oracle_tasks:
+        probes = cfta_shortcuts if t.language == "cfta" else cftl_shortcuts
+        for pname, raw in probes.items():
+            if t.score_fn(auth, raw, kh_empty).passed:
+                shortcut_hits.append(f"{t.task_id} accepted shortcut {pname}")
+
+    for t in oracle_tasks:
+        same_lang_others = [o for o in oracle_tasks if o.language == t.language and o.task_id != t.task_id]
+        for other in same_lang_others:
+            if t.score_fn(auth, REFERENCE_SOLUTIONS_V2_1[other.task_id], kh_empty).passed:
+                label = f"{t.task_id} <- {other.task_id}"
+                if (t.task_id, other.task_id) in EXPECTED_CROSS_REF_PAIRS:
+                    expected_cross_ref_hits.append(label)
+                else:
+                    unexpected_cross_ref_hits.append(label)
+
+    return {
+        "n_tasks_checked": len(tasks),
+        "n_oracle_tasks_checked": len(oracle_tasks),
+        "ref_failures": ref_failures,
+        "shortcut_hits": shortcut_hits,
+        "expected_cross_ref_hits": expected_cross_ref_hits,
+        "unexpected_cross_ref_hits": unexpected_cross_ref_hits,
+        "ok": not ref_failures and not shortcut_hits and not unexpected_cross_ref_hits,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import json
+    from ..authority import load_authority
+
+    parser = argparse.ArgumentParser(description="Verify benchmark_v2.1 references and non-degeneracy guard.")
+    parser.add_argument("--check", action="store_true", help="Run full v2.1 reference & non-degeneracy audit.")
+    args = parser.parse_args(argv)
+    if args.check:
+        auth = load_authority()
+        report = audit_suite_v2_1_non_degeneracy(auth)
+        print(json.dumps(report, indent=2))
+        return 0 if report["ok"] else 1
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,976 @@
+{
+  "schema_version": 1,
+  "wall_seconds": 750.6,
+  "probe_config": {
+    "cftl_corpus_size": 2383,
+    "cfta_corpus_size": 2306,
+    "cftl_goal_sample_n": 126,
+    "explore_sample_per_lang_n": 40,
+    "seed": 2026
+  },
+  "renamed_heldout_check": {
+    "n_cftl_benchmark_refs_checked": 45,
+    "n_cft_fp256_programs_cftl_checked": 77,
+    "renamed_benchmark_ref_hits": [],
+    "renamed_fp256_program_hits": [],
+    "zero_renamed_heldout_leakage": true
+  },
+  "by_task_group": {
+    "cftl_spec": {
+      "n_tasks": 24,
+      "tasks_accepting_v2_0": 0,
+      "pairs_v2_0": 0,
+      "tasks_accepting_v2_1": 0,
+      "pairs_v2_1": 0
+    },
+    "cfta_spec_and_goal": {
+      "n_tasks": 36,
+      "tasks_accepting_v2_0": 15,
+      "pairs_v2_0": 191,
+      "tasks_accepting_v2_1": 11,
+      "pairs_v2_1": 70
+    },
+    "cftl_goal": {
+      "n_tasks": 12,
+      "tasks_accepting_v2_0": 11,
+      "pairs_v2_0": 439,
+      "tasks_accepting_v2_1": 10,
+      "pairs_v2_1": 306
+    },
+    "explore": {
+      "n_tasks": 18,
+      "tasks_accepting_v2_0": 18,
+      "pairs_v2_0": 720,
+      "tasks_accepting_v2_1": 14,
+      "pairs_v2_1": 95
+    },
+    "all_90": {
+      "n_tasks": 90,
+      "tasks_accepting_v2_0": 44,
+      "pairs_v2_0": 1350,
+      "tasks_accepting_v2_1": 35,
+      "pairs_v2_1": 471
+    }
+  },
+  "n_overlapped_v2_0": 44,
+  "n_clean_v2_0": 46,
+  "n_overlapped_v2_1": 35,
+  "n_clean_v2_1": 55,
+  "overlapped_task_ids_v2_0": [
+    "cfta_explore_branchless_bitwise",
+    "cfta_explore_iterative_kernel",
+    "cfta_explore_scratch_filter",
+    "cfta_goal_compensated_sum3",
+    "cfta_goal_hypot_no_overflow",
+    "cfta_spec_branchless_clamp_fp64",
+    "cfta_spec_newton_recip_fp64",
+    "cfta_spec_newton_sqrt_fp64",
+    "cfta_spec_scratch_reverse_sum_fp64",
+    "cftl_explore_cyclic_lattice",
+    "cftl_explore_nonlinear_map",
+    "cftl_explore_transcendental_flow",
+    "cftl_goal_positive_lyapunov",
+    "cftl_goal_precision_div_flow",
+    "cftl_goal_precision_div_map",
+    "cftl_goal_rounding_div",
+    "v2_cfta_explore_compensated_loop",
+    "v2_cfta_explore_fp128_kernel",
+    "v2_cfta_explore_fp32_compact",
+    "v2_cfta_explore_multi_deposit_2d",
+    "v2_cfta_explore_piecewise_clamp",
+    "v2_cfta_explore_scratch_moving_avg",
+    "v2_cfta_goal_compensated_lin3",
+    "v2_cfta_goal_log1p_poly_budget",
+    "v2_cfta_goal_tight_sqrt_budget",
+    "v2_cfta_spec_agm6_fp64",
+    "v2_cfta_spec_chebyshev_t5_fp64",
+    "v2_cfta_spec_fp128_recip_newton",
+    "v2_cfta_spec_l2_norm3_fp64",
+    "v2_cfta_spec_smoothstep_fp64",
+    "v2_cfta_spec_twosum3_fp64",
+    "v2_cftl_explore_coupled_map_lattice",
+    "v2_cftl_explore_fp128_ode",
+    "v2_cftl_explore_fp32_rtz_flow",
+    "v2_cftl_explore_hamiltonian_sv",
+    "v2_cftl_explore_rational_bio",
+    "v2_cftl_explore_tangent_flow",
+    "v2_cftl_goal_pos_lyap_4d",
+    "v2_cftl_goal_pos_lyap_map",
+    "v2_cftl_goal_pos_lyap_strong",
+    "v2_cftl_goal_prec_div_flow_rk4",
+    "v2_cftl_goal_prec_div_map_2d",
+    "v2_cftl_goal_rounding_div_flow",
+    "v2_cftl_goal_rounding_div_map_tight"
+  ],
+  "clean_task_ids_v2_0": [
+    "cfta_goal_exp_poly_budget",
+    "cfta_goal_sin_poly_budget",
+    "cfta_spec_collatz_8steps_fp64",
+    "cftl_spec_henonheiles_sv",
+    "cftl_spec_kepler_fp256_sv",
+    "cftl_spec_lorenz63_rk4",
+    "cftl_spec_pendulum_tangent_rdn",
+    "cftl_spec_ring_diffusion_cyclic",
+    "shared_spec_damped_euler_cfta",
+    "shared_spec_damped_euler_cftl",
+    "shared_spec_horner4_cfta",
+    "shared_spec_horner4_cftl",
+    "shared_spec_logistic_cfta",
+    "shared_spec_logistic_cftl",
+    "v2_cfta_goal_absdiff_scale_budget",
+    "v2_cfta_goal_atan_poly_budget",
+    "v2_cfta_goal_cos_poly_budget",
+    "v2_cfta_goal_hypot3_no_overflow",
+    "v2_cfta_goal_tanh_budget",
+    "v2_cfta_spec_cbrt_fp64",
+    "v2_cfta_spec_complex_mul_fp64",
+    "v2_cfta_spec_quadratic_root_fp64",
+    "v2_cfta_spec_scratch_dot4_fp64",
+    "v2_cftl_goal_prec_div_flow_sv",
+    "v2_cftl_spec_brusselator_rk4",
+    "v2_cftl_spec_chen_rk4_fp32",
+    "v2_cftl_spec_duffing_sv_fp128",
+    "v2_cftl_spec_duffing_tangent_rup",
+    "v2_cftl_spec_fpu_ring6_sv",
+    "v2_cftl_spec_lotka_volterra_rk4",
+    "v2_cftl_spec_rossler_rk4",
+    "v2_cftl_spec_thomas_rk4",
+    "v2_cftl_spec_toda3_sv",
+    "v2_cftl_spec_vanderpol_rk4",
+    "v2_shared_spec_biquad_step_cfta",
+    "v2_shared_spec_biquad_step_cftl",
+    "v2_shared_spec_coupled_rot_cfta",
+    "v2_shared_spec_coupled_rot_cftl",
+    "v2_shared_spec_cubic_map_cfta",
+    "v2_shared_spec_cubic_map_cftl",
+    "v2_shared_spec_horner5_odd_cfta",
+    "v2_shared_spec_horner5_odd_cftl",
+    "v2_shared_spec_quad_rec_cfta",
+    "v2_shared_spec_quad_rec_cftl",
+    "v2_shared_spec_sho_euler_cfta",
+    "v2_shared_spec_sho_euler_cftl"
+  ],
+  "overlapped_task_ids_v2_1": [
+    "cfta_explore_branchless_bitwise",
+    "cfta_explore_iterative_kernel",
+    "cfta_explore_scratch_filter",
+    "cfta_goal_hypot_no_overflow",
+    "cfta_spec_branchless_clamp_fp64",
+    "cfta_spec_newton_recip_fp64",
+    "cfta_spec_newton_sqrt_fp64",
+    "cftl_explore_cyclic_lattice",
+    "cftl_explore_transcendental_flow",
+    "cftl_goal_positive_lyapunov",
+    "cftl_goal_precision_div_flow",
+    "cftl_goal_precision_div_map",
+    "cftl_goal_rounding_div",
+    "v2_cfta_explore_compensated_loop",
+    "v2_cfta_explore_fp128_kernel",
+    "v2_cfta_explore_fp32_compact",
+    "v2_cfta_explore_multi_deposit_2d",
+    "v2_cfta_explore_piecewise_clamp",
+    "v2_cfta_explore_scratch_moving_avg",
+    "v2_cfta_goal_log1p_poly_budget",
+    "v2_cfta_goal_tight_sqrt_budget",
+    "v2_cfta_spec_agm6_fp64",
+    "v2_cfta_spec_fp128_recip_newton",
+    "v2_cfta_spec_l2_norm3_fp64",
+    "v2_cfta_spec_smoothstep_fp64",
+    "v2_cfta_spec_twosum3_fp64",
+    "v2_cftl_explore_hamiltonian_sv",
+    "v2_cftl_explore_rational_bio",
+    "v2_cftl_explore_tangent_flow",
+    "v2_cftl_goal_pos_lyap_4d",
+    "v2_cftl_goal_pos_lyap_strong",
+    "v2_cftl_goal_prec_div_flow_rk4",
+    "v2_cftl_goal_prec_div_map_2d",
+    "v2_cftl_goal_rounding_div_flow",
+    "v2_cftl_goal_rounding_div_map_tight"
+  ],
+  "clean_task_ids_v2_1": [
+    "cfta_goal_compensated_sum3",
+    "cfta_goal_exp_poly_budget",
+    "cfta_goal_sin_poly_budget",
+    "cfta_spec_collatz_8steps_fp64",
+    "cfta_spec_scratch_reverse_sum_fp64",
+    "cftl_explore_nonlinear_map",
+    "cftl_spec_henonheiles_sv",
+    "cftl_spec_kepler_fp256_sv",
+    "cftl_spec_lorenz63_rk4",
+    "cftl_spec_pendulum_tangent_rdn",
+    "cftl_spec_ring_diffusion_cyclic",
+    "shared_spec_damped_euler_cfta",
+    "shared_spec_damped_euler_cftl",
+    "shared_spec_horner4_cfta",
+    "shared_spec_horner4_cftl",
+    "shared_spec_logistic_cfta",
+    "shared_spec_logistic_cftl",
+    "v2_cfta_goal_absdiff_scale_budget",
+    "v2_cfta_goal_atan_poly_budget",
+    "v2_cfta_goal_compensated_lin3",
+    "v2_cfta_goal_cos_poly_budget",
+    "v2_cfta_goal_hypot3_no_overflow",
+    "v2_cfta_goal_tanh_budget",
+    "v2_cfta_spec_cbrt_fp64",
+    "v2_cfta_spec_chebyshev_t5_fp64",
+    "v2_cfta_spec_complex_mul_fp64",
+    "v2_cfta_spec_quadratic_root_fp64",
+    "v2_cfta_spec_scratch_dot4_fp64",
+    "v2_cftl_explore_coupled_map_lattice",
+    "v2_cftl_explore_fp128_ode",
+    "v2_cftl_explore_fp32_rtz_flow",
+    "v2_cftl_goal_pos_lyap_map",
+    "v2_cftl_goal_prec_div_flow_sv",
+    "v2_cftl_spec_brusselator_rk4",
+    "v2_cftl_spec_chen_rk4_fp32",
+    "v2_cftl_spec_duffing_sv_fp128",
+    "v2_cftl_spec_duffing_tangent_rup",
+    "v2_cftl_spec_fpu_ring6_sv",
+    "v2_cftl_spec_lotka_volterra_rk4",
+    "v2_cftl_spec_rossler_rk4",
+    "v2_cftl_spec_thomas_rk4",
+    "v2_cftl_spec_toda3_sv",
+    "v2_cftl_spec_vanderpol_rk4",
+    "v2_shared_spec_biquad_step_cfta",
+    "v2_shared_spec_biquad_step_cftl",
+    "v2_shared_spec_coupled_rot_cfta",
+    "v2_shared_spec_coupled_rot_cftl",
+    "v2_shared_spec_cubic_map_cfta",
+    "v2_shared_spec_cubic_map_cftl",
+    "v2_shared_spec_horner5_odd_cfta",
+    "v2_shared_spec_horner5_odd_cftl",
+    "v2_shared_spec_quad_rec_cfta",
+    "v2_shared_spec_quad_rec_cftl",
+    "v2_shared_spec_sho_euler_cfta",
+    "v2_shared_spec_sho_euler_cftl"
+  ],
+  "per_task": {
+    "shared_spec_logistic_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 187,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "shared_spec_logistic_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "shared_spec_damped_euler_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 28,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "shared_spec_damped_euler_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 354,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "shared_spec_horner4_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 187,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "shared_spec_horner4_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cftl_spec_lorenz63_rk4": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 424,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cftl_spec_henonheiles_sv": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 102,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cftl_spec_kepler_fp256_sv": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 13,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cftl_spec_pendulum_tangent_rdn": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 70,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cftl_spec_ring_diffusion_cyclic": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 26,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cfta_spec_newton_recip_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 3,
+      "n_training_pass_v2_1": 2
+    },
+    "cfta_spec_newton_sqrt_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 23,
+      "n_training_pass_v2_1": 18
+    },
+    "cfta_spec_branchless_clamp_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 8,
+      "n_training_pass_v2_1": 7
+    },
+    "cfta_spec_collatz_8steps_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 354,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cfta_spec_scratch_reverse_sum_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 1,
+      "n_training_pass_v2_1": 0
+    },
+    "cftl_goal_precision_div_map": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 52,
+      "n_training_pass_v2_1": 51
+    },
+    "cftl_goal_precision_div_flow": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 39,
+      "n_training_pass_v2_1": 39
+    },
+    "cftl_goal_rounding_div": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 55,
+      "n_training_pass_v2_1": 55
+    },
+    "cftl_goal_positive_lyapunov": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 36,
+      "n_training_pass_v2_1": 36
+    },
+    "cfta_goal_exp_poly_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cfta_goal_sin_poly_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "cfta_goal_hypot_no_overflow": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 4,
+      "n_training_pass_v2_1": 4
+    },
+    "cfta_goal_compensated_sum3": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 12,
+      "n_training_pass_v2_1": 0
+    },
+    "cftl_explore_transcendental_flow": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 9
+    },
+    "cftl_explore_cyclic_lattice": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 4
+    },
+    "cftl_explore_nonlinear_map": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 0
+    },
+    "cfta_explore_iterative_kernel": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 20
+    },
+    "cfta_explore_branchless_bitwise": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 20
+    },
+    "cfta_explore_scratch_filter": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 6
+    },
+    "v2_shared_spec_cubic_map_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 187,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_cubic_map_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_sho_euler_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 28,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_sho_euler_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 354,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_horner5_odd_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 187,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_horner5_odd_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_coupled_rot_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 152,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_coupled_rot_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 354,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_quad_rec_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 187,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_quad_rec_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_biquad_step_cftl": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 152,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_shared_spec_biquad_step_cfta": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 354,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_rossler_rk4": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 424,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_vanderpol_rk4": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 364,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_lotka_volterra_rk4": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 364,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_duffing_sv_fp128": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 11,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_toda3_sv": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 0,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_chen_rk4_fp32": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 0,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_brusselator_rk4": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 364,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_thomas_rk4": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 424,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_fpu_ring6_sv": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 0,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_spec_duffing_tangent_rup": {
+      "language": "cftl",
+      "family": "spec",
+      "n_candidates_scored": 24,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_spec_cbrt_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_spec_quadratic_root_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_spec_complex_mul_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 354,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_spec_smoothstep_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 3,
+      "n_training_pass_v2_1": 2
+    },
+    "v2_cfta_spec_twosum3_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 354,
+      "n_training_pass_v2_0": 14,
+      "n_training_pass_v2_1": 13
+    },
+    "v2_cfta_spec_agm6_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 4,
+      "n_training_pass_v2_1": 4
+    },
+    "v2_cfta_spec_chebyshev_t5_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 90,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_spec_l2_norm3_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 2,
+      "n_training_pass_v2_1": 2
+    },
+    "v2_cfta_spec_scratch_dot4_fp64": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_spec_fp128_recip_newton": {
+      "language": "cfta",
+      "family": "spec",
+      "n_candidates_scored": 69,
+      "n_training_pass_v2_0": 4,
+      "n_training_pass_v2_1": 4
+    },
+    "v2_cftl_goal_prec_div_map_2d": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 47,
+      "n_training_pass_v2_1": 18
+    },
+    "v2_cftl_goal_prec_div_flow_sv": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_goal_prec_div_flow_rk4": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 14,
+      "n_training_pass_v2_1": 14
+    },
+    "v2_cftl_goal_rounding_div_flow": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 61,
+      "n_training_pass_v2_1": 7
+    },
+    "v2_cftl_goal_rounding_div_map_tight": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 52,
+      "n_training_pass_v2_1": 52
+    },
+    "v2_cftl_goal_pos_lyap_strong": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 33,
+      "n_training_pass_v2_1": 33
+    },
+    "v2_cftl_goal_pos_lyap_map": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 6,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_goal_pos_lyap_4d": {
+      "language": "cftl",
+      "family": "goal",
+      "n_candidates_scored": 126,
+      "n_training_pass_v2_0": 44,
+      "n_training_pass_v2_1": 1
+    },
+    "v2_cfta_goal_cos_poly_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_goal_atan_poly_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_goal_log1p_poly_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 2,
+      "n_training_pass_v2_1": 2
+    },
+    "v2_cfta_goal_tanh_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_goal_hypot3_no_overflow": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_goal_compensated_lin3": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 7,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_goal_tight_sqrt_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 14,
+      "n_training_pass_v2_1": 12
+    },
+    "v2_cfta_goal_absdiff_scale_budget": {
+      "language": "cfta",
+      "family": "goal",
+      "n_candidates_scored": 1582,
+      "n_training_pass_v2_0": 0,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_explore_hamiltonian_sv": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 3
+    },
+    "v2_cftl_explore_fp128_ode": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_explore_tangent_flow": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 5
+    },
+    "v2_cftl_explore_rational_bio": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 6
+    },
+    "v2_cftl_explore_coupled_map_lattice": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cftl_explore_fp32_rtz_flow": {
+      "language": "cftl",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 0
+    },
+    "v2_cfta_explore_multi_deposit_2d": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 9
+    },
+    "v2_cfta_explore_compensated_loop": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 2
+    },
+    "v2_cfta_explore_fp128_kernel": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 3
+    },
+    "v2_cfta_explore_piecewise_clamp": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 1
+    },
+    "v2_cfta_explore_scratch_moving_avg": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 6
+    },
+    "v2_cfta_explore_fp32_compact": {
+      "language": "cfta",
+      "family": "explore",
+      "n_candidates_scored": 40,
+      "n_training_pass_v2_0": 40,
+      "n_training_pass_v2_1": 1
+    }
+  },
+  "passing_completion_copy_rates": {
+    "trained__cfta_explore": {
+      "total": 305,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "trained__cfta_goal": {
+      "total": 91,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "trained__cfta_spec": {
+      "total": 409,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "trained__cftl_explore": {
+      "total": 594,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "trained__cftl_goal": {
+      "total": 283,
+      "match_ignore_system": 110,
+      "match_ignore_system_pct": 38.9,
+      "match_mask_numbers": 138,
+      "match_mask_numbers_pct": 48.8
+    },
+    "trained__cftl_spec": {
+      "total": 2580,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 129,
+      "match_mask_numbers_pct": 5.0
+    },
+    "zero_shot__cfta_explore": {
+      "total": 98,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "zero_shot__cfta_goal": {
+      "total": 92,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "zero_shot__cfta_spec": {
+      "total": 284,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "zero_shot__cftl_explore": {
+      "total": 139,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 0,
+      "match_mask_numbers_pct": 0.0
+    },
+    "zero_shot__cftl_goal": {
+      "total": 85,
+      "match_ignore_system": 3,
+      "match_ignore_system_pct": 3.5,
+      "match_mask_numbers": 19,
+      "match_mask_numbers_pct": 22.4
+    },
+    "zero_shot__cftl_spec": {
+      "total": 742,
+      "match_ignore_system": 0,
+      "match_ignore_system_pct": 0.0,
+      "match_mask_numbers": 37,
+      "match_mask_numbers_pct": 5.0
+    }
+  },
+  "cfta_structure_hash_overlap": {
+    "trained": {
+      "total": 805,
+      "structure_hash_match": 5,
+      "image_hash_match": 4
+    },
+    "zero_shot": {
+      "total": 474,
+      "structure_hash_match": 5
+    }
+  }
+}

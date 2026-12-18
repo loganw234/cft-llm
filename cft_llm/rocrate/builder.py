@@ -148,6 +148,40 @@ def _shallow_clone_commit(src_repo: Path, dst_dir: Path, expected_commit: str | 
     return cloned_head
 
 
+def _rewrite_sha256sums_text(
+    raw_text: str,
+    *,
+    sanitized_cloud_sha: str | None = None,
+    packaged_pdf_sha: str | None = None,
+) -> str:
+    """Update superseded cloud tarball & paper PDF digests in SHA256SUMS.txt (Round 1 F-06, Round 3 F-09)."""
+    sums_lines: list[str] = []
+    for raw_ln in raw_text.splitlines():
+        parts = raw_ln.strip().split()
+        target_name = parts[1].lstrip("*") if len(parts) >= 2 else ""
+        if (
+            sanitized_cloud_sha
+            and target_name == "cloud-eval-v2-182-runs.tar.gz"
+            and parts[0].lower() != sanitized_cloud_sha
+        ):
+            sums_lines.append(
+                f"# Original v1.0.0 cloud-eval-v2-182-runs.tar.gz SHA-256 (pre-F-06 hygiene): {parts[0].lower()}"
+            )
+            sums_lines.append(f"{sanitized_cloud_sha}  cloud-eval-v2-182-runs.tar.gz")
+        elif (
+            packaged_pdf_sha
+            and target_name.lower().endswith(".pdf")
+            and (parts[0].lower() != packaged_pdf_sha or target_name != "source/cft-llm/docs/cft-llm.pdf")
+        ):
+            sums_lines.append(
+                f"# Superseded v1.0.0 {target_name} SHA-256 (fea1609): {parts[0].lower()}"
+            )
+            sums_lines.append(f"{packaged_pdf_sha}  source/cft-llm/docs/cft-llm.pdf")
+        else:
+            sums_lines.append(raw_ln)
+    return "\n".join(sums_lines) + "\n"
+
+
 def _parse_sha256sums(path: Path) -> dict[str, str]:
     sums: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -444,22 +478,34 @@ def _collect_environment_lock(
             {
                 "script": "scripts/run_cloud_replication.sh",
                 "historical_phase3_sft_max_seq_length": 6144,
+                "local_sft_max_seq_length": 8192,
                 "current_default_sft_max_seq_length": 8192,
                 "explanation": (
-                    "Historical Phase 3 H200 3-seed SFT runs used `--max-seq-length 6144` (matching "
-                    "local SFT); pass `--historical-6144` to reproduce historical Phase 3 truncation "
-                    "or use the default `8192` for clean full-trace training."
+                    "Historical Phase 3 H200 3-seed SFT runs used `--max-seq-length 6144` "
+                    "(shorter than the `8192` sequence cap used in local SFT, truncating 23.2% "
+                    "of `cfta-only`, 14.9% of `combined`, and 7.3% of `cftl-only` training rows); "
+                    "pass `--historical-6144` to reproduce historical Phase 3 truncation or use "
+                    "the default `8192` to match local full-trace SFT."
                 ),
             },
         ],
         "local_single_seed_runs": [
             {
+                "id": r.get("id"),
                 "model_key": r.get("model_key"),
                 "arm": r.get("arm"),
                 "stage": r.get("stage"),
-                "dataset_sha256": r.get("dataset_sha256"),
-                "hyperparams": r.get("hyperparams"),
-                "train_metrics": r.get("train_metrics"),
+                "cft_llm_commit": (r.get("train_summary") or {}).get("cft_llm_commit")
+                or r.get("cft_llm_commit"),
+                "dataset_sha256": (r.get("train_summary") or {}).get("dataset_sha256")
+                or r.get("dataset_sha256"),
+                "dataset_rows": (r.get("train_summary") or {}).get("dataset_rows")
+                or (r.get("train_summary") or {}).get("dataset_prompts")
+                or r.get("dataset_rows"),
+                "hyperparams": (r.get("train_summary") or {}).get("hyperparams")
+                or r.get("hyperparams"),
+                "train_metrics": (r.get("train_summary") or {}).get("train_metrics")
+                or r.get("train_metrics"),
             }
             for r in local_runs
         ],
@@ -584,8 +630,9 @@ export PYTHONDONTWRITEBYTECODE=1
 #  ro-crate-1.2_80.2, 80.3, 89.0, 90.1):
 bash validate.sh
 # (equivalent to: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate validate .)
-# (note: `.git/index` stat caches are excluded from manifests so read-only `git status` never breaks the seal;
-#  use `GIT_OPTIONAL_LOCKS=0 git ...` if inspecting git metadata without touching disk.)
+# (note: ONLY `source/cft-llm/.git/index` and `source/cft-fp256/.git/index` stat caches are excluded from manifests
+#  so read-only `git status` never breaks the seal; any other `.git/index` path is refused as `crate-untracked-file`.
+#  Use `GIT_OPTIONAL_LOCKS=0 git ...` if inspecting git metadata without touching disk.)
 ```
 
 ## 2. Verify Authority Pin, Unit Tests, Negative Controls & Benchmarks (Offline, CPU)
@@ -626,10 +673,21 @@ PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.cloud_helper aggregate \\
   --runs-root "$W/evals/cloud_runs" \\
   --out-json "$W/cloud_v2_results_recomputed.json"
 
-# Recompute all exact hypothesis tests (paired t, Welch t, sign-flip, Holm-Bonferroni, McNemar)
+# Recompute all exact hypothesis tests (seed & task-level paired t, Welch t, Wilcoxon,
+# bootstrap 95% CIs, sign-flip, Holm-Bonferroni, McNemar, and clean-vs-overlapped strata)
 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.stats \\
   --cloud-tar artifacts/evals/cloud-eval-v2-182-runs.tar.gz \\
+  --overlap-json source/cft-llm/docs/answer_overlap_audit.json \\
   --out-json "$W/stats_summary_recomputed.json"
+
+# Verify frontier_v2_results.json (and frontier_results.json score tables) from raw transcripts
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.aggregate_frontier \\
+  --local-frontier-tar artifacts/evals/local-and-frontier-evals.tar.gz \\
+  --out-v2 source/cft-llm/docs/frontier_v2_results.json \\
+  --out-v1 source/cft-llm/docs/frontier_results.json --check
+
+# Verify benchmark_v2.1 reference solutions and trivial-echo/cross-ref non-degeneracy guard
+PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.suite_v2_1 --check
 
 # Regenerate all 7 publication PNG figures outside the sealed crate
 ASSETS_DIR="$W/plots" bash source/cft-llm/scripts/make_plots.sh
@@ -652,7 +710,7 @@ Exact deduplicated package versions are pinned in `environment/requirements-ml-l
 
 ## 6. Submitting & Sealing Frontier-Model Adversarial Audits
 
-Prior audit history (including Round 1's verbatim `FAIL` report, Round 2's verbatim `NEEDS_REVISION` report, and point-by-point remediation responses) is archived under `audits/archive/`. See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md` for submitting new reports under `audits/reports/`:
+Prior audit history (including Round 1's verbatim `FAIL` report, Round 2's verbatim `NEEDS_REVISION` report, Round 3's verbatim `PASS_WITH_CAVEATS` report, and point-by-point remediation responses) is archived under `audits/archive/`. See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md` for submitting new reports under `audits/reports/`:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate register-audits . --zip
@@ -900,7 +958,12 @@ def _build_rocrate_metadata(
         (
             "source/cft-llm/docs/stats_summary.json",
             "Exact Statistical Tests Summary JSON",
-            "Mechanically recomputed paired t, Welch t, sign-flip, Holm-Bonferroni, and exact McNemar p-values.",
+            "Mechanically recomputed seed & task-level paired t, Welch t, Wilcoxon, bootstrap 95% CIs, sign-flip, Holm-Bonferroni, exact McNemar p-values, and stratified clean-vs-overlapped tables.",
+        ),
+        (
+            "source/cft-llm/docs/answer_overlap_audit.json",
+            "Answer-Level Overlap & Structural-Copy Audit JSON",
+            "Mechanically recomputed hash-vs-answer overlap, passing-completion copy rates, and renamed-copy anti-leakage verification across all 90 benchmark tasks and 4,689 training traces.",
         ),
     )
     for rel, _, _ in optional_audited_docs:
@@ -1029,18 +1092,18 @@ def _build_rocrate_metadata(
             file_entity(
                 "source/cft-llm/docs/cft-llm.pdf",
                 types=["File", "ScholarlyArticle"],
-                name="What specialization buys (v1.1 Audited 30-page Paper PDF)",
+                name="What specialization buys (v1.2 Audited Paper PDF)",
                 description=(
-                    "Audited v1.1 StoryDocs monograph reporting the cft-llm controlled "
-                    "specialization experiment (pinned to d2923cb, incorporating Round 1 & "
-                    "Round 2 adversarial audit remediations and benchmark_v2.1 sensitivity "
-                    "results; supersedes earlier fea1609 v1 PDF sha256=d5b8b2d3...6e18)."
+                    "Audited v1.2 StoryDocs monograph reporting the cft-llm controlled "
+                    "specialization experiment (incorporating Round 1, Round 2, and Round 3 "
+                    "external adversarial audit remediations, answer-level overlap stratification, "
+                    "task-level statistics, and hardened benchmark_v2.1 sensitivity results)."
                 ),
                 encoding_format="application/pdf",
                 extra={
                     "author": {"@id": author.entity_id},
                     "datePublished": date_published,
-                    "version": "1.1",
+                    "version": "1.2",
                 },
             ),
             file_entity(
@@ -2029,31 +2092,12 @@ def build_crate(
     models_dst.mkdir(parents=True, exist_ok=True)
     packaged_pdf_path = out_abs / "source" / "cft-llm" / "docs" / "cft-llm.pdf"
     packaged_pdf_sha = sha256_file(packaged_pdf_path) if packaged_pdf_path.is_file() else ""
-    sums_lines: list[str] = []
-    for raw_ln in sums_src.read_text(encoding="utf-8").splitlines():
-        parts = raw_ln.strip().split()
-        target_name = parts[1].lstrip("*") if len(parts) >= 2 else ""
-        if (
-            sanitized_cloud_sha
-            and target_name == "cloud-eval-v2-182-runs.tar.gz"
-            and parts[0].lower() != sanitized_cloud_sha
-        ):
-            sums_lines.append(
-                f"# Original v1.0.0 cloud-eval-v2-182-runs.tar.gz SHA-256 (pre-F-06 hygiene): {parts[0].lower()}"
-            )
-            sums_lines.append(f"{sanitized_cloud_sha}  cloud-eval-v2-182-runs.tar.gz")
-        elif (
-            packaged_pdf_sha
-            and target_name == "cft-llm.pdf"
-            and parts[0].lower() != packaged_pdf_sha
-        ):
-            sums_lines.append(
-                f"# Superseded v1.0.0 cft-llm.pdf SHA-256 (fea1609): {parts[0].lower()}"
-            )
-            sums_lines.append(f"{packaged_pdf_sha}  cft-llm.pdf")
-        else:
-            sums_lines.append(raw_ln)
-    (models_dst / "SHA256SUMS.txt").write_text("\n".join(sums_lines) + "\n", encoding="utf-8")
+    rewritten_sums = _rewrite_sha256sums_text(
+        sums_src.read_text(encoding="utf-8"),
+        sanitized_cloud_sha=sanitized_cloud_sha,
+        packaged_pdf_sha=packaged_pdf_sha or None,
+    )
+    (models_dst / "SHA256SUMS.txt").write_text(rewritten_sums, encoding="utf-8")
     (models_dst / "base_models.json").write_text(
         json.dumps(_collect_base_models_metadata(work_dir), indent=2) + "\n",
         encoding="utf-8",

@@ -1293,10 +1293,10 @@
       "n_tasks": 90,
       "strict_8k_passed": 47,
       "strict_8k_pass_rate": 0.5222,
-      "strict_8k_mean_reward": 0.6267,
+      "strict_8k_mean_reward": 0.6257,
       "native_passed": 47,
       "native_pass_rate": 0.5222,
-      "native_mean_reward": 0.6267,
+      "native_mean_reward": 0.6257,
       "avg_output_tokens": 340.1,
       "max_output_tokens": 8192,
       "over_8k_count": 0,
@@ -1306,14 +1306,14 @@
           "n": 90,
           "passed": 47,
           "pass_rate": 0.5222,
-          "mean_reward": 0.6267
+          "mean_reward": 0.6257
         },
         "by_family": {
           "spec": {
             "n": 48,
             "passed": 35,
             "pass_rate": 0.7292,
-            "mean_reward": 0.7971
+            "mean_reward": 0.7953
           },
           "goal": {
             "n": 24,
@@ -1339,7 +1339,7 @@
             "n": 45,
             "passed": 20,
             "pass_rate": 0.4444,
-            "mean_reward": 0.5778
+            "mean_reward": 0.5758
           }
         },
         "by_slice": {
@@ -1359,7 +1359,7 @@
             "n": 36,
             "passed": 15,
             "pass_rate": 0.4167,
-            "mean_reward": 0.5528
+            "mean_reward": 0.5504
           }
         },
         "by_cell": {
@@ -1391,7 +1391,7 @@
             "n": 24,
             "passed": 11,
             "pass_rate": 0.4583,
-            "mean_reward": 0.5942
+            "mean_reward": 0.5905
           },
           "spec:cftl": {
             "n": 24,
@@ -1424,7 +1424,7 @@
             "n": 60,
             "passed": 28,
             "pass_rate": 0.4667,
-            "mean_reward": 0.5859
+            "mean_reward": 0.5844
           }
         }
       },

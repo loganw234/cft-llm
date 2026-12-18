@@ -84,7 +84,7 @@ mechanical_checks:
 # Every evidence_paths entry MUST be an existing relative path inside the RO-Crate.
 claim_verifications:
   - claim_id: "C-01"
-    claim_summary: "Pinned cft-fp256 authority (6196267e, lang v1.4) is the sole verifier with working planted-fault negative controls."
+    claim_summary: "Pinned cft-fp256 authority (6196267e, lang v1.4, clean git tree) is the sole verifier with working planted-fault negative controls."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:
@@ -93,7 +93,7 @@ claim_verifications:
     notes: "<REPLACE_concrete verification evidence>"
 
   - claim_id: "C-02"
-    claim_summary: "Zero canonical/structural leakage across all 4,689 training traces against v1 (209 hashes) and v2 (90 tasks), and byte-exact v2_matched split reproducibility."
+    claim_summary: "Zero reference-hash or renamed-copy leakage across all 4,689 training traces against v1 (209 hashes) and v2 (90 tasks), transparent family-level answer-overlap disclosure (docs/answer_overlap_audit.json), and byte-exact v2_matched split reproducibility."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:
@@ -103,7 +103,7 @@ claim_verifications:
     notes: "<REPLACE_concrete verification evidence>"
 
   - claim_id: "C-03"
-    claim_summary: "5-seed benchmark_v2 headline scaling (~2.1-2.9x pass@1): 4B combined STaR (212/450 = 47.1+/-4.8%, pass@5 70.0%) beats zero-shot Qwen3-8B (173/450 = 38.4+/-3.0%, pass@5 55.6%) by +8.7 pp; 4B combined GRPO v2 reaches 73.3% pass@5 matching Qwen3-14B (72.2%)."
+    claim_summary: "5-seed benchmark_v2 headline scaling (~2.1-2.9x pass@1): best of four 4B combined checkpoints (STaR: 212/450 = 47.1+/-4.8%, pass@5 70.0%) beats zero-shot Qwen3-8B (173/450 = 38.4+/-3.0%, pass@5 55.6%) by +8.7 pp (task-level p = 0.0066, Bonf-4 p = 0.026; robust on Spec +11.3 pp and clean tasks +7.4 pp); 4B GRPO v2 matches Qwen3-14B on overall/Spec pass@5 (66 vs 65; 39 vs 39 Spec; family-dependent on Goal/Explore)."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:
@@ -131,7 +131,7 @@ claim_verifications:
     notes: "<REPLACE_verified per-language numbers across both scales>"
 
   - claim_id: "C-06"
-    claim_summary: "Doubling thinking cap to 16k yields zero lift for Qwen3-4B base on matched seeds 42-44 (96/270 = 35.6% -> 89/270 = 33.0%, McNemar p = 0.382, despite cutting timeouts 15.0 -> 3.33/seed), demonstrating a Qwen3-4B capability ceiling (contrasting with zero-shot Qwen4-35B-A3B BF16, which lifts 44/90 -> 58/90, p = 0.0094)."
+    claim_summary: "Doubling thinking cap to 16k shows no detectable lift for Qwen3-4B base on matched seeds 42-44 (96/270 = 35.6% -> 89/270 = 33.0%, McNemar p = 0.382, despite cutting timeouts 15.0 -> 3.33/seed), contrasting with zero-shot Qwen4-35B-A3B BF16 (44/90 -> 58/90, p = 0.0094)."
     status: "<REPLACE_SUPPORTED | PARTIALLY_SUPPORTED | REFUTED | UNVERIFIABLE>"
     verification_method: "<REPLACE_MECHANICAL_RECOMPUTATION | CODE_AND_ARTIFACT_INSPECTION | PARTIAL_SPOT_CHECK | NOT_VERIFIED>"
     evidence_paths:

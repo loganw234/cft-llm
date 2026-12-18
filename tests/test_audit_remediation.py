@@ -629,10 +629,15 @@ def test_r2_f03_roc_validator_runs_offline_with_sockets_blocked(
 def test_r2_f05_rescore_v2_1_updates_failing_cancellation_rows(tmp_path: Path) -> None:
     from cft_llm.benchmark.rescore_v2_1 import HARDENED_ORACLE_TASKS, _rescore_cloud_archive
 
-    assert HARDENED_ORACLE_TASKS == {
+    assert {
         "cfta_goal_compensated_sum3",
         "v2_cfta_goal_compensated_lin3",
-    }
+        "v2_cfta_spec_chebyshev_t5_fp64",
+        "v2_shared_spec_cubic_map_cfta",
+        "v2_shared_spec_cubic_map_cftl",
+        "cfta_spec_branchless_clamp_fp64",
+        "v2_cfta_spec_smoothstep_fp64",
+    } == HARDENED_ORACLE_TASKS
 
     # Build a synthetic 1-run cloud archive containing a v2.0-failing sum3 completion
     # that passed 2/4 lanes under v2.0 (reward ~ 0.60) but only 2/9 lanes under v2.1 (lower partial credit).
@@ -830,3 +835,241 @@ def test_r2_f10_exact_fraction_oracles_at_extreme_magnitudes() -> None:
         # Also works when passed exact decimal string representations
         got_lin3_str = _oracle_comp_lin3("1e250", "-2e250", "3.5")
         assert got_lin3_str == [mpmath.mpf(7)]
+
+
+# ---------------------------------------------------------------------------
+# Round 3 F-02: Non-degenerate Chebyshev, cubic-map, clamp & smoothstep lanes
+# ---------------------------------------------------------------------------
+
+
+def test_r3_f02_degenerate_shortcuts_refused_and_references_pass() -> None:
+    auth = load_authority()
+    v21_tasks = {t.task_id: t for t in build_benchmark_v2_1()}
+    heldout = load_heldout_hashes_v2()
+
+    # Exact Claude Fable 5.2 shortcut programs that passed v2.0 (and previously v2.1)
+    cheb_id = (
+        "```cfta\n.format fp64\n.deposits 1\n.const ONE = 1.0\n.const ZERO = 0.0\n"
+        "fma r3, r0, ONE, ZERO\ndeposit r3\nhalt\n```"
+    )
+    cubic_cfta_sgn = (
+        "```cfta\n.format fp64\n.deposits 1\n.const ONE = 1.0\n"
+        "repeat 12\ncopysign r3, ONE, r0\nendrep\ndeposit r3\nhalt\n```"
+    )
+    cubic_cftl_sgn = (
+        "```cftl\nsystem sgn\nformat fp64\nround rne\nstate x\nstep map\n"
+        "next x = x / sqrt(x * x)\n```"
+    )
+
+    v_cheb = v21_tasks["v2_cfta_spec_chebyshev_t5_fp64"].score_fn(auth, cheb_id, heldout)
+    assert not v_cheb.passed and v_cheb.failure_code == "oracle-mismatch"
+
+    v_ccfta = v21_tasks["v2_shared_spec_cubic_map_cfta"].score_fn(auth, cubic_cfta_sgn, heldout)
+    assert not v_ccfta.passed and v_ccfta.failure_code == "oracle-mismatch"
+
+    v_ccftl = v21_tasks["v2_shared_spec_cubic_map_cftl"].score_fn(auth, cubic_cftl_sgn, heldout)
+    assert not v_ccftl.passed and v_ccftl.failure_code == "oracle-mismatch"
+
+    # All 5 newly hardened tasks' own reference solutions must still pass v2.1
+    for tid in (
+        "v2_cfta_spec_chebyshev_t5_fp64",
+        "v2_shared_spec_cubic_map_cfta",
+        "v2_shared_spec_cubic_map_cftl",
+        "cfta_spec_branchless_clamp_fp64",
+        "v2_cfta_spec_smoothstep_fp64",
+    ):
+        vr = v21_tasks[tid].score_fn(auth, REFERENCE_SOLUTIONS_V2_1[tid], heldout)
+        assert vr.passed, f"Reference failed hardened {tid}: {vr}"
+
+
+# ---------------------------------------------------------------------------
+# Round 3 F-03: Pure-Python Wilcoxon & deterministic bootstrap CI routines
+# ---------------------------------------------------------------------------
+
+
+def test_r3_f03_wilcoxon_and_bootstrap_ci_routines() -> None:
+    from cft_llm.eval.stats import bootstrap_mean_diff_ci, wilcoxon_signed_rank_test
+
+    xs = [0.0, 0.2, 0.4, 0.6, 1.0] * 18
+    ys = [min(1.0, x + 0.2) for x in xs]
+    w = wilcoxon_signed_rank_test(xs, ys)
+    assert w["n_nonzero"] == 72
+    assert w["p_value"] < 1e-6
+
+    ci1 = bootstrap_mean_diff_ci(xs, ys, n_boot=2000, seed=2026, scale=100.0)
+    ci2 = bootstrap_mean_diff_ci(xs, ys, n_boot=2000, seed=2026, scale=100.0)
+    assert ci1 == ci2
+    assert 0.0 < ci1["ci95_low"] <= ci1["point_estimate"] <= ci1["ci95_high"]
+
+
+# ---------------------------------------------------------------------------
+# Round 3 F-04: training_recipes.json populates all 18 local runs (0 nulls)
+# ---------------------------------------------------------------------------
+
+
+def test_r3_f04_training_recipes_populated_with_no_nulls(tmp_path: Path) -> None:
+    from cft_llm.rocrate.builder import _collect_environment_lock
+
+    auth = load_authority()
+    env_dir = tmp_path / "environment"
+    _collect_environment_lock(
+        env_dir,
+        repo_dir=REPO_ROOT,
+        cft_fp256_dir=auth.repo_root,
+        date_published="2026-12-18",
+    )
+    recipes = json.loads((env_dir / "training_recipes.json").read_text(encoding="utf-8"))
+    runs = recipes["local_single_seed_runs"]
+    assert len(runs) == 18
+    for r in runs:
+        assert r["dataset_sha256"], f"Null dataset_sha256 for {r}"
+        assert r["hyperparams"], f"Null hyperparams for {r}"
+        assert r["train_metrics"], f"Null train_metrics for {r}"
+
+    # Verify the 6144 divergence note no longer falsely claims local SFT used 6144
+    divs = {d["script"]: d for d in recipes["known_script_default_divergences"]}
+    p3_note = divs["scripts/run_cloud_replication.sh"]
+    assert p3_note["local_sft_max_seq_length"] == 8192
+    assert "matching local SFT" not in p3_note["explanation"]
+
+
+# ---------------------------------------------------------------------------
+# Round 3 F-05: Dead code inside repeat 1 / repeat N body is defeated by CFG liveness
+# ---------------------------------------------------------------------------
+
+
+def test_r3_f05_dead_code_inside_repeat_body_defeated() -> None:
+    auth = load_authority()
+    v21_tasks = {t.task_id: t for t in build_benchmark_v2_1()}
+    heldout = load_heldout_hashes_v2()
+
+    # Exact Round 3 F-05 adversarial probe: unfused mul/add Horner with dead fma inside repeat 1
+    unfused_rep1 = (
+        "```cfta\n"
+        ".format fp64\n"
+        ".deposits 1\n"
+        ".const C4 = 0.2\n"
+        ".const C3 = -0.333333333333333333333\n"
+        ".const C2 = 0.5\n"
+        ".const C1 = -1.0\n"
+        ".const C0 = 2.0\n"
+        "repeat 1\n"
+        "fma r3, r0, r1, r2\n"
+        "mul r3, C4, r0\n"
+        "add r3, r3, C3\n"
+        "mul r3, r3, r0\n"
+        "add r3, r3, C2\n"
+        "mul r3, r3, r0\n"
+        "add r3, r3, C1\n"
+        "mul r3, r3, r0\n"
+        "add r3, r3, C0\n"
+        "endrep\n"
+        "deposit r3\n"
+        "halt\n"
+        "```"
+    )
+    src1 = unfused_rep1.split("```cfta\n", 1)[1].rsplit("\n```", 1)[0]
+    chk1, prog1 = verify_cfta(auth, src1)
+    assert chk1.assemble_ok and prog1 is not None
+    live_ops1, _, _ = analyze_cfta_live_opcodes(auth, prog1)
+    assert "fma" not in live_ops1
+
+    v1 = v21_tasks["shared_spec_horner4_cfta"].score_fn(auth, unfused_rep1, heldout)
+    assert not v1.passed and v1.failure_code == "requirement-missing-live-op"
+
+    # Also defeated when dead fma sits at the END of a repeat 4 body (overwritten at top of next iter!)
+    dead_tail_rep4 = (
+        ".format fp64\n"
+        ".deposits 1\n"
+        ".const ONE = 1.0\n"
+        "repeat 4\n"
+        "mul r3, r0, r0\n"
+        "add r4, r3, ONE\n"
+        "fma r3, r0, r1, r2\n"
+        "endrep\n"
+        "deposit r4\n"
+        "halt\n"
+    )
+    chk2, prog2 = verify_cfta(auth, dead_tail_rep4)
+    assert chk2.assemble_ok and prog2 is not None
+    live_ops2, _, _ = analyze_cfta_live_opcodes(auth, prog2)
+    assert "fma" not in live_ops2
+
+
+# ---------------------------------------------------------------------------
+# Round 3 F-07: load_authority refuses dirty working tree by error code
+# ---------------------------------------------------------------------------
+
+
+def test_r3_f07_load_authority_refuses_dirty_working_tree(tmp_path: Path) -> None:
+    import shutil
+    from cft_llm.authority import AuthorityDirtyError
+
+    auth = load_authority()
+    # Create a lightweight single-commit clone of the pinned authority in tmp_path
+    clone_dir = tmp_path / "cft-fp256-dirty"
+    subprocess.run(["git", "init", "-q", str(clone_dir)], check=True)
+    subprocess.run(
+        ["git", "-C", str(clone_dir), "fetch", "-q", "--depth", "1", auth.repo_root.resolve().as_uri(), "HEAD"],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(clone_dir), "checkout", "-q", "--detach", "FETCH_HEAD"], check=True)
+
+    # Clean clone loads cleanly
+    clean_auth = load_authority(clone_dir)
+    assert clean_auth.commit == auth.commit
+
+    # Uncommitted edit to authority source MUST raise AuthorityDirtyError (`authority-dirty-tree`)
+    target = clone_dir / "python" / "cft_golden" / "softfloat.py"
+    target.write_text(target.read_text(encoding="utf-8") + "\n# planted uncommitted edit\n", encoding="utf-8")
+    with pytest.raises(AuthorityDirtyError) as ei:
+        load_authority(clone_dir)
+    assert ei.value.code == "authority-dirty-tree"
+
+
+# ---------------------------------------------------------------------------
+# Round 3 F-08: Strict .git/index allowlist catches planted artifacts/evals/.git/index
+# ---------------------------------------------------------------------------
+
+
+def test_r3_f08_planted_git_index_outside_source_repos_refused(tmp_path: Path) -> None:
+    from cft_llm.rocrate.manifest import verify_manifests
+    from cft_llm.rocrate.schema import CrateIntegrityError
+    import importlib.util as _ilu
+
+    spec = _ilu.spec_from_file_location("test_rocrate_helper", Path(__file__).with_name("test_rocrate.py"))
+    assert spec and spec.loader
+    tr_mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(tr_mod)
+
+    crate = tr_mod._build_fixture_crate(tmp_path)
+    planted = crate / "artifacts" / "evals" / ".git" / "index"
+    planted.parent.mkdir(parents=True, exist_ok=True)
+    planted.write_bytes(b"planted unhashed payload")
+    with pytest.raises(CrateIntegrityError) as ei:
+        verify_manifests(crate)
+    assert ei.value.code == "crate-untracked-file"
+
+
+# ---------------------------------------------------------------------------
+# Round 3 F-09: _rewrite_sha256sums_text updates cft-llm-v1.0.0-paper.pdf digest
+# ---------------------------------------------------------------------------
+
+
+def test_r3_f09_sha256sums_rewrites_versioned_paper_pdf_line() -> None:
+    from cft_llm.rocrate.builder import _rewrite_sha256sums_text
+
+    old_sums = (
+        "d5b8b2d3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa6e18  cft-llm-v1.0.0-paper.pdf\n"
+        "1111111111111111111111111111111111111111111111111111111111111111  cloud-eval-v2-182-runs.tar.gz\n"
+        "2222222222222222222222222222222222222222222222222222222222222222  local-lora-adapters-18.tar.gz\n"
+    )
+    new_pdf_sha = "4f42b0e248d390610030394b9b9b21891fbd31bf110ebc9a1089d940320e1244"
+    new_cloud_sha = "9999999999999999999999999999999999999999999999999999999999999999"
+    rewritten = _rewrite_sha256sums_text(
+        old_sums, sanitized_cloud_sha=new_cloud_sha, packaged_pdf_sha=new_pdf_sha
+    )
+    assert f"{new_pdf_sha}  source/cft-llm/docs/cft-llm.pdf" in rewritten
+    assert "# Superseded v1.0.0 cft-llm-v1.0.0-paper.pdf SHA-256 (fea1609):" in rewritten
+    assert f"{new_cloud_sha}  cloud-eval-v2-182-runs.tar.gz" in rewritten
+    assert "2222222222222222222222222222222222222222222222222222222222222222  local-lora-adapters-18.tar.gz" in rewritten

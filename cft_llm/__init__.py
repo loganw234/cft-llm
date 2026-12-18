@@ -7,6 +7,7 @@ from .authority import (
     DEFAULT_WORK_DIR,
     MODELS,
     Authority,
+    AuthorityDirtyError,
     AuthorityDriftError,
     AuthorityError,
     AuthorityMissingError,
@@ -17,6 +18,7 @@ from .authority import (
 __all__ = [
     "ARMS",
     "Authority",
+    "AuthorityDirtyError",
     "AuthorityDriftError",
     "AuthorityError",
     "AuthorityMissingError",

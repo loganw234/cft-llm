@@ -312,11 +312,11 @@
         "n": 1
       },
       "overall_mean_reward": {
-        "mean": 0.2629,
+        "mean": 0.2625,
         "std": 0.0,
         "se": 0.0,
-        "min": 0.2629,
-        "max": 0.2629,
+        "min": 0.2625,
+        "max": 0.2625,
         "n": 1
       },
       "cftl_pass_rate": {
@@ -344,11 +344,11 @@
         "n": 1
       },
       "cfta_mean_reward": {
-        "mean": 0.328,
+        "mean": 0.3273,
         "std": 0.0,
         "se": 0.0,
-        "min": 0.328,
-        "max": 0.328,
+        "min": 0.3273,
+        "max": 0.3273,
         "n": 1
       },
       "v1_subset_pass_rate": {
@@ -379,7 +379,7 @@
         {
           "seed": 42,
           "pass_rate": 0.1667,
-          "mean_reward": 0.2629,
+          "mean_reward": 0.2625,
           "cftl_pass_rate": 0.1778,
           "cfta_pass_rate": 0.1556,
           "unclosed_think": 39
@@ -794,10 +794,10 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.4165,
-        "std": 0.0445,
+        "mean": 0.416,
+        "std": 0.0446,
         "se": 0.0257,
-        "min": 0.3664,
+        "min": 0.3659,
         "max": 0.4512,
         "n": 3
       },
@@ -826,10 +826,10 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.2388,
-        "std": 0.0253,
-        "se": 0.0146,
-        "min": 0.2117,
+        "mean": 0.2378,
+        "std": 0.0257,
+        "se": 0.0148,
+        "min": 0.2107,
         "max": 0.2618,
         "n": 3
       },
@@ -861,7 +861,7 @@
         {
           "seed": 42,
           "pass_rate": 0.2333,
-          "mean_reward": 0.3664,
+          "mean_reward": 0.3659,
           "cftl_pass_rate": 0.4444,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 21
@@ -869,7 +869,7 @@
         {
           "seed": 43,
           "pass_rate": 0.3111,
-          "mean_reward": 0.432,
+          "mean_reward": 0.431,
           "cftl_pass_rate": 0.5333,
           "cfta_pass_rate": 0.0889,
           "unclosed_think": 23
@@ -1042,11 +1042,11 @@
         "n": 1
       },
       "overall_mean_reward": {
-        "mean": 0.3995,
+        "mean": 0.399,
         "std": 0.0,
         "se": 0.0,
-        "min": 0.3995,
-        "max": 0.3995,
+        "min": 0.399,
+        "max": 0.399,
         "n": 1
       },
       "cftl_pass_rate": {
@@ -1074,11 +1074,11 @@
         "n": 1
       },
       "cfta_mean_reward": {
-        "mean": 0.2147,
+        "mean": 0.2137,
         "std": 0.0,
         "se": 0.0,
-        "min": 0.2147,
-        "max": 0.2147,
+        "min": 0.2137,
+        "max": 0.2137,
         "n": 1
       },
       "v1_subset_pass_rate": {
@@ -1109,7 +1109,7 @@
         {
           "seed": 42,
           "pass_rate": 0.3111,
-          "mean_reward": 0.3995,
+          "mean_reward": 0.399,
           "cftl_pass_rate": 0.5333,
           "cfta_pass_rate": 0.0889,
           "unclosed_think": 31
@@ -1332,9 +1332,9 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.3935,
+        "mean": 0.3934,
         "std": 0.0089,
-        "se": 0.0051,
+        "se": 0.0052,
         "min": 0.3849,
         "max": 0.4027,
         "n": 3
@@ -1364,11 +1364,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.199,
-        "std": 0.0136,
-        "se": 0.0078,
+        "mean": 0.1987,
+        "std": 0.0133,
+        "se": 0.0077,
         "min": 0.1841,
-        "max": 0.2107,
+        "max": 0.21,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -1407,7 +1407,7 @@
         {
           "seed": 43,
           "pass_rate": 0.3111,
-          "mean_reward": 0.393,
+          "mean_reward": 0.3926,
           "cftl_pass_rate": 0.5111,
           "cfta_pass_rate": 0.1111,
           "unclosed_think": 2
@@ -1484,11 +1484,11 @@
         "n": 1
       },
       "overall_mean_reward": {
-        "mean": 0.4916,
+        "mean": 0.4901,
         "std": 0.0,
         "se": 0.0,
-        "min": 0.4916,
-        "max": 0.4916,
+        "min": 0.4901,
+        "max": 0.4901,
         "n": 1
       },
       "cftl_pass_rate": {
@@ -1516,11 +1516,11 @@
         "n": 1
       },
       "cfta_mean_reward": {
-        "mean": 0.4562,
+        "mean": 0.4532,
         "std": 0.0,
         "se": 0.0,
-        "min": 0.4562,
-        "max": 0.4562,
+        "min": 0.4532,
+        "max": 0.4532,
         "n": 1
       },
       "v1_subset_pass_rate": {
@@ -1551,7 +1551,7 @@
         {
           "seed": 42,
           "pass_rate": 0.3667,
-          "mean_reward": 0.4916,
+          "mean_reward": 0.4901,
           "cftl_pass_rate": 0.4889,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 18
@@ -1928,11 +1928,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.5394,
-        "std": 0.0274,
-        "se": 0.0158,
-        "min": 0.515,
-        "max": 0.5691,
+        "mean": 0.5387,
+        "std": 0.0268,
+        "se": 0.0155,
+        "min": 0.5149,
+        "max": 0.5677,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -1960,11 +1960,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.3955,
-        "std": 0.0426,
-        "se": 0.0246,
-        "min": 0.3662,
-        "max": 0.4444,
+        "mean": 0.3941,
+        "std": 0.0413,
+        "se": 0.0239,
+        "min": 0.3659,
+        "max": 0.4415,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -1995,7 +1995,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4333,
-          "mean_reward": 0.515,
+          "mean_reward": 0.5149,
           "cftl_pass_rate": 0.6444,
           "cfta_pass_rate": 0.2222,
           "unclosed_think": 27
@@ -2003,7 +2003,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4333,
-          "mean_reward": 0.5341,
+          "mean_reward": 0.5336,
           "cftl_pass_rate": 0.6444,
           "cfta_pass_rate": 0.2222,
           "unclosed_think": 26
@@ -2011,7 +2011,7 @@
         {
           "seed": 44,
           "pass_rate": 0.4667,
-          "mean_reward": 0.5691,
+          "mean_reward": 0.5677,
           "cftl_pass_rate": 0.6222,
           "cfta_pass_rate": 0.3111,
           "unclosed_think": 22
@@ -2082,11 +2082,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.5722,
-        "std": 0.0285,
+        "mean": 0.5715,
+        "std": 0.0286,
         "se": 0.0165,
-        "min": 0.5395,
-        "max": 0.5919,
+        "min": 0.5387,
+        "max": 0.591,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -2114,11 +2114,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.4583,
-        "std": 0.0289,
-        "se": 0.0167,
-        "min": 0.4275,
-        "max": 0.4849,
+        "mean": 0.457,
+        "std": 0.0283,
+        "se": 0.0163,
+        "min": 0.427,
+        "max": 0.4832,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -2149,7 +2149,7 @@
         {
           "seed": 42,
           "pass_rate": 0.5222,
-          "mean_reward": 0.5919,
+          "mean_reward": 0.591,
           "cftl_pass_rate": 0.6889,
           "cfta_pass_rate": 0.3556,
           "unclosed_think": 22
@@ -2157,7 +2157,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4222,
-          "mean_reward": 0.5395,
+          "mean_reward": 0.5387,
           "cftl_pass_rate": 0.5778,
           "cfta_pass_rate": 0.2667,
           "unclosed_think": 23
@@ -2165,7 +2165,7 @@
         {
           "seed": 44,
           "pass_rate": 0.4444,
-          "mean_reward": 0.5851,
+          "mean_reward": 0.5849,
           "cftl_pass_rate": 0.6667,
           "cfta_pass_rate": 0.2222,
           "unclosed_think": 17
@@ -2236,11 +2236,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.5731,
-        "std": 0.0224,
-        "se": 0.0129,
-        "min": 0.5567,
-        "max": 0.5986,
+        "mean": 0.5724,
+        "std": 0.0215,
+        "se": 0.0124,
+        "min": 0.5563,
+        "max": 0.5969,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -2268,10 +2268,10 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.4243,
-        "std": 0.0317,
-        "se": 0.0183,
-        "min": 0.4013,
+        "mean": 0.4228,
+        "std": 0.0327,
+        "se": 0.0189,
+        "min": 0.4004,
         "max": 0.4604,
         "n": 3
       },
@@ -2303,7 +2303,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4556,
-          "mean_reward": 0.5986,
+          "mean_reward": 0.5969,
           "cftl_pass_rate": 0.7111,
           "cfta_pass_rate": 0.2,
           "unclosed_think": 16
@@ -2319,7 +2319,7 @@
         {
           "seed": 44,
           "pass_rate": 0.4333,
-          "mean_reward": 0.5567,
+          "mean_reward": 0.5563,
           "cftl_pass_rate": 0.6667,
           "cfta_pass_rate": 0.2,
           "unclosed_think": 21
@@ -2390,11 +2390,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.5588,
-        "std": 0.0629,
-        "se": 0.0363,
-        "min": 0.4894,
-        "max": 0.6121,
+        "mean": 0.5579,
+        "std": 0.0621,
+        "se": 0.0359,
+        "min": 0.4893,
+        "max": 0.6104,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -2422,11 +2422,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.4078,
-        "std": 0.0576,
-        "se": 0.0332,
-        "min": 0.3533,
-        "max": 0.468,
+        "mean": 0.406,
+        "std": 0.056,
+        "se": 0.0323,
+        "min": 0.353,
+        "max": 0.4646,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -2457,7 +2457,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4889,
-          "mean_reward": 0.6121,
+          "mean_reward": 0.6104,
           "cftl_pass_rate": 0.6889,
           "cfta_pass_rate": 0.2889,
           "unclosed_think": 20
@@ -2465,7 +2465,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4444,
-          "mean_reward": 0.575,
+          "mean_reward": 0.574,
           "cftl_pass_rate": 0.6889,
           "cfta_pass_rate": 0.2,
           "unclosed_think": 21
@@ -2473,7 +2473,7 @@
         {
           "seed": 44,
           "pass_rate": 0.3778,
-          "mean_reward": 0.4894,
+          "mean_reward": 0.4893,
           "cftl_pass_rate": 0.5778,
           "cfta_pass_rate": 0.1778,
           "unclosed_think": 26
@@ -2738,11 +2738,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.2043,
-        "std": 0.0219,
-        "se": 0.0098,
+        "mean": 0.2042,
+        "std": 0.0217,
+        "se": 0.0097,
         "min": 0.1907,
-        "max": 0.2429,
+        "max": 0.2424,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -2770,10 +2770,10 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.0608,
-        "std": 0.0044,
-        "se": 0.002,
-        "min": 0.0567,
+        "mean": 0.0606,
+        "std": 0.0046,
+        "se": 0.0021,
+        "min": 0.0558,
         "max": 0.0676,
         "n": 5
       },
@@ -2829,7 +2829,7 @@
         {
           "seed": 45,
           "pass_rate": 0.2,
-          "mean_reward": 0.2429,
+          "mean_reward": 0.2424,
           "cftl_pass_rate": 0.4,
           "cfta_pass_rate": 0.0,
           "unclosed_think": 33
@@ -2918,11 +2918,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.2348,
-        "std": 0.019,
-        "se": 0.0085,
-        "min": 0.2091,
-        "max": 0.2575,
+        "mean": 0.2344,
+        "std": 0.0192,
+        "se": 0.0086,
+        "min": 0.2081,
+        "max": 0.2572,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -2950,11 +2950,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.2806,
-        "std": 0.0333,
+        "mean": 0.2798,
+        "std": 0.0334,
         "se": 0.0149,
         "min": 0.2373,
-        "max": 0.3156,
+        "max": 0.3147,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -2985,7 +2985,7 @@
         {
           "seed": 42,
           "pass_rate": 0.1444,
-          "mean_reward": 0.2438,
+          "mean_reward": 0.2436,
           "cftl_pass_rate": 0.1556,
           "cfta_pass_rate": 0.1333,
           "unclosed_think": 40
@@ -3001,7 +3001,7 @@
         {
           "seed": 44,
           "pass_rate": 0.1444,
-          "mean_reward": 0.2411,
+          "mean_reward": 0.2407,
           "cftl_pass_rate": 0.1556,
           "cfta_pass_rate": 0.1333,
           "unclosed_think": 46
@@ -3009,7 +3009,7 @@
         {
           "seed": 45,
           "pass_rate": 0.1111,
-          "mean_reward": 0.2091,
+          "mean_reward": 0.2081,
           "cftl_pass_rate": 0.1556,
           "cfta_pass_rate": 0.0667,
           "unclosed_think": 42
@@ -3017,7 +3017,7 @@
         {
           "seed": 46,
           "pass_rate": 0.1444,
-          "mean_reward": 0.2575,
+          "mean_reward": 0.2572,
           "cftl_pass_rate": 0.2,
           "cfta_pass_rate": 0.0889,
           "unclosed_think": 39
@@ -3098,11 +3098,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.2413,
-        "std": 0.0227,
-        "se": 0.0101,
-        "min": 0.2142,
-        "max": 0.2764,
+        "mean": 0.2408,
+        "std": 0.0223,
+        "se": 0.01,
+        "min": 0.2137,
+        "max": 0.275,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -3130,11 +3130,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.2652,
-        "std": 0.0318,
-        "se": 0.0142,
-        "min": 0.2224,
-        "max": 0.2972,
+        "mean": 0.2642,
+        "std": 0.0316,
+        "se": 0.0141,
+        "min": 0.2215,
+        "max": 0.2945,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -3173,7 +3173,7 @@
         {
           "seed": 43,
           "pass_rate": 0.1222,
-          "mean_reward": 0.2142,
+          "mean_reward": 0.2137,
           "cftl_pass_rate": 0.1556,
           "cfta_pass_rate": 0.0889,
           "unclosed_think": 36
@@ -3189,7 +3189,7 @@
         {
           "seed": 45,
           "pass_rate": 0.1444,
-          "mean_reward": 0.239,
+          "mean_reward": 0.2385,
           "cftl_pass_rate": 0.2444,
           "cfta_pass_rate": 0.0444,
           "unclosed_think": 41
@@ -3197,7 +3197,7 @@
         {
           "seed": 46,
           "pass_rate": 0.1778,
-          "mean_reward": 0.2764,
+          "mean_reward": 0.275,
           "cftl_pass_rate": 0.2444,
           "cfta_pass_rate": 0.1111,
           "unclosed_think": 45
@@ -3278,7 +3278,7 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.2188,
+        "mean": 0.2187,
         "std": 0.0339,
         "se": 0.0152,
         "min": 0.1887,
@@ -3310,9 +3310,9 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.2545,
-        "std": 0.0584,
-        "se": 0.0261,
+        "mean": 0.2542,
+        "std": 0.0581,
+        "se": 0.026,
         "min": 0.1907,
         "max": 0.3231,
         "n": 5
@@ -3345,7 +3345,7 @@
         {
           "seed": 42,
           "pass_rate": 0.1333,
-          "mean_reward": 0.2286,
+          "mean_reward": 0.2279,
           "cftl_pass_rate": 0.1556,
           "cfta_pass_rate": 0.1111,
           "unclosed_think": 40
@@ -3638,9 +3638,9 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.3088,
-        "std": 0.0303,
-        "se": 0.0135,
+        "mean": 0.3087,
+        "std": 0.0304,
+        "se": 0.0136,
         "min": 0.2733,
         "max": 0.3439,
         "n": 5
@@ -3670,8 +3670,8 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.0213,
-        "std": 0.0112,
+        "mean": 0.0211,
+        "std": 0.0111,
         "se": 0.005,
         "min": 0.0111,
         "max": 0.0382,
@@ -3737,7 +3737,7 @@
         {
           "seed": 46,
           "pass_rate": 0.2556,
-          "mean_reward": 0.2942,
+          "mean_reward": 0.2937,
           "cftl_pass_rate": 0.5111,
           "cfta_pass_rate": 0.0,
           "unclosed_think": 42
@@ -3818,10 +3818,10 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.3333,
-        "std": 0.0253,
-        "se": 0.0113,
-        "min": 0.2944,
+        "mean": 0.3332,
+        "std": 0.0254,
+        "se": 0.0114,
+        "min": 0.294,
         "max": 0.3545,
         "n": 5
       },
@@ -3850,11 +3850,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.0127,
-        "std": 0.0103,
-        "se": 0.0046,
+        "mean": 0.0125,
+        "std": 0.0101,
+        "se": 0.0045,
         "min": 0.0,
-        "max": 0.0244,
+        "max": 0.0237,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -3917,7 +3917,7 @@
         {
           "seed": 46,
           "pass_rate": 0.2667,
-          "mean_reward": 0.2944,
+          "mean_reward": 0.294,
           "cftl_pass_rate": 0.5333,
           "cfta_pass_rate": 0.0,
           "unclosed_think": 40
@@ -3990,19 +3990,19 @@
       "n_seeds": 5,
       "n_tasks_per_seed": 90,
       "overall_pass_rate": {
-        "mean": 0.3133,
-        "std": 0.0298,
-        "se": 0.0133,
+        "mean": 0.3111,
+        "std": 0.026,
+        "se": 0.0116,
         "min": 0.2889,
-        "max": 0.3556,
+        "max": 0.3444,
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.4278,
-        "std": 0.0301,
-        "se": 0.0135,
-        "min": 0.3957,
-        "max": 0.476,
+        "mean": 0.4267,
+        "std": 0.03,
+        "se": 0.0134,
+        "min": 0.3952,
+        "max": 0.4755,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -4022,19 +4022,19 @@
         "n": 5
       },
       "cfta_pass_rate": {
-        "mean": 0.0489,
-        "std": 0.0244,
-        "se": 0.0109,
+        "mean": 0.0444,
+        "std": 0.0157,
+        "se": 0.007,
         "min": 0.0222,
-        "max": 0.0889,
+        "max": 0.0667,
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.227,
-        "std": 0.0234,
-        "se": 0.0105,
-        "min": 0.2013,
-        "max": 0.2565,
+        "mean": 0.2249,
+        "std": 0.025,
+        "se": 0.0112,
+        "min": 0.1978,
+        "max": 0.2555,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -4046,11 +4046,11 @@
         "n": 5
       },
       "v2_new_subset_pass_rate": {
-        "mean": 0.31,
-        "std": 0.0435,
-        "se": 0.0194,
+        "mean": 0.3067,
+        "std": 0.0383,
+        "se": 0.0171,
         "min": 0.2667,
-        "max": 0.3667,
+        "max": 0.35,
         "n": 5
       },
       "unclosed_think_count": {
@@ -4065,17 +4065,17 @@
         {
           "seed": 42,
           "pass_rate": 0.3333,
-          "mean_reward": 0.476,
+          "mean_reward": 0.4755,
           "cftl_pass_rate": 0.6444,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 28
         },
         {
           "seed": 43,
-          "pass_rate": 0.3556,
-          "mean_reward": 0.4324,
+          "pass_rate": 0.3444,
+          "mean_reward": 0.4289,
           "cftl_pass_rate": 0.6222,
-          "cfta_pass_rate": 0.0889,
+          "cfta_pass_rate": 0.0667,
           "unclosed_think": 30
         },
         {
@@ -4089,7 +4089,7 @@
         {
           "seed": 45,
           "pass_rate": 0.3,
-          "mean_reward": 0.3957,
+          "mean_reward": 0.3952,
           "cftl_pass_rate": 0.5556,
           "cfta_pass_rate": 0.0444,
           "unclosed_think": 35
@@ -4097,7 +4097,7 @@
         {
           "seed": 46,
           "pass_rate": 0.2889,
-          "mean_reward": 0.4217,
+          "mean_reward": 0.4209,
           "cftl_pass_rate": 0.5333,
           "cfta_pass_rate": 0.0444,
           "unclosed_think": 33
@@ -4106,9 +4106,9 @@
       "pass_at_k": {
         "n_samples_per_task": 5,
         "overall": {
-          "pass@1": 0.3133,
-          "pass@3": 0.4267,
-          "pass@5": 0.4778
+          "pass@1": 0.3111,
+          "pass@3": 0.42,
+          "pass@5": 0.4667
         },
         "by_language": {
           "cftl": {
@@ -4117,16 +4117,16 @@
             "pass@5": 0.7556
           },
           "cfta": {
-            "pass@1": 0.0489,
-            "pass@3": 0.1333,
-            "pass@5": 0.2
+            "pass@1": 0.0444,
+            "pass@3": 0.12,
+            "pass@5": 0.1778
           }
         },
         "by_family": {
           "spec": {
-            "pass@1": 0.4542,
-            "pass@3": 0.55,
-            "pass@5": 0.6042
+            "pass@1": 0.45,
+            "pass@3": 0.5375,
+            "pass@5": 0.5833
           },
           "goal": {
             "pass@1": 0.05,
@@ -4146,9 +4146,9 @@
             "pass@5": 0.5667
           },
           "v2_new": {
-            "pass@1": 0.31,
-            "pass@3": 0.3967,
-            "pass@5": 0.4333
+            "pass@1": 0.3067,
+            "pass@3": 0.3867,
+            "pass@5": 0.4167
           }
         }
       }
@@ -4178,11 +4178,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.4153,
-        "std": 0.041,
-        "se": 0.0183,
+        "mean": 0.4152,
+        "std": 0.0413,
+        "se": 0.0185,
         "min": 0.377,
-        "max": 0.4663,
+        "max": 0.4668,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -4210,10 +4210,10 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.2549,
-        "std": 0.0834,
-        "se": 0.0373,
-        "min": 0.1684,
+        "mean": 0.2547,
+        "std": 0.0842,
+        "se": 0.0376,
+        "min": 0.1665,
         "max": 0.3435,
         "n": 5
       },
@@ -4269,7 +4269,7 @@
         {
           "seed": 45,
           "pass_rate": 0.2556,
-          "mean_reward": 0.3816,
+          "mean_reward": 0.3806,
           "cftl_pass_rate": 0.5111,
           "cfta_pass_rate": 0.0,
           "unclosed_think": 31
@@ -4277,7 +4277,7 @@
         {
           "seed": 46,
           "pass_rate": 0.3444,
-          "mean_reward": 0.4663,
+          "mean_reward": 0.4668,
           "cftl_pass_rate": 0.5333,
           "cfta_pass_rate": 0.1556,
           "unclosed_think": 18
@@ -4358,11 +4358,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.4172,
-        "std": 0.022,
-        "se": 0.0099,
-        "min": 0.4039,
-        "max": 0.4564,
+        "mean": 0.417,
+        "std": 0.0218,
+        "se": 0.0098,
+        "min": 0.4034,
+        "max": 0.4557,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -4390,11 +4390,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.2264,
-        "std": 0.041,
-        "se": 0.0183,
-        "min": 0.1884,
-        "max": 0.2951,
+        "mean": 0.2259,
+        "std": 0.0403,
+        "se": 0.018,
+        "min": 0.1894,
+        "max": 0.2936,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -4425,7 +4425,7 @@
         {
           "seed": 42,
           "pass_rate": 0.3222,
-          "mean_reward": 0.4039,
+          "mean_reward": 0.4034,
           "cftl_pass_rate": 0.5778,
           "cfta_pass_rate": 0.0667,
           "unclosed_think": 24
@@ -4433,7 +4433,7 @@
         {
           "seed": 43,
           "pass_rate": 0.2889,
-          "mean_reward": 0.4103,
+          "mean_reward": 0.4108,
           "cftl_pass_rate": 0.5556,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 22
@@ -4449,7 +4449,7 @@
         {
           "seed": 45,
           "pass_rate": 0.3333,
-          "mean_reward": 0.4564,
+          "mean_reward": 0.4557,
           "cftl_pass_rate": 0.5556,
           "cfta_pass_rate": 0.1111,
           "unclosed_think": 26
@@ -4457,7 +4457,7 @@
         {
           "seed": 46,
           "pass_rate": 0.2667,
-          "mean_reward": 0.4068,
+          "mean_reward": 0.4063,
           "cftl_pass_rate": 0.5111,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 25
@@ -4538,9 +4538,9 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.3991,
-        "std": 0.0226,
-        "se": 0.0101,
+        "mean": 0.399,
+        "std": 0.0227,
+        "se": 0.0102,
         "min": 0.3698,
         "max": 0.4242,
         "n": 5
@@ -4570,8 +4570,8 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.2013,
-        "std": 0.0171,
+        "mean": 0.2011,
+        "std": 0.0172,
         "se": 0.0077,
         "min": 0.1744,
         "max": 0.218,
@@ -4637,7 +4637,7 @@
         {
           "seed": 46,
           "pass_rate": 0.2667,
-          "mean_reward": 0.3818,
+          "mean_reward": 0.3813,
           "cftl_pass_rate": 0.5111,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 32
@@ -4718,8 +4718,8 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.5649,
-        "std": 0.0248,
+        "mean": 0.5648,
+        "std": 0.0249,
         "se": 0.0111,
         "min": 0.5427,
         "max": 0.6065,
@@ -4750,8 +4750,8 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.3794,
-        "std": 0.0419,
+        "mean": 0.3791,
+        "std": 0.0418,
         "se": 0.0187,
         "min": 0.3275,
         "max": 0.4397,
@@ -4785,7 +4785,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4778,
-          "mean_reward": 0.5551,
+          "mean_reward": 0.5543,
           "cftl_pass_rate": 0.6444,
           "cfta_pass_rate": 0.3111,
           "unclosed_think": 13
@@ -5258,11 +5258,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.4729,
-        "std": 0.0316,
+        "mean": 0.4725,
+        "std": 0.0315,
         "se": 0.0141,
-        "min": 0.4437,
-        "max": 0.5176,
+        "min": 0.4434,
+        "max": 0.5172,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -5290,11 +5290,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.4806,
-        "std": 0.0676,
-        "se": 0.0302,
+        "mean": 0.4798,
+        "std": 0.0674,
+        "se": 0.0301,
         "min": 0.4129,
-        "max": 0.5578,
+        "max": 0.5568,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -5325,7 +5325,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4222,
-          "mean_reward": 0.5176,
+          "mean_reward": 0.5172,
           "cftl_pass_rate": 0.4667,
           "cfta_pass_rate": 0.3778,
           "unclosed_think": 24
@@ -5333,7 +5333,7 @@
         {
           "seed": 43,
           "pass_rate": 0.3889,
-          "mean_reward": 0.4692,
+          "mean_reward": 0.4687,
           "cftl_pass_rate": 0.4444,
           "cfta_pass_rate": 0.3333,
           "unclosed_think": 30
@@ -5341,7 +5341,7 @@
         {
           "seed": 44,
           "pass_rate": 0.4,
-          "mean_reward": 0.49,
+          "mean_reward": 0.4895,
           "cftl_pass_rate": 0.4,
           "cfta_pass_rate": 0.4,
           "unclosed_think": 30
@@ -5349,7 +5349,7 @@
         {
           "seed": 45,
           "pass_rate": 0.3556,
-          "mean_reward": 0.4439,
+          "mean_reward": 0.4434,
           "cftl_pass_rate": 0.4444,
           "cfta_pass_rate": 0.2667,
           "unclosed_think": 29
@@ -5438,11 +5438,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.4403,
+        "mean": 0.4395,
         "std": 0.0271,
         "se": 0.0121,
-        "min": 0.4011,
-        "max": 0.4725,
+        "min": 0.4003,
+        "max": 0.4708,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -5470,11 +5470,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.422,
+        "mean": 0.4205,
         "std": 0.0538,
         "se": 0.0241,
-        "min": 0.3566,
-        "max": 0.4727,
+        "min": 0.3551,
+        "max": 0.4736,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -5505,7 +5505,7 @@
         {
           "seed": 42,
           "pass_rate": 0.3556,
-          "mean_reward": 0.4345,
+          "mean_reward": 0.434,
           "cftl_pass_rate": 0.4667,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 38
@@ -5513,7 +5513,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4,
-          "mean_reward": 0.458,
+          "mean_reward": 0.4585,
           "cftl_pass_rate": 0.4444,
           "cfta_pass_rate": 0.3556,
           "unclosed_think": 26
@@ -5521,7 +5521,7 @@
         {
           "seed": 44,
           "pass_rate": 0.3111,
-          "mean_reward": 0.4011,
+          "mean_reward": 0.4003,
           "cftl_pass_rate": 0.4,
           "cfta_pass_rate": 0.2222,
           "unclosed_think": 33
@@ -5529,7 +5529,7 @@
         {
           "seed": 45,
           "pass_rate": 0.3556,
-          "mean_reward": 0.4725,
+          "mean_reward": 0.4708,
           "cftl_pass_rate": 0.4444,
           "cfta_pass_rate": 0.2667,
           "unclosed_think": 29
@@ -5537,7 +5537,7 @@
         {
           "seed": 46,
           "pass_rate": 0.3444,
-          "mean_reward": 0.4354,
+          "mean_reward": 0.434,
           "cftl_pass_rate": 0.3778,
           "cfta_pass_rate": 0.3111,
           "unclosed_think": 37
@@ -5978,9 +5978,9 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.5357,
-        "std": 0.0326,
-        "se": 0.0146,
+        "mean": 0.5349,
+        "std": 0.033,
+        "se": 0.0148,
         "min": 0.5008,
         "max": 0.5728,
         "n": 5
@@ -6010,11 +6010,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.3581,
-        "std": 0.0669,
-        "se": 0.0299,
-        "min": 0.2853,
-        "max": 0.444,
+        "mean": 0.3565,
+        "std": 0.0682,
+        "se": 0.0305,
+        "min": 0.2809,
+        "max": 0.4433,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -6045,7 +6045,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4222,
-          "mean_reward": 0.5116,
+          "mean_reward": 0.5094,
           "cftl_pass_rate": 0.6889,
           "cfta_pass_rate": 0.1556,
           "unclosed_think": 29
@@ -6053,7 +6053,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4444,
-          "mean_reward": 0.5262,
+          "mean_reward": 0.5248,
           "cftl_pass_rate": 0.6889,
           "cfta_pass_rate": 0.2,
           "unclosed_think": 27
@@ -6069,7 +6069,7 @@
         {
           "seed": 45,
           "pass_rate": 0.4778,
-          "mean_reward": 0.567,
+          "mean_reward": 0.5666,
           "cftl_pass_rate": 0.6667,
           "cfta_pass_rate": 0.2889,
           "unclosed_think": 23
@@ -6158,11 +6158,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.5285,
-        "std": 0.0317,
+        "mean": 0.528,
+        "std": 0.0318,
         "se": 0.0142,
-        "min": 0.4908,
-        "max": 0.5732,
+        "min": 0.49,
+        "max": 0.5727,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -6190,11 +6190,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.4083,
-        "std": 0.036,
-        "se": 0.0161,
-        "min": 0.3724,
-        "max": 0.4564,
+        "mean": 0.4073,
+        "std": 0.0361,
+        "se": 0.0162,
+        "min": 0.3708,
+        "max": 0.4555,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -6225,7 +6225,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4222,
-          "mean_reward": 0.5323,
+          "mean_reward": 0.5318,
           "cftl_pass_rate": 0.6,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 24
@@ -6233,7 +6233,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4,
-          "mean_reward": 0.4908,
+          "mean_reward": 0.49,
           "cftl_pass_rate": 0.5778,
           "cfta_pass_rate": 0.2222,
           "unclosed_think": 27
@@ -6241,7 +6241,7 @@
         {
           "seed": 44,
           "pass_rate": 0.4333,
-          "mean_reward": 0.5393,
+          "mean_reward": 0.5389,
           "cftl_pass_rate": 0.6222,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 22
@@ -6249,7 +6249,7 @@
         {
           "seed": 45,
           "pass_rate": 0.4778,
-          "mean_reward": 0.5732,
+          "mean_reward": 0.5727,
           "cftl_pass_rate": 0.6222,
           "cfta_pass_rate": 0.3333,
           "unclosed_think": 26
@@ -6257,7 +6257,7 @@
         {
           "seed": 46,
           "pass_rate": 0.3889,
-          "mean_reward": 0.5071,
+          "mean_reward": 0.5066,
           "cftl_pass_rate": 0.6,
           "cfta_pass_rate": 0.1778,
           "unclosed_think": 26
@@ -6330,19 +6330,19 @@
       "n_seeds": 5,
       "n_tasks_per_seed": 90,
       "overall_pass_rate": {
-        "mean": 0.4311,
-        "std": 0.0298,
-        "se": 0.0133,
-        "min": 0.4111,
+        "mean": 0.4289,
+        "std": 0.032,
+        "se": 0.0143,
+        "min": 0.4,
         "max": 0.4778,
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.5364,
-        "std": 0.0279,
-        "se": 0.0125,
-        "min": 0.5136,
-        "max": 0.5704,
+        "mean": 0.535,
+        "std": 0.0284,
+        "se": 0.0127,
+        "min": 0.5127,
+        "max": 0.5695,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -6362,19 +6362,19 @@
         "n": 5
       },
       "cfta_pass_rate": {
-        "mean": 0.2222,
-        "std": 0.0351,
-        "se": 0.0157,
+        "mean": 0.2178,
+        "std": 0.0365,
+        "se": 0.0163,
         "min": 0.1778,
         "max": 0.2667,
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.3877,
-        "std": 0.041,
-        "se": 0.0183,
-        "min": 0.3418,
-        "max": 0.432,
+        "mean": 0.3849,
+        "std": 0.0405,
+        "se": 0.0181,
+        "min": 0.3408,
+        "max": 0.4301,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -6386,10 +6386,10 @@
         "n": 5
       },
       "v2_new_subset_pass_rate": {
-        "mean": 0.43,
-        "std": 0.0431,
-        "se": 0.0193,
-        "min": 0.3667,
+        "mean": 0.4267,
+        "std": 0.0494,
+        "se": 0.0221,
+        "min": 0.35,
         "max": 0.4833,
         "n": 5
       },
@@ -6405,7 +6405,7 @@
         {
           "seed": 42,
           "pass_rate": 0.4111,
-          "mean_reward": 0.563,
+          "mean_reward": 0.5625,
           "cftl_pass_rate": 0.6222,
           "cfta_pass_rate": 0.2,
           "unclosed_think": 24
@@ -6413,7 +6413,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4778,
-          "mean_reward": 0.5704,
+          "mean_reward": 0.5695,
           "cftl_pass_rate": 0.6889,
           "cfta_pass_rate": 0.2667,
           "unclosed_think": 24
@@ -6421,23 +6421,23 @@
         {
           "seed": 44,
           "pass_rate": 0.4444,
-          "mean_reward": 0.5136,
+          "mean_reward": 0.5132,
           "cftl_pass_rate": 0.6444,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 27
         },
         {
           "seed": 45,
-          "pass_rate": 0.4111,
-          "mean_reward": 0.5172,
+          "pass_rate": 0.4,
+          "mean_reward": 0.5127,
           "cftl_pass_rate": 0.6,
-          "cfta_pass_rate": 0.2222,
+          "cfta_pass_rate": 0.2,
           "unclosed_think": 26
         },
         {
           "seed": 46,
           "pass_rate": 0.4111,
-          "mean_reward": 0.5176,
+          "mean_reward": 0.5172,
           "cftl_pass_rate": 0.6444,
           "cfta_pass_rate": 0.1778,
           "unclosed_think": 27
@@ -6446,8 +6446,8 @@
       "pass_at_k": {
         "n_samples_per_task": 5,
         "overall": {
-          "pass@1": 0.4311,
-          "pass@3": 0.6156,
+          "pass@1": 0.4289,
+          "pass@3": 0.6144,
           "pass@5": 0.7
         },
         "by_language": {
@@ -6457,15 +6457,15 @@
             "pass@5": 0.8222
           },
           "cfta": {
-            "pass@1": 0.2222,
-            "pass@3": 0.4667,
+            "pass@1": 0.2178,
+            "pass@3": 0.4644,
             "pass@5": 0.5778
           }
         },
         "by_family": {
           "spec": {
-            "pass@1": 0.5375,
-            "pass@3": 0.6875,
+            "pass@1": 0.5333,
+            "pass@3": 0.6854,
             "pass@5": 0.7708
           },
           "goal": {
@@ -6486,8 +6486,8 @@
             "pass@5": 0.7333
           },
           "v2_new": {
-            "pass@1": 0.43,
-            "pass@3": 0.615,
+            "pass@1": 0.4267,
+            "pass@3": 0.6133,
             "pass@5": 0.6833
           }
         }
@@ -6518,11 +6518,11 @@
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.5759,
-        "std": 0.0403,
-        "se": 0.018,
+        "mean": 0.5754,
+        "std": 0.0397,
+        "se": 0.0178,
         "min": 0.5248,
-        "max": 0.617,
+        "max": 0.6165,
         "n": 5
       },
       "cftl_pass_rate": {
@@ -6550,11 +6550,11 @@
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.4147,
-        "std": 0.0821,
-        "se": 0.0367,
-        "min": 0.3136,
-        "max": 0.5185,
+        "mean": 0.4139,
+        "std": 0.0813,
+        "se": 0.0364,
+        "min": 0.3143,
+        "max": 0.5175,
         "n": 5
       },
       "v1_subset_pass_rate": {
@@ -6585,7 +6585,7 @@
         {
           "seed": 42,
           "pass_rate": 0.5,
-          "mean_reward": 0.6029,
+          "mean_reward": 0.6012,
           "cftl_pass_rate": 0.7556,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 19
@@ -6593,7 +6593,7 @@
         {
           "seed": 43,
           "pass_rate": 0.4222,
-          "mean_reward": 0.5418,
+          "mean_reward": 0.5421,
           "cftl_pass_rate": 0.7333,
           "cfta_pass_rate": 0.1111,
           "unclosed_think": 29
@@ -6601,7 +6601,7 @@
         {
           "seed": 44,
           "pass_rate": 0.5222,
-          "mean_reward": 0.617,
+          "mean_reward": 0.6165,
           "cftl_pass_rate": 0.6889,
           "cfta_pass_rate": 0.3556,
           "unclosed_think": 19
@@ -6609,7 +6609,7 @@
         {
           "seed": 45,
           "pass_rate": 0.4778,
-          "mean_reward": 0.5929,
+          "mean_reward": 0.5926,
           "cftl_pass_rate": 0.6667,
           "cfta_pass_rate": 0.2889,
           "unclosed_think": 19
@@ -6870,17 +6870,17 @@
       "n_seeds": 5,
       "n_tasks_per_seed": 90,
       "overall_pass_rate": {
-        "mean": 0.5022,
-        "std": 0.0298,
-        "se": 0.0133,
-        "min": 0.4778,
+        "mean": 0.5,
+        "std": 0.0324,
+        "se": 0.0145,
+        "min": 0.4667,
         "max": 0.5444,
         "n": 5
       },
       "overall_mean_reward": {
-        "mean": 0.5174,
-        "std": 0.0232,
-        "se": 0.0104,
+        "mean": 0.5167,
+        "std": 0.0238,
+        "se": 0.0106,
         "min": 0.4994,
         "max": 0.5504,
         "n": 5
@@ -6902,17 +6902,17 @@
         "n": 5
       },
       "cfta_pass_rate": {
-        "mean": 0.48,
-        "std": 0.0535,
-        "se": 0.0239,
+        "mean": 0.4756,
+        "std": 0.058,
+        "se": 0.0259,
         "min": 0.4222,
         "max": 0.5556,
         "n": 5
       },
       "cfta_mean_reward": {
-        "mean": 0.5064,
-        "std": 0.0439,
-        "se": 0.0196,
+        "mean": 0.5049,
+        "std": 0.0449,
+        "se": 0.0201,
         "min": 0.4556,
         "max": 0.5674,
         "n": 5
@@ -6926,9 +6926,9 @@
         "n": 5
       },
       "v2_new_subset_pass_rate": {
-        "mean": 0.5133,
-        "std": 0.0594,
-        "se": 0.0266,
+        "mean": 0.51,
+        "std": 0.063,
+        "se": 0.0282,
         "min": 0.45,
         "max": 0.5833,
         "n": 5
@@ -6968,10 +6968,10 @@
         },
         {
           "seed": 45,
-          "pass_rate": 0.4778,
-          "mean_reward": 0.5039,
+          "pass_rate": 0.4667,
+          "mean_reward": 0.5002,
           "cftl_pass_rate": 0.5111,
-          "cfta_pass_rate": 0.4444,
+          "cfta_pass_rate": 0.4222,
           "unclosed_think": 40
         },
         {
@@ -6986,7 +6986,7 @@
       "pass_at_k": {
         "n_samples_per_task": 5,
         "overall": {
-          "pass@1": 0.5022,
+          "pass@1": 0.5,
           "pass@3": 0.63,
           "pass@5": 0.6667
         },
@@ -6997,14 +6997,14 @@
             "pass@5": 0.6222
           },
           "cfta": {
-            "pass@1": 0.48,
+            "pass@1": 0.4756,
             "pass@3": 0.6778,
             "pass@5": 0.7111
           }
         },
         "by_family": {
           "spec": {
-            "pass@1": 0.8083,
+            "pass@1": 0.8042,
             "pass@3": 0.9271,
             "pass@5": 0.9375
           },
@@ -7026,7 +7026,7 @@
             "pass@5": 0.6333
           },
           "v2_new": {
-            "pass@1": 0.5133,
+            "pass@1": 0.51,
             "pass@3": 0.64,
             "pass@5": 0.6833
           }
@@ -7056,11 +7056,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.2027,
-        "std": 0.023,
-        "se": 0.0133,
-        "min": 0.1764,
-        "max": 0.2193,
+        "mean": 0.2021,
+        "std": 0.0228,
+        "se": 0.0132,
+        "min": 0.1761,
+        "max": 0.2188,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -7088,11 +7088,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.2351,
-        "std": 0.0289,
-        "se": 0.0167,
-        "min": 0.2018,
-        "max": 0.2542,
+        "mean": 0.2338,
+        "std": 0.0286,
+        "se": 0.0165,
+        "min": 0.201,
+        "max": 0.2532,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -7123,7 +7123,7 @@
         {
           "seed": 101,
           "pass_rate": 0.0889,
-          "mean_reward": 0.1764,
+          "mean_reward": 0.1761,
           "cftl_pass_rate": 0.1333,
           "cfta_pass_rate": 0.0444,
           "unclosed_think": 49
@@ -7131,7 +7131,7 @@
         {
           "seed": 202,
           "pass_rate": 0.1222,
-          "mean_reward": 0.2124,
+          "mean_reward": 0.2114,
           "cftl_pass_rate": 0.1556,
           "cfta_pass_rate": 0.0889,
           "unclosed_think": 42
@@ -7139,7 +7139,7 @@
         {
           "seed": 303,
           "pass_rate": 0.0889,
-          "mean_reward": 0.2193,
+          "mean_reward": 0.2188,
           "cftl_pass_rate": 0.1556,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 37
@@ -7210,11 +7210,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.2203,
-        "std": 0.0247,
-        "se": 0.0142,
+        "mean": 0.2201,
+        "std": 0.0245,
+        "se": 0.0141,
         "min": 0.1967,
-        "max": 0.2459,
+        "max": 0.2455,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -7242,11 +7242,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.2504,
-        "std": 0.0111,
-        "se": 0.0064,
+        "mean": 0.2502,
+        "std": 0.0107,
+        "se": 0.0062,
         "min": 0.24,
-        "max": 0.2621,
+        "max": 0.2614,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -7277,7 +7277,7 @@
         {
           "seed": 101,
           "pass_rate": 0.1111,
-          "mean_reward": 0.2459,
+          "mean_reward": 0.2455,
           "cftl_pass_rate": 0.2,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 38
@@ -7364,10 +7364,10 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.4268,
-        "std": 0.044,
-        "se": 0.0254,
-        "min": 0.3917,
+        "mean": 0.4265,
+        "std": 0.0442,
+        "se": 0.0255,
+        "min": 0.3913,
         "max": 0.4761,
         "n": 3
       },
@@ -7396,10 +7396,10 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.2488,
-        "std": 0.0638,
-        "se": 0.0368,
-        "min": 0.208,
+        "mean": 0.2482,
+        "std": 0.0643,
+        "se": 0.0371,
+        "min": 0.207,
         "max": 0.3223,
         "n": 3
       },
@@ -7439,7 +7439,7 @@
         {
           "seed": 202,
           "pass_rate": 0.2667,
-          "mean_reward": 0.3917,
+          "mean_reward": 0.3913,
           "cftl_pass_rate": 0.5111,
           "cfta_pass_rate": 0.0222,
           "unclosed_think": 29
@@ -7447,7 +7447,7 @@
         {
           "seed": 303,
           "pass_rate": 0.3111,
-          "mean_reward": 0.4125,
+          "mean_reward": 0.4121,
           "cftl_pass_rate": 0.5556,
           "cfta_pass_rate": 0.0667,
           "unclosed_think": 30
@@ -7518,11 +7518,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.4263,
+        "mean": 0.426,
         "std": 0.0159,
         "se": 0.0092,
-        "min": 0.4102,
-        "max": 0.442,
+        "min": 0.4097,
+        "max": 0.4415,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -7550,10 +7550,10 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.2086,
-        "std": 0.0564,
-        "se": 0.0326,
-        "min": 0.144,
+        "mean": 0.2079,
+        "std": 0.0567,
+        "se": 0.0328,
+        "min": 0.143,
         "max": 0.248,
         "n": 3
       },
@@ -7585,7 +7585,7 @@
         {
           "seed": 101,
           "pass_rate": 0.3222,
-          "mean_reward": 0.442,
+          "mean_reward": 0.4415,
           "cftl_pass_rate": 0.5778,
           "cfta_pass_rate": 0.0667,
           "unclosed_think": 25
@@ -7601,7 +7601,7 @@
         {
           "seed": 303,
           "pass_rate": 0.3,
-          "mean_reward": 0.4102,
+          "mean_reward": 0.4097,
           "cftl_pass_rate": 0.6,
           "cfta_pass_rate": 0.0,
           "unclosed_think": 30
@@ -7980,11 +7980,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.6016,
-        "std": 0.0344,
-        "se": 0.0199,
-        "min": 0.562,
-        "max": 0.6241,
+        "mean": 0.6007,
+        "std": 0.035,
+        "se": 0.0202,
+        "min": 0.5604,
+        "max": 0.6233,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -8012,11 +8012,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.4407,
-        "std": 0.088,
-        "se": 0.0508,
-        "min": 0.3396,
-        "max": 0.4999,
+        "mean": 0.4387,
+        "std": 0.0892,
+        "se": 0.0515,
+        "min": 0.3363,
+        "max": 0.4989,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -8047,7 +8047,7 @@
         {
           "seed": 101,
           "pass_rate": 0.5111,
-          "mean_reward": 0.6188,
+          "mean_reward": 0.6183,
           "cftl_pass_rate": 0.7111,
           "cfta_pass_rate": 0.3111,
           "unclosed_think": 20
@@ -8055,7 +8055,7 @@
         {
           "seed": 202,
           "pass_rate": 0.4889,
-          "mean_reward": 0.6241,
+          "mean_reward": 0.6233,
           "cftl_pass_rate": 0.7333,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 16
@@ -8063,7 +8063,7 @@
         {
           "seed": 303,
           "pass_rate": 0.4222,
-          "mean_reward": 0.562,
+          "mean_reward": 0.5604,
           "cftl_pass_rate": 0.7333,
           "cfta_pass_rate": 0.1111,
           "unclosed_think": 22
@@ -8134,11 +8134,11 @@
         "n": 3
       },
       "overall_mean_reward": {
-        "mean": 0.552,
-        "std": 0.0326,
+        "mean": 0.5519,
+        "std": 0.0325,
         "se": 0.0188,
-        "min": 0.5309,
-        "max": 0.5895,
+        "min": 0.5313,
+        "max": 0.5894,
         "n": 3
       },
       "cftl_pass_rate": {
@@ -8166,11 +8166,11 @@
         "n": 3
       },
       "cfta_mean_reward": {
-        "mean": 0.3777,
-        "std": 0.0396,
-        "se": 0.0229,
-        "min": 0.332,
-        "max": 0.4011,
+        "mean": 0.3776,
+        "std": 0.0386,
+        "se": 0.0223,
+        "min": 0.333,
+        "max": 0.4001,
         "n": 3
       },
       "v1_subset_pass_rate": {
@@ -8201,7 +8201,7 @@
         {
           "seed": 101,
           "pass_rate": 0.4111,
-          "mean_reward": 0.5356,
+          "mean_reward": 0.5351,
           "cftl_pass_rate": 0.6222,
           "cfta_pass_rate": 0.2,
           "unclosed_think": 25
@@ -8209,7 +8209,7 @@
         {
           "seed": 202,
           "pass_rate": 0.4889,
-          "mean_reward": 0.5895,
+          "mean_reward": 0.5894,
           "cftl_pass_rate": 0.7333,
           "cfta_pass_rate": 0.2444,
           "unclosed_think": 23
@@ -8217,7 +8217,7 @@
         {
           "seed": 303,
           "pass_rate": 0.4556,
-          "mean_reward": 0.5309,
+          "mean_reward": 0.5313,
           "cftl_pass_rate": 0.7111,
           "cfta_pass_rate": 0.2,
           "unclosed_think": 27
