@@ -294,12 +294,20 @@ def analyze_cfta_live_opcodes(auth: Authority, img: Any) -> tuple[set[str], set[
                         is_predicated[nxt] = True
                         pred_changed = True
 
-    # Exact backward live-variable fixed-point over registers + synthetic scratch/mask
-    # tokens (Round 3 F-05): eliminates dead instructions even inside `repeat` bodies,
-    # while accurately preserving loop-carried dependencies, scratch reads/writes,
-    # and active `setact` predication.
+    # Exact backward live-variable fixed-point over registers + per-slot direct
+    # scratch tokens + indirect scratch/mask tokens (Round 3 F-05 & Round 4 F-01):
+    # - Register tokens: non-negative integers `0..N`
+    # - Indirect scratch token: `SCRATCH_TOK = -1` (used only by live `ldx`)
+    # - Active lane mask token: `ACT_TOK = -2`
+    # - Direct scratch slot `s` token: `-(100 + s)` (used by live `ldl`, killed by
+    #   unpredicated `stl` to the same slot `s`), defeating unread-`stl` and
+    #   overwritten-`stl` dead-opcode aliasing without sacrificing soundness when
+    #   combined with live indirect `stx`/`ldx`.
     SCRATCH_TOK = -1
     ACT_TOK = -2
+
+    def _slot_tok(idx: int) -> int:
+        return -(100 + int(decoded[idx]["d"]["imm"]))
 
     live_in: list[set[int]] = [set() for _ in range(n)]
     live_out: list[set[int]] = [set() for _ in range(n)]
@@ -324,8 +332,15 @@ def analyze_cfta_live_opcodes(auth: Authority, img: Any) -> tuple[set[str], set[
                 k_is_live = True
             elif m == "setact":
                 k_is_live = ACT_TOK in out_set
-            elif m in ("stl", "stx"):
-                k_is_live = (SCRATCH_TOK in out_set) or bool(writes_regs[k] & out_set)
+            elif m == "stl":
+                stok = _slot_tok(k)
+                k_is_live = (stok in out_set) or (SCRATCH_TOK in out_set)
+            elif m == "stx":
+                k_is_live = (
+                    (SCRATCH_TOK in out_set)
+                    or any(tok <= -100 for tok in out_set)
+                    or bool(writes_regs[k] & out_set)
+                )
             elif writes_regs[k]:
                 k_is_live = bool(writes_regs[k] & out_set)
 
@@ -344,9 +359,13 @@ def analyze_cfta_live_opcodes(auth: Authority, img: Any) -> tuple[set[str], set[
                 else:
                     new_in = set(out_set)
             elif k_is_live:
-                killed = writes_regs[k] if not is_predicated[k] else set()
+                killed = set(writes_regs[k]) if not is_predicated[k] else set()
+                if m == "stl" and not is_predicated[k]:
+                    killed.add(_slot_tok(k))
                 uses = set(reads_regs[k])
-                if reads_scratch[k]:
+                if m == "ldl":
+                    uses.add(_slot_tok(k))
+                elif m == "ldx":
                     uses.add(SCRATCH_TOK)
                 if is_predicated[k] and m not in ("repeat", "endrep", "halt", "quiet", "endquiet"):
                     uses.add(ACT_TOK)
@@ -358,10 +377,11 @@ def analyze_cfta_live_opcodes(auth: Authority, img: Any) -> tuple[set[str], set[
                 live_in[k] = new_in
                 changed = True
 
-    # Enclosing repeat/endrep are live iff reachable, trip count >= 1, and their body
-    # contains at least one live instruction.
+    # Enclosing repeat/endrep are live iff reachable, trip count >= 2 (real loop
+    # iteration with a CFG back-edge; `repeat 1` is straight-line code), and their
+    # body contains at least one live instruction (Round 4 F-01).
     for lo, hi in loop_ranges:
-        if reachable[lo] and int(decoded[lo]["d"]["imm"]) >= 1:
+        if reachable[lo] and int(decoded[lo]["d"]["imm"]) >= 2:
             if any(k in live_insns for k in range(lo + 1, hi)):
                 live_insns.add(lo)
                 live_insns.add(hi)
@@ -406,6 +426,10 @@ def check_cfta_requirements(
         scratch_ops = {"stl", "ldl", "stx", "ldx"}
         found = False
         for lo, hi in loop_ranges:
+            # Require an actual reachable live loop (`lo in live_indices` implies
+            # reachable, trip count >= 2, and a live body; Round 4 F-01).
+            if lo not in live_indices:
+                continue
             for k in range(lo + 1, hi):
                 if k in live_indices and decoded[k]["mnemonic"] in scratch_ops:
                     found = True

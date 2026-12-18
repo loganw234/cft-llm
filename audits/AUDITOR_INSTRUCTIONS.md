@@ -21,7 +21,7 @@ Your goal is **falsification, not flattery**. Treat every headline claim in `REA
 
 ## 2. Recommended Mechanical Audit Playbook
 
-Run these from the **root of the unpacked RO-Crate directory** (assuming Python 3.12 with `cft-llm` dependencies installed, or inside the project venv). Always export `PYTHONDONTWRITEBYTECODE=1` and redirect scratch outputs to an external directory `W="$(mktemp -d)"` so the sealed crate remains strictly read-only:
+Run these from the **root of the unpacked RO-Crate directory** (assuming Python 3.11+ with `cft-llm` dependencies installed — reference lockfile built on Python 3.12 — or inside the project venv). Always export `PYTHONDONTWRITEBYTECODE=1` and redirect scratch outputs to an external directory `W="$(mktemp -d)"` so the sealed crate remains strictly read-only:
 
 ```bash
 W="$(mktemp -d)"

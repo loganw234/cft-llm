@@ -615,7 +615,7 @@ This RO-Crate 1.2 archive packages the exact code, pinned formal verifier author
 From the root of this unpacked RO-Crate:
 
 ```bash
-# Install lightweight offline dependencies (Python 3.12+)
+# Install lightweight offline dependencies (Python 3.11+; reference lockfile built on Python 3.12)
 pip install mpmath sympy pytest pyyaml jsonschema roc-validator matplotlib numpy
 
 # Create an external scratch directory so the sealed crate remains strictly read-only
@@ -629,6 +629,7 @@ export PYTHONDONTWRITEBYTECODE=1
 #  4 independent-researcher/external-org RECOMMENDED checks are explicitly exempted:
 #  ro-crate-1.2_80.2, 80.3, 89.0, 90.1):
 bash validate.sh
+# (in containers where BASH_ENV mutates CWD on subshell startup, use: env -u BASH_ENV bash "$PWD/validate.sh")
 # (equivalent to: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate validate .)
 # (note: ONLY `source/cft-llm/.git/index` and `source/cft-fp256/.git/index` stat caches are excluded from manifests
 #  so read-only `git status` never breaks the seal; any other `.git/index` path is refused as `crate-untracked-file`.
@@ -690,6 +691,8 @@ PYTHONPATH=source/cft-llm python3 -B -m cft_llm.eval.aggregate_frontier \\
 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.benchmark.suite_v2_1 --check
 
 # Regenerate all 7 publication PNG figures outside the sealed crate
+# (byte-exact SHA-256 parity holds on the lockfile Matplotlib 3.11.2 / FreeType stack;
+#  other FreeType/Matplotlib builds render identical data with minor glyph-edge antialiasing diffs)
 ASSETS_DIR="$W/plots" bash source/cft-llm/scripts/make_plots.sh
 
 # Prove the entire offline reproduction left the sealed crate 100% untouched:
@@ -710,7 +713,7 @@ Exact deduplicated package versions are pinned in `environment/requirements-ml-l
 
 ## 6. Submitting & Sealing Frontier-Model Adversarial Audits
 
-Prior audit history (including Round 1's verbatim `FAIL` report, Round 2's verbatim `NEEDS_REVISION` report, Round 3's verbatim `PASS_WITH_CAVEATS` report, and point-by-point remediation responses) is archived under `audits/archive/`. See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md` for submitting new reports under `audits/reports/`:
+Prior audit history (including Round 1's verbatim `FAIL` report, Round 2's verbatim `NEEDS_REVISION` report, Round 3's verbatim `PASS_WITH_CAVEATS` report, Round 4's verbatim `PASS_WITH_CAVEATS` report, and point-by-point remediation responses) is archived under `audits/archive/`. See `audits/AUDITOR_INSTRUCTIONS.md` and `audits/AUDIT_TEMPLATE.md` for submitting new reports under `audits/reports/`:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=source/cft-llm python3 -B -m cft_llm.rocrate register-audits . --zip
@@ -1092,10 +1095,10 @@ def _build_rocrate_metadata(
             file_entity(
                 "source/cft-llm/docs/cft-llm.pdf",
                 types=["File", "ScholarlyArticle"],
-                name="What specialization buys (v1.2 Audited Paper PDF)",
+                name="What specialization buys (v1.3 Audited Paper PDF)",
                 description=(
-                    "Audited v1.2 StoryDocs monograph reporting the cft-llm controlled "
-                    "specialization experiment (incorporating Round 1, Round 2, and Round 3 "
+                    "Audited v1.3 StoryDocs monograph reporting the cft-llm controlled "
+                    "specialization experiment (incorporating Round 1, Round 2, Round 3, and Round 4 "
                     "external adversarial audit remediations, answer-level overlap stratification, "
                     "task-level statistics, and hardened benchmark_v2.1 sensitivity results)."
                 ),
@@ -1103,7 +1106,7 @@ def _build_rocrate_metadata(
                 extra={
                     "author": {"@id": author.entity_id},
                     "datePublished": date_published,
-                    "version": "1.2",
+                    "version": "1.3",
                 },
             ),
             file_entity(
@@ -1327,7 +1330,7 @@ def _build_rocrate_metadata(
         file_entity(
             "artifacts/models/SHA256SUMS.txt",
             name="Release v1.0.0 Artifact SHA-256 Checksums",
-            description="Canonical SHA-256 digests for the packaged v1.2 paper PDF, eval archives, and all 42 LoRA adapter tarballs.",
+            description="Canonical SHA-256 digests for the packaged v1.3 paper PDF, eval archives, and all 42 LoRA adapter tarballs.",
             encoding_format="text/plain",
         )
     )

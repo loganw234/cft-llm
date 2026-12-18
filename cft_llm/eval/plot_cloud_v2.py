@@ -279,10 +279,38 @@ def plot_multiseed_v2_scoreboard(
     plt.close(fig)
 
 
+def _load_unrounded_group_means(stats_json: Path | None) -> dict[str, dict[str, Any]]:
+    """Load raw-row unrounded group means from docs/stats_summary.json (Round 4 F-02)."""
+    if stats_json is None or not stats_json.is_file():
+        return {}
+    try:
+        return json.loads(stats_json.read_text(encoding="utf-8")).get("unrounded_group_means", {})
+    except Exception:
+        return {}
+
+
+def _exact_group_mean(
+    group: dict[str, Any],
+    metric_key: str,
+    unrounded: dict[str, dict[str, Any]],
+) -> float:
+    """Return single-rounded raw-row mean from stats_summary.json when available."""
+    phase = group.get("phase", group.get("category", ""))
+    key = f"{phase}|{group['model_key']}|{group['arm']}|{group['stage']}|{int(group['max_new_tokens'])}"
+    entry = unrounded.get(key)
+    if entry is not None:
+        if metric_key == "overall_mean_reward" and "mean_reward" in entry:
+            return float(entry["mean_reward"])
+        if metric_key == "overall_pass_rate" and "pass_rate" in entry:
+            return float(entry["pass_rate"])
+    return float(group[metric_key]["mean"])
+
+
 def plot_scaling_and_quantization(
     cloud_groups: list[dict[str, Any]],
     frontier_rows: list[dict[str, Any]],
     out_path: Path,
+    unrounded: dict[str, dict[str, Any]] | None = None,
 ) -> None:
     """Two-panel chart: (L) Same-family Qwen3 scaling curve + SLM overlay; (R) BF16 vs Q4 & frontier v2 ladder."""
     idx = _index_groups(cloud_groups)
@@ -305,13 +333,14 @@ def plot_scaling_and_quantization(
         (14.0, "qwen3-14b"),
         (32.0, "qwen3-32b"),
     ]
+    unr = unrounded or {}
     xs, p1s, sds, p5s = [], [], [], []
     for params_b, mk in ladder:
         g = idx.get(("eval_multiseed", mk, "base", "base", 8192))
         if not g:
             continue
         xs.append(params_b)
-        p1s.append(g["overall_pass_rate"]["mean"] * 100.0)
+        p1s.append(_exact_group_mean(g, "overall_pass_rate", unr) * 100.0)
         sds.append(g["overall_pass_rate"]["std"] * 100.0)
         p5s.append((g.get("pass_at_k") or {}).get("overall", {}).get("pass@5", 0.0) * 100.0)
 
@@ -357,11 +386,14 @@ def plot_scaling_and_quantization(
         )
 
     if sp_4_star:
-        y4s = sp_4_star["overall_pass_rate"]["mean"] * 100.0
+        q8_base = idx.get(("eval_multiseed", "qwen3-8b", "base", "base", 8192))
+        y8 = _exact_group_mean(q8_base, "overall_pass_rate", unr) * 100.0 if q8_base else 38.4444
+        y4s = _exact_group_mean(sp_4_star, "overall_pass_rate", unr) * 100.0
+        delta_8b = y4s - y8
         ax1.scatter([4.0], [y4s], s=180, marker="*", color=PALETTE["star"], edgecolors="#FFFFFF", lw=0.8, zorder=7)
         ax1.hlines(y4s, 4.0, 11.2, colors=PALETTE["star"], linestyles=":", linewidth=1.1, alpha=0.75, zorder=2)
         ax1.annotate(
-            f"4B combined STaR: {y4s:.1f}%\n(+8.6 pp vs 8B base)",
+            f"4B combined STaR: {y4s:.1f}%\n(+{delta_8b:.1f} pp vs 8B base)",
             xy=(4.0, y4s), xytext=(6.2, 23.5),
             fontsize=7.9, fontweight="bold", color="#B45309",
             arrowprops={"arrowstyle": "->", "color": "#B45309", "lw": 1.0, "connectionstyle": "arc3,rad=-0.12"},
@@ -373,7 +405,7 @@ def plot_scaling_and_quantization(
         # Horizontal dashed arrow to Qwen3-14B pass@5 (72.2%)!
         ax1.hlines(y4p5, 4.0, 14.0, colors=PALETTE["4b"], linestyles=":", linewidth=1.3, alpha=0.8, zorder=2)
         ax1.annotate(
-            f"4B GRPO-v2 pass@5 = {y4p5:.1f}%\n(beats 14B base 72.2% at 3.5× smaller!)",
+            f"4B GRPO-v2 pass@5 = {y4p5:.1f}%\n(matches 14B 72.2%: 66 vs 65, p=1.0)",
             xy=(4.0, y4p5), xytext=(2.1, 83.5),
             fontsize=8.0, fontweight="bold", color=PALETTE["4b"],
             arrowprops={"arrowstyle": "->", "color": PALETTE["4b"], "lw": 1.1},
@@ -523,8 +555,10 @@ def plot_scaling_and_quantization(
 def plot_train_multiseed_replication(
     cloud_groups: list[dict[str, Any]],
     out_path: Path,
+    unrounded: dict[str, dict[str, Any]] | None = None,
 ) -> None:
     """Two-panel paired SFT -> GRPO 3-seed replication chart (Pass Rate & Mean Reward)."""
+    unr = unrounded or {}
     idx = _index_groups(cloud_groups)
     arms = [
         ("4B combined\n(GRPO v2)", "qwen3-4b", "combined", "grpo-v2", PALETTE["4b"]),
@@ -558,9 +592,9 @@ def plot_train_multiseed_replication(
         (ax2, "overall_mean_reward", 1.0, "Mean Mechanical Verifier Reward [0–1]", "Verifier Reward Across 3 Training Seeds (6/6 4B Gains)", (0, 0.74), "{:.3f}"),
     ):
         _style_ax(ax, grid_axis="y")
-        sft_means = [s[metric_key]["mean"] * scale for _, s, _, _, _ in present]
+        sft_means = [_exact_group_mean(s, metric_key, unr) * scale for _, s, _, _, _ in present]
         sft_sds = [s[metric_key]["std"] * scale for _, s, _, _, _ in present]
-        grpo_means = [g[metric_key]["mean"] * scale for _, _, g, _, _ in present]
+        grpo_means = [_exact_group_mean(g, metric_key, unr) * scale for _, _, g, _, _ in present]
         grpo_sds = [g[metric_key]["std"] * scale for _, _, g, _, _ in present]
         cols = [c for _, _, _, c, _ in present]
 
@@ -571,16 +605,16 @@ def plot_train_multiseed_replication(
 
         # Reference horizontal lines (1.7B base is labeled in legend to avoid crowding short cfta-only bars)
         if base_4b:
-            v4 = base_4b[metric_key]["mean"] * scale
+            v4 = _exact_group_mean(base_4b, metric_key, unr) * scale
             ax.axhline(v4, color=PALETTE["4b"], linestyle=":", linewidth=1.2, alpha=0.75, zorder=2)
             ax.text(len(present) - 0.52, v4 + ylim[1] * 0.012, f"4B base ({fmt.format(v4)})",
                     ha="right", va="bottom", fontsize=7.8, color=PALETTE["4b"],
                     bbox={"facecolor": "#FFFFFF", "edgecolor": "none", "pad": 0.6, "alpha": 0.85}, zorder=4)
         if base_17b:
-            v17 = base_17b[metric_key]["mean"] * scale
+            v17 = _exact_group_mean(base_17b, metric_key, unr) * scale
             ax.axhline(v17, color=PALETTE["1.7b"], linestyle=":", linewidth=1.3, alpha=0.8, zorder=2)
         if q14:
-            v14 = q14[metric_key]["mean"] * scale
+            v14 = _exact_group_mean(q14, metric_key, unr) * scale
             ax.axhline(v14, color="#059669", linestyle="--", linewidth=1.2, alpha=0.75, zorder=2)
             ax.text(len(present) - 0.52, v14 + ylim[1] * 0.012, f"Qwen3-14B zero-shot ({fmt.format(v14)})",
                     ha="right", va="bottom", fontsize=7.8, fontweight="bold", color="#059669",
@@ -630,6 +664,7 @@ def generate_cloud_v2_charts(
     cloud_json: Path,
     frontier_v2_json: Path,
     assets_dir: Path,
+    stats_json: Path | None = None,
 ) -> list[Path]:
     cloud_groups = json.loads(cloud_json.read_text(encoding="utf-8")).get("groups", [])
     frontier_rows = (
@@ -637,12 +672,14 @@ def generate_cloud_v2_charts(
         if frontier_v2_json.exists()
         else []
     )
+    resolved_stats = stats_json if stats_json is not None else (cloud_json.parent / "stats_summary.json")
+    unrounded = _load_unrounded_group_means(resolved_stats)
     out1 = assets_dir / "multiseed_v2_scoreboard.png"
     out2 = assets_dir / "scaling_and_quantization.png"
     out3 = assets_dir / "train_multiseed_replication.png"
     plot_multiseed_v2_scoreboard(cloud_groups, frontier_rows, out1)
-    plot_scaling_and_quantization(cloud_groups, frontier_rows, out2)
-    plot_train_multiseed_replication(cloud_groups, out3)
+    plot_scaling_and_quantization(cloud_groups, frontier_rows, out2, unrounded=unrounded)
+    plot_train_multiseed_replication(cloud_groups, out3, unrounded=unrounded)
     return [out1, out2, out3]
 
 

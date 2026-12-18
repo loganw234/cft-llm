@@ -1080,3 +1080,138 @@ def test_r3_f09_sha256sums_rewrites_versioned_paper_pdf_line() -> None:
     assert "# Superseded v1.0.0 cft-llm-v1.0.0-paper.pdf SHA-256 (fea1609):" in rewritten
     assert f"{new_cloud_sha}  cloud-eval-v2-182-runs.tar.gz" in rewritten
     assert "2222222222222222222222222222222222222222222222222222222222222222  local-lora-adapters-18.tar.gz" in rewritten
+
+
+# ---------------------------------------------------------------------------
+# Round 4 F-01: repeat 1 non-loops and unread/overwritten stl slot aliasing
+# ---------------------------------------------------------------------------
+
+
+def test_r4_f01_repeat1_and_unread_stl_slot_aliasing_defeated() -> None:
+    from cft_llm.verify.requirements import CftaRequirements, check_cfta_requirements
+
+    auth = load_authority()
+
+    # Exact Round 4 F-01 adversarial probe:
+    # 1. Dead `recip_seed r7, r0; stl r7, 7` writes an unread scratch slot 7 while
+    #    live code only reads slot 0 (`stl r3, 0; ldl r4, 0`).
+    # 2. Straight-line `repeat 1 ... endrep` has no back-edge and must NOT mark
+    #    `repeat` live or satisfy `require_scratch_in_loop`.
+    probe_src = (
+        ".format fp64\n"
+        ".deposits 1\n"
+        "recip_seed r7, r0\n"
+        "stl r7, 7\n"
+        "repeat 1\n"
+        "add r3, r0, r1\n"
+        "stl r3, 0\n"
+        "ldl r4, 0\n"
+        "endrep\n"
+        "deposit r4\n"
+        "halt\n"
+    )
+    chk, img = verify_cfta(auth, probe_src)
+    assert chk.assemble_ok and img is not None
+    live_ops, _, _ = analyze_cfta_live_opcodes(auth, img)
+    assert "recip_seed" not in live_ops, f"Unread stl slot 7 falsely marked recip_seed live: {live_ops}"
+    assert "repeat" not in live_ops, f"Vacuous repeat 1 falsely marked repeat live: {live_ops}"
+    assert "endrep" not in live_ops
+
+    ok_loop, fcode_loop, _ = check_cfta_requirements(
+        auth,
+        probe_src,
+        chk,
+        CftaRequirements(require_scratch_in_loop=True),
+    )
+    assert not ok_loop and fcode_loop == "requirement-scratch-outside-loop"
+
+    # Overwritten same-slot store (`stl r7, 0` killed by unpredicated `stl r3, 0`)
+    # must also defeat dead opcode feeding `r7`
+    overwrite_src = (
+        ".format fp64\n"
+        ".deposits 1\n"
+        "recip_seed r7, r0\n"
+        "stl r7, 0\n"
+        "add r3, r0, r1\n"
+        "stl r3, 0\n"
+        "ldl r4, 0\n"
+        "deposit r4\n"
+        "halt\n"
+    )
+    chk_ow, img_ow = verify_cfta(auth, overwrite_src)
+    assert chk_ow.assemble_ok and img_ow is not None
+    live_ow, _, _ = analyze_cfta_live_opcodes(auth, img_ow)
+    assert "recip_seed" not in live_ow, f"Overwritten stl slot 0 falsely marked recip_seed live: {live_ow}"
+
+    # Positive control: genuine repeat 2 loop with live scratch access still passes
+    real_loop_src = (
+        ".format fp64\n"
+        ".deposits 1\n"
+        "add r3, r0, r1\n"
+        "repeat 2\n"
+        "stl r3, 0\n"
+        "ldl r4, 0\n"
+        "add r3, r4, r1\n"
+        "endrep\n"
+        "deposit r3\n"
+        "halt\n"
+    )
+    chk_ok, img_ok = verify_cfta(auth, real_loop_src)
+    assert chk_ok.assemble_ok and img_ok is not None
+    live_ok, _, _ = analyze_cfta_live_opcodes(auth, img_ok)
+    assert {"repeat", "endrep", "stl", "ldl", "add", "deposit"}.issubset(live_ok)
+    ok_real, _, _ = check_cfta_requirements(
+        auth,
+        real_loop_src,
+        chk_ok,
+        CftaRequirements(
+            required_live_op_groups=(frozenset({"repeat"}),),
+            require_scratch_in_loop=True,
+        ),
+    )
+    assert ok_real
+
+
+# ---------------------------------------------------------------------------
+# Round 4 F-02: plot_cloud_v2.py labels aligned with README & stats_summary.json
+# ---------------------------------------------------------------------------
+
+
+def test_r4_f02_plot_cloud_v2_labels_aligned() -> None:
+    from cft_llm.eval.plot_cloud_v2 import _exact_group_mean, _load_unrounded_group_means
+
+    src = (REPO_ROOT / "cft_llm" / "eval" / "plot_cloud_v2.py").read_text(encoding="utf-8")
+    assert "+8.6 pp vs 8B base" not in src
+    assert "beats 14B base 72.2% at 3.5" not in src
+
+    unr = _load_unrounded_group_means(REPO_ROOT / "docs" / "stats_summary.json")
+    sft_g = {
+        "phase": "train_multiseed",
+        "model_key": "qwen3-1.7b",
+        "arm": "combined",
+        "stage": "sft",
+        "max_new_tokens": 8192,
+        "overall_mean_reward": {"mean": 0.4275},
+    }
+    grpo_g = {
+        "phase": "train_multiseed",
+        "model_key": "qwen3-1.7b",
+        "arm": "combined",
+        "stage": "grpo-v2",
+        "max_new_tokens": 8192,
+        "overall_mean_reward": {"mean": 0.4265},
+    }
+    sm = _exact_group_mean(sft_g, "overall_mean_reward", unr)
+    gm = _exact_group_mean(grpo_g, "overall_mean_reward", unr)
+    assert f"{sm:.3f}" == "0.428"
+    assert f"{gm:.3f}" == "0.427"
+    assert f"{gm - sm:+.3f}" == "-0.002"
+    q8 = {
+        "phase": "eval_multiseed",
+        "model_key": "qwen3-8b",
+        "arm": "base",
+        "stage": "base",
+        "max_new_tokens": 8192,
+        "overall_pass_rate": {"mean": 0.3845},
+    }
+    assert f"{_exact_group_mean(q8, 'overall_pass_rate', unr) * 100.0:.1f}" == "38.4"

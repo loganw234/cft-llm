@@ -4,8 +4,8 @@
   "cloud_182_runs": {
     "total_rows": 16380,
     "total_v2_0_passes": 5702,
-    "total_v2_1_passes": 5627,
-    "total_flips": 75,
+    "total_v2_1_passes": 5626,
+    "total_flips": 76,
     "affected_tasks": {
       "cfta_explore_branchless_bitwise": {
         "v2_0_passes": 20,
@@ -41,10 +41,10 @@
       },
       "v2_cfta_explore_compensated_loop": {
         "v2_0_passes": 62,
-        "v2_1_passes": 51,
-        "flips": 11,
+        "v2_1_passes": 50,
+        "flips": 12,
         "failure_codes": {
-          "requirement-missing-live-op": 11
+          "requirement-missing-live-op": 12
         }
       },
       "v2_cfta_explore_fp128_kernel": {
@@ -713,10 +713,10 @@
         "max_new_tokens": 8192,
         "n_seeds": 3,
         "v2_0_pass_rate": 0.4741,
-        "v2_1_pass_rate": 0.4741,
-        "delta_pp": 0.0,
+        "v2_1_pass_rate": 0.4704,
+        "delta_pp": -0.37,
         "v2_0_mean_reward": 0.6016,
-        "v2_1_mean_reward": 0.6007
+        "v2_1_mean_reward": 0.5992
       },
       {
         "phase": "train_multiseed",

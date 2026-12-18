@@ -2,8 +2,8 @@
 
 Trained arms (`cftl-only`, `cfta-only`, `combined`) share identical
 hyperparameters, step/epoch budget, LoRA rank, and response-only loss masking so
-comparisons across arms and scales (Qwen3-1.7B vs Qwen3-4B) remain strictly
-compute-matched.
+comparisons across arms and scales (Qwen3-1.7B vs Qwen3-4B) remain
+example-count-matched (1,800 SFT examples per arm).
 """
 
 from __future__ import annotations

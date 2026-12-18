@@ -200,7 +200,7 @@ disclosures:
   confidence: "<REPLACE_HIGH | MEDIUM | LOW>"
 ---
 
-# Adversarial Audit Report: `cft-llm` RO-Crate (`v1.0.0`)
+# Adversarial Audit Report: `cft-llm` RO-Crate (`<REPLACE_crate_version>`)
 
 ## 1. Executive Summary & Overall Verdict
 
