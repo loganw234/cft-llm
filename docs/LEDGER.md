@@ -624,3 +624,16 @@ Rebuilt `docs/cft-llm.pdf` from `StoryDocs/projects/cft-llm/` pinned directly to
 - **Rebuilt PDF (`docs/cft-llm.pdf`, `v1.3`, 35 pages, `728,586` bytes):**
   - `SHA-256`: `b934206cb42c283b315e9f6babe56a0587e7cd00bbff8a9e58678bc4c19e0315`
   - **StoryDocs verification:** `storydocs figures --force` (6/6 vector figures regenerated at `67467f5`, `60` commits across 7 days), `storydocs check` (`no problems found`), `storydocs build --thumbs` (`0` errors, `0` warnings; visually spot-checked `p024`, `p030`, `p033`), and full-text `pymupdf` check (`0` stale strings).
+- **Full 9/9 Mechanical Verification Gate (`verify/run.sh --require-all`, run `20261218-061409-be969e5`):** `passed 9, failed 0, skipped 0, cached 0` on exact commit `be969e50b73c119de6bd8536160e940acbb6ad94` (`74/74` pytest tests passing, all 4 nonce-verified negative controls passing, `benchmark_v1`, `benchmark_v2`, and `ml-gpu` Triton CUDA probe; commit-bound receipt packaged inside `v1.0.4` crates).
+- **Built & Clean-Extraction-Verified `v1.0.4` RO-Crate 1.2 Publication Bundles (pinned to `be969e50b73c119de6bd8536160e940acbb6ad94`, `v1.3` PDF `b934206c...0315`, `roc-validator 0.14.0` `ro-crate-1.2` offline via vendored context `27a661f6...0d41`: 0 REQUIRED issues, 0 non-exempt RECOMMENDED issues):**
+  - **Shared `core_experiment_sha256` (exact cross-profile match):** `fb8597a9fa1a334763d322b4284fa80b75724c93f97e81a1c0e4cea9ffaadcae`
+  - **Audit profile (`/root/cft-llm-work/ro-crate/cft-llm-v1.0.4-audit` + `.zip`, `123 MB` / `128,945,039 B`, `3,352` payload files / `3,355` crate files):**
+    - `payload_manifest_sha256`: `1e722d6c0ffbac5c367078851143117f3dbdd03f9793dc7d80702c84e6240c21`
+    - `crate_manifest_sha256`: `5cc7e434a4b8d3fa283fc60d33bfd4ae1bb8fce1b1f1ed092c93ed99c831912e`
+    - `.zip` SHA-256: `cb1b90ef35a41e547ba5c8a3f1793495ece17945125efb90ba46571318e61471`
+    - **10-step clean-extraction verification on freshly unpacked `.zip`:** PASSED all 10 checks (offline `validate_crate` with sockets blocked, `v1.3` PDF + Round 3 & Round 4 archives in `ro-crate-metadata.json`, `F-04` `18/18` recipes, `F-09` `SHA256SUMS.txt`, `F-08` `.git/index` allowlist, `F-07` dirty-tree refusal, `PYTHON=/bin/true` refusal + 9/9 `be969e5` receipt, `6/6` quick gate `74/74` tests, `freeze`/`freeze_v2`/`suite_v2_1`/`aggregate_frontier` checks, byte-exact `6/6` splits + `cloud_v2_results.json` + `stats_summary.json` + `7/7` PNGs under poisoned `MATPLOTLIBRC`, and closing `validate.sh` with **0 mutations across all 3,355 crate files**).
+    - **4-part `< 40 MiB` split archive (`/root/cft-llm-work/ro-crate/cft-llm-v1.0.4-audit-split-40m/`, `30.74 MiB` each):** Mechanically verified byte-exact reassembly to `cb1b90ef...1471` and passing `validate.sh`.
+  - **Full publication profile (`/root/cft-llm-work/ro-crate/cft-llm-v1.0.4-full` + `.zip`, `3.8 GB` / `4,071,439,350 B`, `3,355` payload files / `3,358` crate files incl. all 42 LoRA adapters):**
+    - `payload_manifest_sha256`: `c8677e236af7e71f750b82dea85749754d918acf4e04e072466fc8a5ee1546b0`
+    - `crate_manifest_sha256`: `88a09ca300afbe0aef5e4adb9c99951f83098e82826b580fc2d5c66ad06a38d9`
+    - `.zip` SHA-256: `0a575764c5abfbe9043e150815f785ebea39686ab8c2df38e17167c89e7b36a6`
